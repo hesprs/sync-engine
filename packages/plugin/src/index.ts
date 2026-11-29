@@ -2,7 +2,7 @@ import '@/global.css';
 import { NONE_STRATEGY } from './utils/glob-match';
 import Bootstrap from '@/modules/Bootstrap';
 import EventBus from '@/modules/EventBus';
-import Extensibility, { OFFICIAL_SOURCE } from '@/modules/Extensibility';
+import Extensibility from '@/modules/Extensibility';
 import I18n from '@/modules/I18n';
 import Observability from '@/modules/Observability';
 import ProgressModal from '@/modules/ProgressModal';
@@ -67,8 +67,38 @@ export type Translations = MergeSingleKey<InternalModules, 'i18n'>;
 // 3. Remove "Connect account" / "Account connected" setting title hack in Google Drive / Dropbox module (Obsidian 1.14+ supports `id` for deduplication)
 
 export default class SyncEngine extends Plugin {
-	context?: Context;
-	readonly allModules = new Set(internalModules);
+	private readonly allModules = new Set(internalModules);
+	private readonly saveSettings = () => this.saveData(this.settings);
+
+	// https://github.com/microsoft/TypeScript/issues/62995
+	private readonly preMerge = {
+		addCommand: this.addCommand.bind(this),
+		addRibbonIcon: this.addRibbonIcon.bind(this),
+		addStatusBarItem: this.addStatusBarItem.bind(this),
+		allModules: this.allModules,
+		app: this.app,
+		manifest: this.manifest,
+		registerBasesView: this.registerBasesView.bind(this),
+		registerCliHandler: this.registerCliHandler.bind(this),
+		registerDomEvent: this.registerDomEvent.bind(this),
+		registerEditorExtension: this.registerEditorExtension.bind(this),
+		registerEditorSuggest: this.registerEditorSuggest.bind(this),
+		registerEvent: this.registerEvent.bind(this),
+		registerExtensions: this.registerExtensions.bind(this),
+		registerHoverLinkSource: this.registerHoverLinkSource.bind(this),
+		registerMarkdownCodeBlockProcessor: this.registerMarkdownCodeBlockProcessor.bind(this),
+		registerMarkdownPostProcessor: this.registerMarkdownPostProcessor.bind(this),
+		registerObsidianProtocolHandler: this.registerObsidianProtocolHandler.bind(this),
+		registerView: this.registerView.bind(this),
+		removeCommand: this.removeCommand.bind(this),
+		saveSettings: this.saveSettings.bind(this),
+	};
+	readonly context = createContext(internalModules, {
+		injectKeys: ['settings', 'i18n', 'root'],
+		mergeKeys: ['settings', 'root', 'events', 'i18n'],
+		preMerge: this.preMerge,
+	});
+
 	declare settings: Settings;
 
 	async onload() {
@@ -87,7 +117,6 @@ export default class SyncEngine extends Plugin {
 			maxRequestConcurrency: { enabled: true, value: 50 },
 			minRequestInterval: { enabled: false, value: 0 },
 			moduleAutoUpdate: true,
-			moduleSources: [OFFICIAL_SOURCE],
 			modules: {},
 			noticeStatusOnMobile: true,
 			realtimeSync: { enabled: false, value: 5000 },
@@ -114,52 +143,20 @@ export default class SyncEngine extends Plugin {
 			],
 			...((await this.loadData()) as object),
 		};
-
-		// https://github.com/microsoft/TypeScript/issues/62995
-		const preMerge = {
-			addCommand: this.addCommand.bind(this),
-			addRibbonIcon: this.addRibbonIcon.bind(this),
-			addStatusBarItem: this.addStatusBarItem.bind(this),
-			allModules: this.allModules,
-			app: this.app,
-			manifest: this.manifest,
-			registerBasesView: this.registerBasesView.bind(this),
-			registerCliHandler: this.registerCliHandler.bind(this),
-			registerDomEvent: this.registerDomEvent.bind(this),
-			registerEditorExtension: this.registerEditorExtension.bind(this),
-			registerEditorSuggest: this.registerEditorSuggest.bind(this),
-			registerEvent: this.registerEvent.bind(this),
-			registerExtensions: this.registerExtensions.bind(this),
-			registerHoverLinkSource: this.registerHoverLinkSource.bind(this),
-			registerMarkdownCodeBlockProcessor: this.registerMarkdownCodeBlockProcessor.bind(this),
-			registerMarkdownPostProcessor: this.registerMarkdownPostProcessor.bind(this),
-			registerObsidianProtocolHandler: this.registerObsidianProtocolHandler.bind(this),
-			registerView: this.registerView.bind(this),
-			removeCommand: this.removeCommand.bind(this),
-			saveSettings: this.saveSettings.bind(this),
-		};
-		this.context = createContext(internalModules, {
-			injectKeys: ['settings', 'i18n', 'root'],
-			mergeKeys: ['settings', 'root', 'events', 'i18n'],
-			preMerge,
-		}).__assign__({ settings });
+		this.context.__assign__({ settings });
 		this.settings = this.context.settings;
-		await this.context.loadAllModules();
 		for (const module of this.allModules) {
 			const instance = this.context.__getModule__(module);
-			if ('start' in instance) instance.start();
+			if ('start' in instance) await instance.start();
 		}
+		await this.context.loadAllModules();
 		this.context.addSettingTab(this);
 	}
 
 	onunload() {
-		if (!this.context) return;
 		for (const module of [...this.allModules].reverse()) {
 			const instance = this.context.__getModule__(module);
 			if ('dispose' in instance) instance.dispose();
 		}
-		this.context = undefined;
 	}
-
-	readonly saveSettings = () => this.saveData(this.settings);
 }

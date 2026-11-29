@@ -45,14 +45,14 @@ import type { ModulesTranslations } from '@/settings/module-management';
 import type { Stat, StringKV, TogglableValue } from '@/types';
 import type { App, SecretStorage } from 'obsidian';
 import type { Ref } from 'synthkernel';
-import type { DatabaseSync } from 'uni-kv';
+import type { MemoryDBDatabase } from 'uni-kv';
 
 export type CustomHeaders = Array<{ type: 'plaintext' | 'secret'; value: string; key: string }>;
-export type ExistingMemoryDB = DatabaseSync<
+type ExistingMemoryDB = MemoryDBDatabase<
 	{ localContext20000: Stat; remoteContext10000: Stat; remoteContext20000: Stat },
 	{
 		localContext20000Marker: string;
-		remoteContext10000Marker?: string;
+		remoteContext10000Marker: string;
 		remoteContext20000Marker: string;
 	}
 >;

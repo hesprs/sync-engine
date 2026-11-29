@@ -4,9 +4,7 @@ import type { Binary } from '@/binary';
 
 function deferred<T>() {
 	let resolve!: (value: T) => void;
-	const promise = new Promise<T>((res) => {
-		resolve = res;
-	});
+	const promise = new Promise<T>((res) => (resolve = res));
 	return { promise, resolve };
 }
 
@@ -24,10 +22,7 @@ async function collectStream(source: ReadableStream<Binary>): Promise<Binary> {
 	return result;
 }
 
-const flush = () =>
-	new Promise<undefined>((resolve) => {
-		setTimeout(resolve, 0);
-	});
+const flush = () => new Promise<undefined>((resolve) => setTimeout(resolve, 0));
 
 test('requests chunked ranges with the last chunk clamped to file size', async () => {
 	const ranges: Array<[number, number]> = [];

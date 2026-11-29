@@ -6,10 +6,10 @@ Sync Engine 在 `Context` 上提供两个数据库访问点：一个异步的 In
 
 ```ts
 // Async IndexedDB database
-ctx.indexedDB: DatabaseAsync<General, General>;
+ctx.indexedDB: IndexedDBDatabase<General, General>;
 
 // Synchronous in-memory database
-ctx.memoryDB: DatabaseSync<General, General>;
+ctx.memoryDB: MemoryDBDatabase<General, General>;
 ```
 
 现有的 store 包括 `localContext20000`、`remoteContext10000`、`remoteContext20000`（都存储 `Stat` 值）。Context 包装器内部用它们做状态缓存。
@@ -19,36 +19,37 @@ ctx.memoryDB: DatabaseSync<General, General>;
 SDK 转发了 Uni-KV 的通用类型：
 
 ```ts
-type StoreAsync<T>;        // asynchronous store
-type StoreSync<T>;         // synchronous store
-type DatabaseAsync<D, M>;  // async database of stores and metadata
-type DatabaseSync<D, M>;   // sync database of stores and metadata
-type StoreOperations<T>    // Store.batch() payload type
+type IndexedDBStore<T>;        // asynchronous IndexedDB store
+type IndexedDBDatabase<D, M>;  // async database of stores and metadata
+type MemoryDBStore<T>;         // synchronous in-memory store
+type MemoryDBDatabase<D, M>;   // sync database of stores and metadata
+type StoreSync<T>;             // synchronous store interface
+type StoreOperation<T>    // IndexedDBStore.batch() payload type
 ```
 
-Store 暴露 `get`、`set`、`delete`、`clear`、`keys`、`values`、`entries` 和 `batch`。数据库暴露 `getStore`、`getStoreNames`、`deleteStore`、`clearStores`、`getMeta`、`setMeta` 和 `dispose`。
+Store 暴露 `get`、`set`、`delete`、`clear`、`keys`、`values` 和 `entries`；`IndexedDBStore` 另有 `batch`。数据库暴露 `getStore`、`getStoreNames`、`deleteStore`、`clearStores`、`getMeta` 和 `setMeta`；只有 `IndexedDBDatabase` 有 `dispose`。
 
 ## `RecordStore`
 
 ```ts
-type RecordStore = StoreAsync<RecordStat>;
+type RecordStore = StoreSync<RecordStat>;
 ```
 
-持久化同步记录条目。`getRecordStore()` 选择当前的本地 / 远端文件系统命名空间。未设置后端时返回一个 `Error`。
+持久化同步记录条目。`getRecordStore()` 选择当前的本地 / 远端文件系统命名空间并解析出对应的 store；未设置后端时解析结果是一个 `Error`。
 
 ```ts
-const records = ctx.getRecordStore();
+const records = await ctx.getRecordStore();
 
-await records.set('note.md', { isDir: false, local: 'local-uid', remote: 'remote-uid' });
+records.set('note.md', { isDir: false, local: 'local-uid', remote: 'remote-uid' });
 
-const record = await records.get('note.md');
+const record = records.get('note.md');
 ```
 
 ### Context 记录存储方法
 
 | 方法                | 用途                                   |
 | ------------------- | -------------------------------------- |
-| `getRecordStore`    | 获取当前或指定名称的 `RecordStore`。   |
+| `getRecordStore`    | 解析当前或指定名称的 `RecordStore`。   |
 | `deleteRecordStore` | 删除当前或指定名称的记录存储。         |
 | `clearRecordStores` | 清空所有记录存储。                     |
 | `recordStoreExists` | 测试当前或指定名称的记录存储是否存在。 |

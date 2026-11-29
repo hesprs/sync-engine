@@ -29,7 +29,15 @@ export type {
 } from '@/modules/I18n';
 export type { Dispatch, On } from '@/modules/EventBus';
 export type { Context, Settings, Events, Translations } from '@';
-export type { StoreAsync, StoreSync, DatabaseAsync, DatabaseSync, StoreOperations } from 'uni-kv';
+export type {
+	IndexedDBDatabase,
+	StoreSync,
+	MemoryDBDatabase,
+	FnVar,
+	StoreOperation,
+	IndexedDBStore,
+	MemoryDBStore,
+} from 'uni-kv';
 export type {
 	RecordStat,
 	RecordStatsMap,
@@ -77,7 +85,6 @@ export type { LabelDefinition } from '@/settings/utils';
 export type { RecordStore } from '@/modules/Storage';
 export type { ModuleMeta, AugmentedModuleMeta } from '@/modules/Extensibility';
 export type { SyncTerminateReason, SyncOptions, RemoteLister } from '@/modules/Sync';
-export type { ExistingMemoryDB } from '@/modules/Bootstrap';
 export type * from '@/fs/interface';
 export type { VaultRequest } from '@/fs';
 export type { Request, RequestParam, RequestResponse } from '@/utils/native';

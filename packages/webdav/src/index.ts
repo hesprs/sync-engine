@@ -8,8 +8,8 @@ import type { WebdavTranslations } from '@/setting';
 import type { DigestInfo } from '@/webdav/auth';
 import type {
 	Context,
-	DatabaseSync,
 	FsWrapperEntry,
+	MemoryDBDatabase,
 	ObsidianLanguageCode,
 	RemoteFsEntry,
 	RemoteRequestMiddlewareEntry,
@@ -34,7 +34,7 @@ export type WebdavSettings = {
 	timestampHeaders: boolean;
 };
 
-export type WebdavDB = DatabaseSync<
+export type WebdavDB = MemoryDBDatabase<
 	Record<string, unknown>,
 	{ authMarker?: string; digest?: DigestInfo }
 >;

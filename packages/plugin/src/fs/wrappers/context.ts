@@ -1,9 +1,9 @@
 import type { Fs, ListReporter, WrappedFs } from '../interface';
 import type { Binary, FileStat, FolderStat, MaybePromise, Stat } from '@/types';
-import type { DatabaseSync, StoreSync } from 'uni-kv';
+import type { MemoryDBDatabase, StoreSync } from 'uni-kv';
 
 type ContextOptions<S extends string, M extends string> = {
-	db: DatabaseSync<Record<S, Stat>, Record<M, string>>;
+	db: MemoryDBDatabase<Record<S, Stat>, Record<M, string>>;
 	store: NoInfer<S>;
 	marker: NoInfer<M>;
 };
@@ -95,7 +95,7 @@ class ContextFs<S extends string, M extends string> implements WrappedFs {
 	}
 }
 
-export default function remoteContextWrapper<S extends string, M extends string>(
+export default function contextWrapper<S extends string, M extends string>(
 	original: Fs,
 	options: ContextOptions<S, M>,
 ): WrappedFs {

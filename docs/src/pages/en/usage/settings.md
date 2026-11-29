@@ -14,7 +14,7 @@ Choose the installed module that connects Sync Engine to your storage service. T
 
 Open the module management page. From there, you can install modules from sources, local files, or pasted code, and update, enable, disable, remove, or edit modules. Modules provide storage backends and extra sync strategies. Review [Security](./security) before installing modules from sources you do not control.
 
-The [module management page](../deep-dive/module-management-page) contains a search bar, an installed-only filter, install-from-file and install-from-code entries, a refresh-sources entry, and module cards. Module source URLs are edited in the **Module sources** page under Development.
+The [module management page](../deep-dive/module-management-page) contains a search bar, an installed-only filter, install-from-file and install-from-code entries, a refresh-sources entry, and module cards. Module sources are edited in the **Module sources** page under Development.
 
 ### Auto-Update Modules
 
@@ -229,6 +229,6 @@ Write Sync Engine's logs to a file in `<vault root>/Sync Engine Logs/` folder. U
 
 ### Module Sources
 
-Edit the URLs Sync Engine uses to obtain the module catalog. URLs must use `http:` or `https:` and invalid entries are marked until corrected; use HTTPS whenever possible.
+Each module source is a URL plus a public key. Sync Engine fetches the catalog from the URL and verifies its signature against the key. The URL must use `http:` or `https:` and the key must be a valid public key; invalid entries are marked until corrected.
 
-The default source is `https://sync.consensia.cc/modules.json`. An alternative GitHub-hosted source `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json` is available for networks that cannot reach the default source. Use one official source at a time to avoid duplicating module entries.
+The default source is `https://sync.consensia.cc/modules.json`, with its public key built in. An alternative GitHub-hosted source `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json` is available for networks that cannot reach the default source; it is signed by the same key, so copy the public key from the default entry when you add it. Use one official source at a time to avoid duplicating module entries.

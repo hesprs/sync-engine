@@ -160,12 +160,7 @@ export default function gdriveSetting(
 							button
 								.setButtonText(translate('connect'))
 								.setCta()
-								.onClick(
-									() =>
-										new Promise<void>((resolve) => {
-											void connectGoogle(resolve);
-										}),
-								),
+								.onClick(() => new Promise<void>((rs) => void connectGoogle(rs))),
 						);
 					},
 					visible: () => !tokenManager.getRefreshToken(),

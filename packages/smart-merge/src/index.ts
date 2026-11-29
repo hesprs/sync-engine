@@ -7,12 +7,12 @@ import type { SmartMergeSettings } from '@/setting';
 import type {
 	ConflictResolverEntry,
 	Context,
-	DatabaseAsync,
 	FsWrapperEntry,
+	IndexedDBDatabase,
+	IndexedDBStore,
 	ObsidianLanguageCode,
 	SelectFromContext,
 	SettingEntry,
-	StoreAsync,
 	Translate,
 	TranslationResource,
 } from '@hesprs/sync-engine-sdk';
@@ -20,8 +20,8 @@ import type {
 type SmartMergeStoreSchema = Record<`base-text-${string}`, string>;
 type SmartMergeStoreMeta = Record<string, never>;
 
-export type SmartMergeDatabase = DatabaseAsync<SmartMergeStoreSchema, SmartMergeStoreMeta>;
-export type BaseTextStore = StoreAsync<string>;
+export type SmartMergeDatabase = IndexedDBDatabase<SmartMergeStoreSchema, SmartMergeStoreMeta>;
+export type BaseTextStore = IndexedDBStore<string>;
 
 export default class SmartMerge {
 	private readonly cleanup: Array<() => void> = [];

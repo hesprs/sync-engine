@@ -3,6 +3,7 @@ import { render } from 'solid-js/web';
 import type { AugmentedModuleMeta } from '@/modules/Extensibility';
 import type { Fragment, Snippet, Translate } from '@/modules/I18n';
 import type { App as ObsidianApp } from 'obsidian';
+import type { StoreSync } from 'uni-kv';
 
 export type PendingAction = 'delete' | 'disable' | 'download' | 'enable' | 'editInfo';
 
@@ -39,11 +40,11 @@ export type ModuleManagementContext = {
 	) => Promise<AugmentedModuleMeta>;
 	fetchSources: (manual?: boolean) => Promise<Array<AugmentedModuleMeta>>;
 	readModule: (id: string) => Promise<string>;
-	discoveredModules: Map<string, AugmentedModuleMeta>;
+	modules: StoreSync<AugmentedModuleMeta>;
 	loadedModules: Map<string, unknown>;
 	downloadModule: (meta: AugmentedModuleMeta) => Promise<void>;
 	deleteModule: (id: string) => Promise<void>;
-	loadModule: (meta: AugmentedModuleMeta, start?: boolean) => Promise<void>;
+	loadModule: (meta: AugmentedModuleMeta) => Promise<void>;
 	unloadModule: (id: string) => void;
 	enableModule: (id: string) => Promise<void>;
 	disableModule: (id: string) => void;

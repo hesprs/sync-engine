@@ -16,12 +16,12 @@ import { parseUrl } from '@repo/shared/path';
 import type { EncryptionStores } from './path';
 import type {
 	Binary,
-	DatabaseSync,
 	FileStat,
 	FolderStat,
 	Fs,
 	ListReporter,
 	MaybePromise,
+	MemoryDBDatabase,
 	Stat,
 	WrappedFs,
 } from '@hesprs/sync-engine-sdk';
@@ -32,7 +32,7 @@ export type EncryptionDBSchema = { decryptedToEncrypted: string; encryptedToDecr
 
 export type EncryptionDBMeta = { encryptionKeys?: DerivedKeys; encryptionMarker?: string };
 
-export type EncryptionDB = DatabaseSync<EncryptionDBSchema, EncryptionDBMeta>;
+export type EncryptionDB = MemoryDBDatabase<EncryptionDBSchema, EncryptionDBMeta>;
 
 export type EncryptionWrapperOptions = {
 	memoryDB: EncryptionDB;

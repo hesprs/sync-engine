@@ -10,8 +10,8 @@ import type { S3Translations } from '@/setting';
 import type {
 	Binary,
 	Context,
-	DatabaseSync,
 	FsWrapperEntry,
+	MemoryDBDatabase,
 	ObsidianLanguageCode,
 	OptimizerEntry,
 	RemoteFsEntry,
@@ -37,7 +37,10 @@ export type S3Settings = {
 	proxyUrl: { enabled: boolean; value: string };
 };
 
-export type S3DB = DatabaseSync<Record<string, unknown>, { s3Key?: Binary; s3KeyMarker?: string }>;
+export type S3DB = MemoryDBDatabase<
+	Record<string, unknown>,
+	{ s3Key?: Binary; s3KeyMarker?: string }
+>;
 
 export default class S3 {
 	private readonly cleanup: Array<() => void> = [];

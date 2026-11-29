@@ -6,9 +6,8 @@ Sync Engine loads modules by importing JavaScript files at runtime. A module is 
 
 The module system trusts:
 
-- the local operating system, Obsidian runtime, vault adapter, memory, and secret storage
-- TLS as the transmission layer
-- the official module source and its hosted artifacts
+- the local operating system, Obsidian runtime, memory, and secret storage
+- the holder of the official signing key, whose public key ships pinned with the plugin
 - modules explicitly downloaded by the user and their subsequent updates
 - sources explicitly added by the user
 
@@ -16,23 +15,28 @@ The loader guards against:
 
 - module files without existing record to prove user approval are not loaded automatically
 - module files must match their recorded SHA-256 value before they are imported, unless explicitly disabled by the user
+- fetched catalogs must match the source's ECDSA signature before any entry is accepted
 - compromised custom sources cannot disturb existing modules
 
 ## Module Sources
 
-Module source URLs are stored in `settings.moduleSources`. The default source is `https://sync.consensia.cc/modules.json`, this is the official source hosted on GitHub pages, fully transparent.
+A module source is a catalog URL paired with the public key that verifies the catalog's signature. Sources are stored per vault in an IndexedDB metadata entry named `module-sources-<hash of vault name>`. The default source is `https://sync.consensia.cc/modules.json`, this is the official source hosted on GitHub pages, fully transparent. Both it and the alternative source below are signed by the following official public key, pinned in the plugin:
 
-Sync Engine officially hosts an alternative source `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`. This source is identical to the main source except replaced all `sync.consensia.cc` to `hesprs.github.io/sync-engine`. Use this source when your firewall flags `sync.consensia.cc` as unsafe.
+```text
+BCnbhtMynteYyeLQDE1jSP7sO6tS/nZ7DQjZZMZ0nTVSrDqZ10BQcw/9FH+1HjC8wue3ff6i2GNnvegxjLVa/Aw=
+```
+
+Sync Engine officially hosts an alternative source `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`. This source is identical to the main source except that every `sync.consensia.cc` link is replaced with `raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages`. Use this source when your firewall flags `sync.consensia.cc` as unsafe.
 
 ::: warning
 
-Please avoid using two sources simultaneously, if you have decided to use `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`, delete `https://sync.consensia.cc/modules.json` in the sources list.
+Please avoid using two sources simultaneously, if you have decided to use the alternative source, delete the `sync.consensia.cc` source in the sources list.
 
 :::
 
-[Users add and remove source URLs in the setting page](../usage/settings#module-sources). The page accepts `http:` and `https:` URLs. Use HTTPS for sources whenever possible.
+[Users add and remove sources in the setting page](../usage/settings#module-sources). A source entry has a `http:` or `https:` URL and a public key.
 
-Plugin fetches every configured source with Obsidian `requestUrl()`. A source must contain a JSON array. Each accepted entry must contain string values for:
+Plugin fetches every configured source through its request abstraction. A source must be a JSON object with a `modules` array and a `signature` string, where `signature` is the base64 ECDSA P-256 / SHA-256 signature over the catalog. A source whose signature fails verification is rejected entirely. Each accepted entry must contain string values for:
 
 ```TypeScript
 type ModuleMeta = {

@@ -3,9 +3,8 @@ import { SecretComponent } from 'obsidian';
 import type { Settings } from '@';
 import type { Snippet, Translate } from '@/modules/I18n';
 import type { CallableOrObjectTree } from '@/modules/Setting';
-import type { General } from '@/types';
 import type { App, SettingGroupItem } from 'obsidian';
-import type { DatabaseSync } from 'uni-kv';
+import type { MemoryDBDatabase } from 'uni-kv';
 
 export type MiscellaneousSettingTranslations = {
 	miscellaneous: string;
@@ -43,7 +42,7 @@ export default function miscellaneousSettings({
 	translate: Translate<MiscellaneousSettingTranslations>;
 	saveSettings: () => Promise<void>;
 	settings: Settings;
-	memoryDB: DatabaseSync<General>;
+	memoryDB: MemoryDBDatabase;
 	rerenderSettingTab: () => void;
 	app: App;
 }): CallableOrObjectTree {
@@ -94,18 +93,16 @@ export default function miscellaneousSettings({
 											immediate: true,
 											onSave: (value) => {
 												item.value.key = value;
+												item.valid = true;
 												save();
 											},
 											parse: (value) => {
 												item.value.key = value;
 												const trimmed = value.trim();
-												if (!trimmed) {
-													item.valid = false;
-													save();
-													return;
-												}
-												item.valid = true;
-												return trimmed;
+												if (trimmed) return trimmed;
+												if (!item.valid) return;
+												item.valid = false;
+												save();
 											},
 											text,
 										});

@@ -52,9 +52,9 @@ export default class UploadSessions {
 
 	/** Parks a fully uploaded session for a batched commit; the promise settles with the uid. */
 	markReady(key: string, sessionId: string, size: number, commit: UploadArg): Promise<string> {
-		const ready = new Promise<string>((resolve, reject) => {
-			this.commits.set(key, { commit, offset: size, reject, resolve, sessionId });
-		});
+		const ready = new Promise<string>((resolve, reject) =>
+			this.commits.set(key, { commit, offset: size, reject, resolve, sessionId }),
+		);
 		this.sessionIds.delete(key);
 		this.readyCallback?.(key);
 		return ready;

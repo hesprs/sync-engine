@@ -41,11 +41,11 @@
 | 文件系统 | `RootFs`、`WrappedFs`、`Fs`、`WriteAtom`、`DeleteAtom`、`MoveAtom`、`MkdirAtom`、`InputAtom`、`CustomAtom`、`OutputAtom`、`ListOptions`、`ListReporter`、`OptimizerInput`、`OptimizerOutput`、`BatchOptimizer` |
 | 注册 | `FsWrapperEntry`、`RemoteFsEntry`、`RemoteRequestMiddlewareEntry`、`LocalRequestMiddlewareEntry`、`TriggerEntry`、`DeciderEntry`、`OptimizerEntry`、`SettingEntry`、`CallableOrObjectTree`、`LabelDefinition`、`ConflictResolverEntry`、`Request` |
 | 同步 | `TaskNames`、`Task`、`AddRecord`、`RemoveRecord`、`Download`、`Upload`、`CreateLocalDir`、`CreateRemoteDir`、`RemoveLocal`、`RemoveRemote`、`MoveLocal`、`MoveRemote`、`ResolveConflict`、`TaskFactory`、`DeciderInput`、`Decider`、`SyncOptions`、`RemoteLister`、`ConflictResolver`、`ConflictResolverPayload`、`SyncTerminateReason` |
-| 存储 | `RecordStore`、`StoreAsync`、`StoreSync`、`StoreOperations`、`DatabaseAsync`、`DatabaseSync` |
+| 存储 | `RecordStore`、`IndexedDBStore`、`IndexedDBDatabase`、`MemoryDBStore`、`MemoryDBDatabase`、`StoreSync`、`StoreOperation` |
 | 模块 | `ModuleMeta`、`AugmentedModuleMeta` |
 | 请求 | `VaultRequest`、`RequestParam`、`RequestResponse`（`Request` 返回的响应类型） |
 | 国际化 | `ObsidianLanguageCode`、`Fragment`、`Snippet`、`TranslationResource`、`Translate` |
-| 其他 | `ExistingMemoryDB` |
+| 其他 | `FnVar` |
 
 内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobStrategy`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`TaskInfo`、`FailedTaskInfo`、`DeleteConfirmReturn` 和 `CustomHeaders`。
 
@@ -55,7 +55,6 @@
 
 | 键 | 类型 |
 | --- | --- |
-| `moduleSources` | `Array<string>`，模块源 URL |
 | `modules` | `Record<string, object>`，每个模块的设置 |
 | `moduleAutoUpdate` | `boolean` |
 | `remoteFs` | `string`，所选后端 ID |
@@ -86,11 +85,12 @@
 
 | 成员 | 用途 |
 | --- | --- |
-| `discoveredModules` | 从发现的模块 ID 到 `AugmentedModuleMeta` 的 `Map`。 |
+| `modules` | 从已安装模块 ID 到 `AugmentedModuleMeta` 的 `StoreSync`。 |
+| `moduleSources` | 保存已配置模块源的 `FnVar`。 |
 | `loadedModules` | 从已加载模块 ID 到模块构造器的 `Map`。 |
 | `fetchSources(manual?)` | 从模块源获取模块元数据。`manual: true` 强制重新获取；`false` 使用内存缓存。 |
 | `loadAllModules()` | 加载所有启用且已安装的模块。 |
-| `loadModule(meta, start?)` | 加载指定模块；可选的第二个参数让它启动。 |
+| `loadModule(meta)` | 加载指定模块。 |
 | `unloadModule(id)` | 卸载指定模块。 |
 | `updateModules()` | 查找并下载可用的模块更新。 |
 | `downloadModule(meta)` | 从 URL 下载单个模块。 |
@@ -110,7 +110,7 @@
 | `getRequest()` | 获取组合好的远端请求函数。 |
 | `getVaultRequest()` | 获取组合好的本地仓库请求函数。 |
 | `getNamespace(local?, remote?)` | 为可选的本地 / 远端 FS 对创建存储命名空间。未设置后端时返回一个 `Error`。 |
-| `initializeSync()` | 为同步创建本地 FS、远端 FS 和记录存储。 |
+| `initializeSync()` | 异步为同步创建本地 FS、远端 FS 和记录存储。 |
 | `getCheckConnection()` | 获取所选后端的连接检查函数。 |
 | `decideTasks(mapping, factory)` | 对映射中的每个策略桶调用已注册的决策器，返回任务计划。 |
 | `getConflictResolver()` | 获取所选的 `ConflictResolver`。 |

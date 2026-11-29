@@ -6,10 +6,10 @@ Sync Engine provides two database access points on `Context`: an async IndexedDB
 
 ```ts
 // Async IndexedDB database
-ctx.indexedDB: DatabaseAsync<General, General>;
+ctx.indexedDB: IndexedDBDatabase<General, General>;
 
 // Synchronous in-memory database
-ctx.memoryDB: DatabaseSync<General, General>;
+ctx.memoryDB: MemoryDBDatabase<General, General>;
 ```
 
 Existing stores include `localContext20000`, `remoteContext10000`, `remoteContext20000` (all storing `Stat` values). These are used internally by the Context wrapper for stat caching.
@@ -19,36 +19,37 @@ Existing stores include `localContext20000`, `remoteContext10000`, `remoteContex
 SDK re-exports generic Uni-KV types:
 
 ```ts
-type StoreAsync<T>;        // asynchronous store
-type StoreSync<T>;         // synchronous store
-type DatabaseAsync<D, M>;  // async database of stores and metadata
-type DatabaseSync<D, M>;   // sync database of stores and metadata
-type StoreOperations<T>    // Store.batch() payload type
+type IndexedDBStore<T>;        // asynchronous IndexedDB store
+type IndexedDBDatabase<D, M>;  // async database of stores and metadata
+type MemoryDBStore<T>;         // synchronous in-memory store
+type MemoryDBDatabase<D, M>;   // sync database of stores and metadata
+type StoreSync<T>;             // synchronous store interface
+type StoreOperation<T>    // IndexedDBStore.batch() payload type
 ```
 
-Stores expose `get`, `set`, `delete`, `clear`, `keys`, `values`, `entries`, and `batch`. Databases expose `getStore`, `getStoreNames`, `deleteStore`, `clearStores`, `getMeta`, `setMeta`, and `dispose`.
+Stores expose `get`, `set`, `delete`, `clear`, `keys`, `values`, and `entries`; `IndexedDBStore` also exposes `batch`. Databases expose `getStore`, `getStoreNames`, `deleteStore`, `clearStores`, `getMeta`, and `setMeta`; only `IndexedDBDatabase` has `dispose`.
 
 ## `RecordStore`
 
 ```ts
-type RecordStore = StoreAsync<RecordStat>;
+type RecordStore = StoreSync<RecordStat>;
 ```
 
-Persists synchronization record entries. `getRecordStore()` selects the current local/remote filesystem namespace. When no backend is set, it returns an `Error`.
+Persists synchronization record entries. `getRecordStore()` selects the current local/remote filesystem namespace and resolves to the store, or to an `Error` when no backend is set.
 
 ```ts
-const records = ctx.getRecordStore();
+const records = await ctx.getRecordStore();
 
-await records.set('note.md', { isDir: false, local: 'local-uid', remote: 'remote-uid' });
+records.set('note.md', { isDir: false, local: 'local-uid', remote: 'remote-uid' });
 
-const record = await records.get('note.md');
+const record = records.get('note.md');
 ```
 
 ### Context Record Store Methods
 
 | Method              | Purpose                                             |
 | ------------------- | --------------------------------------------------- |
-| `getRecordStore`    | Gets current or named `RecordStore`.                |
+| `getRecordStore`    | Resolves to the current or named `RecordStore`.     |
 | `deleteRecordStore` | Deletes current or named record store.              |
 | `clearRecordStores` | Clears every record store.                          |
 | `recordStoreExists` | Tests whether current or named record store exists. |

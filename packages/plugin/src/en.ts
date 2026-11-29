@@ -224,6 +224,7 @@ const en: Translations = {
 	moduleManagementDescription:
 		'Manage modules in a dedicated page. You can install, uninstall, update, enable, disable, and edit modules.',
 	moduleSourcePlaceholder: 'https://example.com/modules.json',
+	moduleSourcePublicKeyPlaceholder: "Enter the source's public key",
 	moduleSources: 'Module sources',
 	moduleSourcesDescription:
 		'Edit module sources from which the module catalog is obtained. In this way you can install third-party Sync Engine modules.',

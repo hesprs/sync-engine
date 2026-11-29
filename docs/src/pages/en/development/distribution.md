@@ -4,20 +4,25 @@ Modules are distributed as single JavaScript files hosted on a web server. This 
 
 ## Module Source Schema
 
-A JSON array, each entry describes one module:
+A signed JSON object:
 
 ```json
-[
-  {
-    "id": "webdav",
-    "name": "WebDAV",
-    "version": "0.0.2",
-    "description": "WebDAV backend support.",
-    "main": "https://sync.consensia.cc/modules/webdav.js",
-    "integrity": "abc123..."
-  }
-]
+{
+  "modules": [
+    {
+      "id": "webdav",
+      "name": "WebDAV",
+      "version": "0.0.2",
+      "description": "WebDAV backend support.",
+      "main": "https://sync.consensia.cc/modules/webdav.js",
+      "integrity": "abc123..."
+    }
+  ],
+  "signature": "base64-encoded signature"
+}
 ```
+
+`signature` is the base64 ECDSA P-256 / SHA-256 signature over the JSON serialization of the object with `signature` removed. The plugin rejects the whole source when the signature does not verify against the source's configured public key.
 
 ### `ModuleMeta`
 
@@ -54,13 +59,7 @@ Build-time embedding of magic bytes with the [Tsdown plugin](./develop-a-module#
 
 ## Module Sources
 
-The plugin reads module sources from URLs stored in settings:
-
-```ts
-moduleSources: ['https://sync.consensia.cc/modules.json'];
-```
-
-Users can add or remove source URLs in ["Module sources" setting](../usage/settings#module-sources). Any HTTP(S) URL serving a valid JSON source works.
+The plugin reads module sources from a per-vault list stored in IndexedDB. Each source pairs a catalog URL with the ECDSA public key that verifies its signature. Users can add or remove sources in ["Module sources" setting](../usage/settings#module-sources). Any HTTP(S) URL serving a valid signed source works.
 
 ## Local Storage
 
@@ -87,12 +86,37 @@ Only already-installed modules are auto-updated. New modules must be manually in
 For modules not part of the official monorepo:
 
 1. Build your module into a single `.js` file with `integrity` (SHA-256 hash).
-2. Host a module source JSON file at a stable URL (e.g., `https://my-modules.example.com/modules.json`).
-3. Host each module's `.js` file at the URL specified in its `main` field.
-4. Any static hosting works: JsDelivr, GitHub Releases, Cloudflare Pages, etc.
-5. Users add your registry URL in **Settings > Sync Engine > Development > Module sources**.
+2. Generate an ECDSA P-256 key pair and publish the public key to your users.
+3. Host a signed module source JSON file at a stable URL (e.g., `https://my-modules.example.com/modules.json`).
+4. Host each module's `.js` file at the URL specified in its `main` field.
+5. Any static hosting works: JsDelivr, GitHub Releases, Cloudflare Pages, etc.
+6. Users add your source URL and public key in [Module sources](../usage/settings#module-sources).
 
 It is highly recommended to contribute your module to the Sync Engine monorepo if you think your module can benefit more people, see [contributing](../usage/contributing#module-contribution).
+
+### Signing a Module Source
+
+Sign the catalog with the private key whose public key you published. The signed payload is the JSON serialization of `{ modules }`, which is what the plugin reconstructs before verification:
+
+```ts
+const { privateKey, publicKey } = await crypto.subtle.generateKey(
+  { name: 'ECDSA', namedCurve: 'P-256' },
+  true,
+  ['sign', 'verify'],
+);
+
+const source = { modules };
+const signature = await crypto.subtle.sign(
+  { hash: 'SHA-256', name: 'ECDSA' },
+  privateKey,
+  new TextEncoder().encode(JSON.stringify(source)),
+);
+const signed = { ...source, signature: new Uint8Array(signature).toBase64() };
+
+await Bun.write('modules.json', JSON.stringify(signed, null, 2));
+```
+
+Share the exported `publicKey` with your users; they enter it next to your source URL when adding the source.
 
 ### Computing `integrity` with `sha256Text`
 

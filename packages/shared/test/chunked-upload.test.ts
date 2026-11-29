@@ -5,9 +5,7 @@ import type { Binary } from '@/binary';
 
 function deferred<T>() {
 	let resolve!: (value: T) => void;
-	const promise = new Promise<T>((res) => {
-		resolve = res;
-	});
+	const promise = new Promise<T>((res) => (resolve = res));
 	return { promise, resolve };
 }
 
@@ -81,16 +79,12 @@ test('limits concurrency to the configured maximum', async () => {
 		value: streamOf([new Uint8Array(8)]),
 	});
 
-	await new Promise<undefined>((resolve) => {
-		setTimeout(resolve, 0);
-	});
+	await new Promise<void>((resolve) => setTimeout(resolve, 0));
 	expect(maxInFlight).toBe(3);
 	expect(resolvers).toHaveLength(3);
 
 	resolvers[0]?.resolve(1);
-	await new Promise<undefined>((resolve) => {
-		setTimeout(resolve, 0);
-	});
+	await new Promise<void>((resolve) => setTimeout(resolve, 0));
 	expect(resolvers).toHaveLength(4);
 
 	for (const [index, resolver] of resolvers.entries()) resolver.resolve(index + 1);

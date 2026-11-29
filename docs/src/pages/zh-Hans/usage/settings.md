@@ -14,7 +14,7 @@
 
 打开模块管理页面。在这里，你可以从模块源、本地文件或粘贴的代码安装模块，也可以更新、启用、禁用、移除或编辑模块。模块提供存储后端和额外的同步策略。从不受你控制的模块源安装模块前，请先阅读[安全](./security)一页。
 
-[模块管理页面](../deep-dive/module-management-page)包含一个搜索栏、一个只显示已安装模块的过滤器、从文件安装和从代码安装的入口、一个刷新模块源的入口，以及模块卡片。模块源 URL 在开发下的 **模块源** 页面中编辑。
+[模块管理页面](../deep-dive/module-management-page)包含一个搜索栏、一个只显示已安装模块的过滤器、从文件安装和从代码安装的入口、一个刷新模块源的入口，以及模块卡片。模块源在开发下的 **模块源** 页面中编辑。
 
 ### 自动更新模块
 
@@ -229,6 +229,6 @@ Sync Engine 保存着本地与远端文件上次匹配情况的记录。它用�
 
 ### 模块源
 
-编辑 Sync Engine 获取模块目录使用的 URL。URL 必须以 `http:` 或 `https:` 开头，无效的条目会保持标记，修正后才能生效；尽量使用 HTTPS。
+每条模块源是一个 URL 加一个公钥。Sync Engine 从 URL 获取模块目录，并用公钥验证它的签名。URL 必须以 `http:` 或 `https:` 开头，公钥必须是合法的公钥；无效的条目会保持标记，修正后才能生效。
 
-默认源是 `https://sync.consensia.cc/modules.json`。对无法访问默认源的网络，可以使用 GitHub 托管的备用源 `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`。同一时间只使用一个官方源，避免模块条目重复。
+默认源是 `https://sync.consensia.cc/modules.json`，其公钥已内置。对无法访问默认源的网络，可以使用 GitHub 托管的备用源 `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`；它与默认源由同一密钥签名，添加时可以从默认条目复制公钥。同一时间只使用一个官方源，避免模块条目重复。

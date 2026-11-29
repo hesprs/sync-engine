@@ -10,7 +10,7 @@ The module wraps the local and remote file systems with priority `20_098`. Each 
 
 ## Base Snapshot Lifecycle
 
-The wrapper receives a `uni-kv` `StoreAsync<string>` for its local/remote file-system namespace. The store maps file keys to plain text snapshots.
+The wrapper receives a `uni-kv` `IndexedDBStore<string>` for its local/remote file-system namespace. The store maps file keys to plain text snapshots.
 
 - After a successful file write, the wrapper stores the written value as text if the path is mergeable. A failed write does not update the snapshot.
 - After a successful file movement, an existing snapshot moves from the old key to the new key. A move to the same key does not change the store.

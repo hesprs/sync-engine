@@ -198,6 +198,7 @@ const zhTW: Translations = {
 	moduleManagementDescription:
 		'在專屬面板中管理模組。您可以進行安裝、卸載、更新、啟用、停用、編輯模組或編輯模組來源。',
 	moduleSourcePlaceholder: 'https://example.com/modules.json',
+	moduleSourcePublicKeyPlaceholder: '輸入來源的公鑰',
 	moduleSources: '模組來源',
 	moduleSourcesDescription: '編輯取得模組目錄的模組來源，以便安裝第三方 Sync Engine 模組。',
 	moduleXInstalled: (x) => `模組 “${x}” 已安裝。`,

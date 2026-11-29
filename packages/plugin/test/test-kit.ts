@@ -135,10 +135,7 @@ function deferred<T>() {
 }
 
 async function flush(turns = 4) {
-	for (let index = 0; index < turns; index += 1)
-		await new Promise<void>((resolve) => {
-			queueMicrotask(resolve);
-		});
+	for (let index = 0; index < turns; index += 1) await new Promise<void>(queueMicrotask);
 }
 
 function createCalls(): FsCalls {

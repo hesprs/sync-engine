@@ -27,10 +27,7 @@ function binary(value: Binary, status = 200): Partial<RequestResponse> {
 }
 
 async function until(condition: () => boolean) {
-	while (!condition())
-		await new Promise<undefined>((resolve) => {
-			setTimeout(resolve, 0);
-		});
+	while (!condition()) await new Promise<undefined>((resolve) => setTimeout(resolve, 0));
 }
 
 /** Answers a finish_batch_v2 request with per-entry flat success metadata named by session id. */
@@ -244,10 +241,7 @@ test('holds the closing append until every data append is acknowledged', async (
 		}),
 		file('big.bin', { size: total }),
 	);
-	const settle = () =>
-		new Promise<undefined>((resolve) => {
-			setTimeout(resolve, 0);
-		});
+	const settle = () => new Promise<undefined>((resolve) => setTimeout(resolve, 0));
 	await settle();
 	const appendCalls = () => calls.filter((call) => call.url === APPEND_URL);
 	expect(appendCalls().length).toBe(2);

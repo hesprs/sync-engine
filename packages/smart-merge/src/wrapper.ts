@@ -1,8 +1,8 @@
 import isMergeablePath from '@/utils/is-mergeable-path';
 import { binaryToText } from '@repo/shared/binary';
-import type { Binary, FileStat, Fs, MaybePromise, StoreAsync } from '@hesprs/sync-engine-sdk';
+import type { Binary, FileStat, Fs, IndexedDBStore, MaybePromise } from '@hesprs/sync-engine-sdk';
 
-export default function smartMergeBaseTextWrapper(original: Fs, store: StoreAsync<string>): Fs {
+export default function smartMergeBaseTextWrapper(original: Fs, store: IndexedDBStore<string>): Fs {
 	const write = original.write.bind(original);
 	const move = original.move.bind(original);
 	const remove = original.delete.bind(original);

@@ -16,6 +16,7 @@ Without client-side encryption, the configured backend receives the files you sy
 
 - Only configured backends and module sources receive requests. Sync Engine has no telemetry. See [Permissions](./permissions) for request timing and scope.
 - New modules are disabled by default. Sync Engine records your approval separately from the module file and checks the module's integrity before loading it, unless you explicitly turn that check off. See [extensibility contract](../deep-dive/extensibility) for the exact boundaries.
+- Module catalogs are accepted only after their ECDSA signature verifies against the public key configured for the source.
 - Automatic updates only apply to an already installed module from the same source. A newly discovered module without any download record is installed disabled and is not loaded until you enable it.
 - Official modules only read secrets that their documented function requires. Secrets are stored through Obsidian's secret storage rather than in ordinary settings.
 - Every official module is reviewed by accountable real human maintainers before they are entitled "official".
@@ -24,9 +25,9 @@ These safeguards reduce accidental or unauthorized module execution. They do not
 
 ## Improve Your Security
 
-- Install modules from sources you recognize. Review a module's source and requested function before enabling it, remove module sources you no longer trust.
+- Install modules from sources you recognize, and obtain a source's public key through a channel you trust. Review a module's source and requested function before enabling it, remove module sources you no longer trust.
 - Keep integrity verification enabled. Do not enable a module you do not trust or disable verification unless you understand why it is necessary.
-- Avoid HTTP sources, especially on networks you do not control. Use HTTPS for backend and module source URLs
+- Use HTTPS for backend URLs.
 - Enable the Encryption module for sensitive vaults. Use a strong, unique password, keep it in Obsidian's secret storage, and configure it on every device before syncing encrypted files. Read the [encryption spec](../deep-dive/modules/encryption) before relying on it.
 - Protect your device and Obsidian vault with your operating system's updates, account protection, and disk encryption where available.
 - Give your backend account access only to the directory used by Sync Engine, and keep independent backups. Encryption cannot recover data deleted by a malicious backend.

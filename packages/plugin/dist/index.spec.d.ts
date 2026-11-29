@@ -1,4 +1,4 @@
-import { $ as RecordStatsMap, A as StoreOperations, B as MoveAtom, C as Request, D as DatabaseAsync, E as request, F as Fs, G as WrappedFs, H as OptimizerOutput, I as InputAtom, J as FolderStat, K as WriteAtom, L as ListOptions, M as BatchOptimizer, N as CustomAtom, O as DatabaseSync, P as DeleteAtom, Q as RecordStat, R as ListReporter, S as OS, T as RequestResponse, U as OutputAtom, V as OptimizerInput, W as RootFs, X as MaybePromise, Y as GlobStrategy, Z as Progress, _ as MoveLocal, a as ConflictResolver, at as General$1, b as CreateLocalDir, c as TaskNames, d as Upload, et as Stat, f as ResolveConflict, g as MoveRemote, h as RemoveLocal, i as AddRecord, it as Binary, j as StoreSync, k as StoreAsync, l as RecordStore, m as RemoveRecord, n as DeciderInput, nt as StringKV, o as ConflictResolverPayload, p as RemoveRemote, q as FileStat, r as TaskFactory, rt as TogglableValue, s as Task, t as Decider, tt as StatsMap, u as Storage, v as Download, w as RequestParam, x as VaultRequest, y as CreateRemoteDir, z as MkdirAtom } from "./index-y5DUPq5d.spec.js";
+import { $ as Progress, A as IndexedDBStore, B as ListReporter, C as Request, D as MemoryDBDatabase, E as request, F as CustomAtom, G as OutputAtom, H as MoveAtom, I as DeleteAtom, J as WriteAtom, K as RootFs, L as Fs, M as StoreOperation, N as StoreSync, O as MemoryDBStore, P as BatchOptimizer, Q as MaybePromise, R as InputAtom, S as OS, T as RequestResponse, U as OptimizerInput, V as MkdirAtom, W as OptimizerOutput, X as FolderStat, Y as FileStat, Z as GlobStrategy, _ as Storage, a as ConflictResolver, at as TogglableValue, b as CreateLocalDir, c as TaskNames, d as RemoveRemote, et as RecordStat, f as RemoveRecord, g as RecordStore, h as MoveLocal, i as AddRecord, it as StringKV, j as FnVar, k as IndexedDBDatabase, l as Upload, m as MoveRemote, n as DeciderInput, nt as Stat, o as ConflictResolverPayload, ot as Binary, p as RemoveLocal, q as WrappedFs, r as TaskFactory, rt as StatsMap, s as Task, st as General$1, t as Decider, tt as RecordStatsMap, u as ResolveConflict, v as Download, w as RequestParam, x as VaultRequest, y as CreateRemoteDir, z as ListOptions } from "./index-D9-HSMTR.spec.js";
 import { App, Command, EventRef, ExtraButtonComponent, Modal, ObsidianProtocolHandler, Plugin, PluginManifest, Setting as Setting$1, SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionList, SettingDefinitionPage, TextComponent, ToggleComponent } from "obsidian";
 //#region src/context.d.ts
 type General = any;
@@ -126,7 +126,7 @@ declare class Sync {
   private readonly ctx;
   constructor(ctx: {
     dispatch: Dispatch<Events>;
-    initializeSync: () => Infras;
+    initializeSync: () => Promise<Infras>;
     on: On<Events>;
     translate: Translate<Translations>;
     getConflictResolver: () => ConflictResolver;
@@ -220,7 +220,7 @@ declare class Registrar {
     getNamespace: <R extends Fs | undefined>(localFs?: Fs, remoteFs?: R) => R extends Fs ? string : string | Error;
     getRequest: () => Request;
     getVaultRequest: () => VaultRequest;
-    initializeSync: () => Infras;
+    initializeSync: () => Promise<Infras>;
     optimizeLocal: BatchOptimizer;
     optimizeRemote: BatchOptimizer;
     reduceTriggers: (triggers: Array<string>) => {
@@ -265,7 +265,7 @@ declare class Registrar {
   };
   constructor(ctx: {
     app: App;
-    getRecordStore: (namespace: string) => RecordStore;
+    getRecordStore: (namespace: string) => Promise<RecordStore>;
     translate: Translate<Translations>;
     dispatch: Dispatch<Events>;
     registerObsidianProtocolHandler: Plugin['registerObsidianProtocolHandler'];
@@ -348,9 +348,6 @@ type EphemeralEditableItem<T> = {
   new: boolean;
   value: T;
 };
-type EphemeralEditableListSchema = {
-  ephemeralEditableLists: Array<EphemeralEditableItem<General$1>>;
-};
 type AugmentedSettingDefinitionItem<K extends string = string> = SettingDefinitionGroup<K> | SettingDefinitionList<K> | (SettingDefinitionPage<K> & {
   labels?: Array<LabelDefinition>;
 }) | (SettingDefinition<K> & {
@@ -371,10 +368,10 @@ export declare function reactivelyValidate<T>({ text, parse, onSave, format, imm
   immediate?: boolean;
 }): void;
 export declare function generateEditableList<T>({ memoryDB, items, identifier, saveSettings, rerenderSettingTab, defaultValue, render, translations: { add, empty, heading }, extraButtons, reorder }: {
-  memoryDB: DatabaseSync<EphemeralEditableListSchema>;
+  memoryDB: MemoryDBDatabase<General$1>;
   items: Array<T>;
   identifier: string;
-  saveSettings: () => Promise<void>;
+  saveSettings: (items: Array<T>) => MaybePromise<void>;
   rerenderSettingTab: () => void;
   defaultValue: T;
   render: (setting: Setting$1, item: EphemeralEditableItem<T>, save: () => void) => void | (() => void);
@@ -401,6 +398,111 @@ type ControlsSettingTranslations = {
   maxMemoryConsumptionDescription: string;
   maxMemoryConsumptionPlaceholder: string;
 };
+type ModuleInstance = {
+  moduleSettings: object;
+  dispose?: () => void;
+  start?: () => MaybePromise<void>;
+};
+type ModuleCtor = new (ctx: object) => ModuleInstance;
+type ModuleMeta = {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  main: string;
+  icon?: string;
+  minPluginVersion?: string;
+  readme?: string;
+  integrity: string;
+};
+type ModuleSourceConfig = {
+  url: string;
+  publicKey: string;
+};
+type AugmentedModuleMeta = ModuleMeta & {
+  enabled: boolean;
+  source: string;
+  icon: string;
+};
+declare class Extensibility {
+  private readonly ctx;
+  private readonly moduleDir;
+  private readonly sourceCache;
+  private readonly loadedModules;
+  private autoUpdateTimeout?;
+  private modules;
+  private moduleSources;
+  readonly settings: {
+    moduleAutoUpdate: boolean;
+    modules: Record<string, object>;
+  };
+  readonly i18n: {
+    failedToLoadModule: Snippet<string>;
+    failedToDownloadModule: Snippet<string>;
+    failedToFetchSource: Snippet<string>;
+    discoveredModules: Snippet<{
+      module: number;
+      source: number;
+    }>;
+    integrityCheckFailed: string;
+  };
+  readonly events: {
+    moduleLoaded: AugmentedModuleMeta;
+    moduleUnloaded: string;
+  };
+  constructor(ctx: {
+    app: App;
+    __addModule__: Context['__addModule__'];
+    __getModule__: Context['__getModule__'];
+    dispatch: Dispatch<Events>;
+    translate: Translate<Translations>;
+    allModules: Set<General$1>;
+    isIdle: Ref<boolean>;
+    saveSettings: () => Promise<void>;
+    indexedDB: IndexedDBDatabase<Record<string, AugmentedModuleMeta>, Record<string, Array<ModuleSourceConfig>>>;
+    memoryDB: MemoryDBDatabase<{
+      memoryModuleStore: AugmentedModuleMeta;
+    }>;
+    manifest: PluginManifest;
+  });
+  readonly start: () => Promise<void>;
+  private readonly createOperationFactory;
+  private readonly loadAllModules;
+  private readonly loadModule;
+  private readonly unloadModule;
+  private readonly installModule;
+  private readonly installModuleFromCode;
+  private readonly downloadModule;
+  private readonly deleteModule;
+  private readonly fetchSources;
+  private readonly updateModules;
+  private readonly updateModuleMeta;
+  private readonly enableModule;
+  private readonly disableModule;
+  private readonly readModule;
+  private readonly getModulePath;
+  private readonly parseModulePath;
+  readonly dispose: () => void;
+  readonly root: {
+    deleteModule: (id: string) => Promise<void>;
+    disableModule: (id: string) => void;
+    downloadModule: (meta: AugmentedModuleMeta, waitIdle?: boolean) => Promise<void>;
+    enableModule: (id: string) => Promise<void>;
+    fetchSources: (manual?: boolean) => Promise<AugmentedModuleMeta[]>;
+    installModule: (meta: AugmentedModuleMeta, module: string) => Promise<void>;
+    installModuleFromCode: (module: string, initial?: Partial<AugmentedModuleMeta>) => Promise<AugmentedModuleMeta>;
+    loadAllModules: () => Promise<void>;
+    loadModule: (meta: AugmentedModuleMeta, module?: string) => Promise<void>;
+    loadedModules: Map<string, ModuleCtor>;
+    moduleSources: FnVar<ModuleSourceConfig[]>;
+    modules: StoreSync<AugmentedModuleMeta>;
+    pluginOutdated: boolean;
+    readModule: (id: string) => Promise<string>;
+    unloadModule: (id: string) => void;
+    updateModuleMeta: (meta: AugmentedModuleMeta) => Promise<void>;
+    updateModules: () => Promise<void>;
+  };
+}
 type DevelopmentSettingTranslations = {
   development: string;
   clearRecords: string;
@@ -418,6 +520,7 @@ type DevelopmentSettingTranslations = {
   addSource: string;
   noSourceConfigured: string;
   moduleSourcePlaceholder: string;
+  moduleSourcePublicKeyPlaceholder: string;
 };
 type MigrationModalTranslations = {
   cancel: string;
@@ -455,104 +558,6 @@ type FeaturesSettingTranslations = {
   asymmetricStorageDescription: Fragment;
   asymmetricStorageWarning: Fragment<boolean>;
 } & MigrationModalTranslations;
-type ModuleInstance = {
-  moduleSettings: object;
-  dispose?: () => void;
-  start?: () => void;
-};
-type ModuleCtor = new (ctx: object) => ModuleInstance;
-type ModuleMeta = {
-  id: string;
-  name: string;
-  version: string;
-  description: string;
-  main: string;
-  icon?: string;
-  minPluginVersion?: string;
-  readme?: string;
-  integrity: string;
-};
-type AugmentedModuleMeta = ModuleMeta & {
-  enabled: boolean;
-  source: string;
-  icon: string;
-};
-declare class Extensibility {
-  private readonly ctx;
-  private readonly moduleDir;
-  private readonly sourceCache;
-  private readonly discoveredModules;
-  private readonly loadedModules;
-  private readonly moduleStore;
-  private autoUpdateTimeout?;
-  readonly settings: {
-    moduleSources: Array<string>;
-    moduleAutoUpdate: boolean;
-    modules: Record<string, object>;
-  };
-  readonly i18n: {
-    failedToLoadModule: Snippet<string>;
-    failedToDownloadModule: Snippet<string>;
-    failedToFetchSource: Snippet<string>;
-    discoveredModules: Snippet<{
-      module: number;
-      source: number;
-    }>;
-    integrityCheckFailed: string;
-  };
-  readonly events: {
-    moduleLoaded: AugmentedModuleMeta;
-    moduleUnloaded: string;
-  };
-  constructor(ctx: {
-    app: App;
-    __addModule__: Context['__addModule__'];
-    __getModule__: Context['__getModule__'];
-    dispatch: Dispatch<Events>;
-    translate: Translate<Translations>;
-    allModules: Set<General$1>;
-    isIdle: Ref<boolean>;
-    saveSettings: () => Promise<void>;
-    indexedDB: DatabaseAsync<Record<string, AugmentedModuleMeta>>;
-    manifest: PluginManifest;
-  });
-  readonly start: () => void;
-  private readonly createOperationFactory;
-  private readonly loadAllModules;
-  private readonly loadModule;
-  private readonly unloadModule;
-  private readonly installModule;
-  private readonly installModuleFromCode;
-  private readonly downloadModule;
-  private readonly deleteModule;
-  private readonly fetchSources;
-  private readonly updateModules;
-  private readonly updateModuleMeta;
-  private readonly enableModule;
-  private readonly disableModule;
-  private readonly readModule;
-  private readonly getModulePath;
-  private readonly parseModulePath;
-  readonly dispose: () => void;
-  readonly root: {
-    deleteModule: (id: string) => Promise<void>;
-    disableModule: (id: string) => void;
-    discoveredModules: Map<string, AugmentedModuleMeta>;
-    downloadModule: (meta: AugmentedModuleMeta, waitIdle?: boolean) => Promise<void>;
-    enableModule: (id: string) => Promise<void>;
-    fetchSources: (manual?: boolean) => Promise<AugmentedModuleMeta[]>;
-    installModule: (meta: AugmentedModuleMeta, module: string) => Promise<void>;
-    installModuleFromCode: (module: string, initial?: Partial<AugmentedModuleMeta>) => Promise<AugmentedModuleMeta>;
-    loadAllModules: () => Promise<void>;
-    loadModule: (meta: AugmentedModuleMeta, start?: boolean, module?: string) => Promise<void>;
-    loadedModules: Map<string, ModuleCtor>;
-    pluginOutdated: boolean;
-    readModule: (id: string) => Promise<string>;
-    unloadModule: (id: string) => void;
-    updateModuleMeta: (meta: AugmentedModuleMeta) => Promise<void>;
-    updateModules: () => Promise<void>;
-  };
-}
 type HeadSettingTranslations = {
   moduleAutoUpdate: string;
   moduleAutoUpdateDescription: string;
@@ -667,13 +672,13 @@ type CustomHeaders = Array<{
   value: string;
   key: string;
 }>;
-type ExistingMemoryDB = DatabaseSync<{
+type ExistingMemoryDB = MemoryDBDatabase<{
   localContext20000: Stat;
   remoteContext10000: Stat;
   remoteContext20000: Stat;
 }, {
   localContext20000Marker: string;
-  remoteContext10000Marker?: string;
+  remoteContext10000Marker: string;
   remoteContext20000Marker: string;
 }>;
 declare class Bootstrap {
@@ -915,4 +920,4 @@ export declare function readWithSize(fs: Fs, key: string, stat: FileStat): Promi
 export declare function writeWithSize(fs: Fs, key: string, value: MaybePromise<Binary | ReadableStream<Binary>>, stat: FileStat): MaybePromise<string>;
 export declare function digOriginal(wrapped: Fs): RootFs;
 export type SelectFromContext<O extends object> = Context extends O ? O : never;
-export { type AddRecord, type AugmentedModuleMeta, type BatchOptimizer, type Binary, type CallableOrObjectTree, type ConflictResolver, type ConflictResolverEntry, type ConflictResolverPayload, type Context, type CreateLocalDir, type CreateRemoteDir, type CustomAtom, type DatabaseAsync, type DatabaseSync, type Decider, type DeciderEntry, type DeciderInput, type DeleteAtom, type Dispatch, type Download, type Events, type ExistingMemoryDB, type FileStat, type FolderStat, type Fragment, type Fs, type FsWrapperEntry, type InputAtom, type LabelDefinition, type ListOptions, type ListReporter, type LocalRequestMiddlewareEntry, type MaybePromise, type MkdirAtom, type ModuleMeta, type MoveAtom, type MoveLocal, type MoveRemote, OS, type ObsidianLanguageCode, type On, type OptimizerEntry, type OptimizerInput, type OptimizerOutput, type OutputAtom, type Progress, type RecordStat, type RecordStatsMap, type RecordStore, type RemoteFsEntry, type RemoteLister, type RemoteRequestMiddlewareEntry, type RemoveLocal, type RemoveRecord, type RemoveRemote, type Request, type RequestParam, type RequestResponse, type ResolveConflict, type RootFs, type SettingEntry, type Settings, type Snippet, type Stat, type StatsMap, type StoreAsync, type StoreOperations, type StoreSync, type StringKV, type SyncOptions, type SyncTerminateReason, type Task, type TaskFactory, type TaskNames, type Translate, type TranslationResource, type Translations, type TriggerEntry, type Upload, type VaultRequest, type WrappedFs, type WriteAtom, chunkSize, concurrency, prefixWrapper, request, setNeedMigration, streamThreshold };
+export { type AddRecord, type AugmentedModuleMeta, type BatchOptimizer, type Binary, type CallableOrObjectTree, type ConflictResolver, type ConflictResolverEntry, type ConflictResolverPayload, type Context, type CreateLocalDir, type CreateRemoteDir, type CustomAtom, type Decider, type DeciderEntry, type DeciderInput, type DeleteAtom, type Dispatch, type Download, type Events, type FileStat, type FnVar, type FolderStat, type Fragment, type Fs, type FsWrapperEntry, type IndexedDBDatabase, type IndexedDBStore, type InputAtom, type LabelDefinition, type ListOptions, type ListReporter, type LocalRequestMiddlewareEntry, type MaybePromise, type MemoryDBDatabase, type MemoryDBStore, type MkdirAtom, type ModuleMeta, type MoveAtom, type MoveLocal, type MoveRemote, OS, type ObsidianLanguageCode, type On, type OptimizerEntry, type OptimizerInput, type OptimizerOutput, type OutputAtom, type Progress, type RecordStat, type RecordStatsMap, type RecordStore, type RemoteFsEntry, type RemoteLister, type RemoteRequestMiddlewareEntry, type RemoveLocal, type RemoveRecord, type RemoveRemote, type Request, type RequestParam, type RequestResponse, type ResolveConflict, type RootFs, type SettingEntry, type Settings, type Snippet, type Stat, type StatsMap, type StoreOperation, type StoreSync, type StringKV, type SyncOptions, type SyncTerminateReason, type Task, type TaskFactory, type TaskNames, type Translate, type TranslationResource, type Translations, type TriggerEntry, type Upload, type VaultRequest, type WrappedFs, type WriteAtom, chunkSize, concurrency, prefixWrapper, request, setNeedMigration, streamThreshold };

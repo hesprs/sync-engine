@@ -15,7 +15,7 @@ import type {
 const { bytes, file, folder, request } = testKit;
 const db: GdriveDB = openMemoryDB<{ gdriveIds: string }, { gdriveIdsMarker?: string }>(
 	'gdrive-fs-test',
-);
+) as never;
 
 type Control = (url: string, params: RequestParam) => MaybePromise<Partial<RequestResponse>>;
 
