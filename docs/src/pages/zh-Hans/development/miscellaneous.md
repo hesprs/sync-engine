@@ -42,7 +42,7 @@
 | 注册 | `FsWrapperEntry`、`RemoteFsEntry`、`RemoteRequestMiddlewareEntry`、`LocalRequestMiddlewareEntry`、`TriggerEntry`、`DeciderEntry`、`OptimizerEntry`、`SettingEntry`、`CallableOrObjectTree`、`LabelDefinition`、`ConflictResolverEntry`、`Request` |
 | 同步 | `TaskNames`、`Task`、`AddRecord`、`RemoveRecord`、`Download`、`Upload`、`CreateLocalDir`、`CreateRemoteDir`、`RemoveLocal`、`RemoveRemote`、`MoveLocal`、`MoveRemote`、`ResolveConflict`、`TaskFactory`、`DeciderInput`、`Decider`、`SyncOptions`、`RemoteLister`、`ConflictResolver`、`ConflictResolverPayload`、`SyncTerminateReason` |
 | 存储 | `RecordStore`、`IndexedDBStore`、`IndexedDBDatabase`、`MemoryDBStore`、`MemoryDBDatabase`、`StoreSync`、`StoreOperation` |
-| 模块 | `ModuleMeta`、`AugmentedModuleMeta` |
+| 模块 | `ModuleMeta`、`AugmentedModuleMeta`、`ModuleSource`、`ModuleSourceConfig` |
 | 请求 | `VaultRequest`、`RequestParam`、`RequestResponse`（`Request` 返回的响应类型） |
 | 国际化 | `ObsidianLanguageCode`、`Fragment`、`Snippet`、`TranslationResource`、`Translate` |
 | 其他 | `FnVar` |
@@ -57,6 +57,7 @@
 | --- | --- |
 | `modules` | `Record<string, object>`，每个模块的设置 |
 | `moduleAutoUpdate` | `boolean` |
+| `stateVersion` | `string`，上次加载时记录的插件版本 |
 | `remoteFs` | `string`，所选后端 ID |
 | `syncStrategy` | `Array<GlobStrategy>`，有序策略规则 |
 | `conflictResolver` | `string`，所选冲突解决器 ID |
@@ -94,12 +95,10 @@
 | `unloadModule(id)` | 卸载指定模块。 |
 | `updateModules()` | 查找并下载可用的模块更新。 |
 | `downloadModule(meta)` | 从 URL 下载单个模块。 |
-| `installModule(meta, module)` | 从内存中的文件文本安装模块：写入、保存元数据，启用时加载。 |
 | `deleteModule(id)` | 删除指定的已安装模块。 |
 | `enableModule(id)` | 启用并加载模块。 |
 | `disableModule(id)` | 卸载并禁用模块。 |
 | `updateModuleMeta(meta)` | 更新已存储的模块元数据。 |
-| `addSettingTab(plugin)` | 把 Sync Engine 设置页加到给定的 Obsidian 插件上。 |
 
 ### 文件系统与同步
 
@@ -145,6 +144,7 @@
 | `events` | 合并后的 `Events` 表。 |
 | `i18n` | 合并后的 `Translations` 资源表。 |
 | `app` | Obsidian `App` 实例。 |
+| `disposed` | 插件卸载时变为 `true`；异步模块工作可据此提前停止。 |
 | `manifest` | Sync Engine 自己的 Obsidian `PluginManifest`。 |
 | `addCommand(cmd)` | 注册 Obsidian 命令并返回它。 |
 | `removeCommand(command)` | 移除通过 `addCommand` 注册的命令。 |

@@ -79,10 +79,8 @@ export type ObsidianLanguageCode =
 const DEFAULT_LANGUAGE: ObsidianLanguageCode = 'en';
 
 type Factory<A = undefined> = (args: A) => DocumentFragment | string;
-export type Fragment<A = undefined> = (
-	...args: [undefined] extends [A] ? [] : [A]
-) => DocumentFragment;
-export type Snippet<A = undefined> = (...args: [undefined] extends [A] ? [] : [A]) => string;
+export type Fragment<A = undefined> = (...args: A extends undefined ? [] : [A]) => DocumentFragment;
+export type Snippet<A = undefined> = (...args: A extends undefined ? [] : [A]) => string;
 
 type TranslationTypes = string | Factory<General>;
 export type TranslationResource = Record<string, TranslationTypes>;
@@ -118,5 +116,5 @@ export default class I18n {
 		}
 	}) as Translate<TranslationResource>;
 
-	root = { registerI18n: this.registerI18n, translate: this.translate };
+	readonly root = { registerI18n: this.registerI18n, translate: this.translate };
 }

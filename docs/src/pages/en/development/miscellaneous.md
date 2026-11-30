@@ -42,7 +42,7 @@
 | Registration | `FsWrapperEntry`, `RemoteFsEntry`, `RemoteRequestMiddlewareEntry`, `LocalRequestMiddlewareEntry`, `TriggerEntry`, `DeciderEntry`, `OptimizerEntry`, `SettingEntry`, `CallableOrObjectTree`, `LabelDefinition`, `ConflictResolverEntry`, `Request` |
 | Sync | `TaskNames`, `Task`, `AddRecord`, `RemoveRecord`, `Download`, `Upload`, `CreateLocalDir`, `CreateRemoteDir`, `RemoveLocal`, `RemoveRemote`, `MoveLocal`, `MoveRemote`, `ResolveConflict`, `TaskFactory`, `DeciderInput`, `Decider`, `SyncOptions`, `RemoteLister`, `ConflictResolver`, `ConflictResolverPayload`, `SyncTerminateReason` |
 | Storage | `RecordStore`, `IndexedDBStore`, `IndexedDBDatabase`, `MemoryDBStore`, `MemoryDBDatabase`, `StoreSync`, `StoreOperation` |
-| Modules | `ModuleMeta`, `AugmentedModuleMeta` |
+| Modules | `ModuleMeta`, `AugmentedModuleMeta`, `ModuleSource`, `ModuleSourceConfig` |
 | Request | `VaultRequest`, `RequestParam`, `RequestResponse` (the response type returned by `Request`) |
 | Internationalization | `ObsidianLanguageCode`, `Fragment`, `Snippet`, `TranslationResource`, `Translate` |
 | Other | `FnVar` |
@@ -57,6 +57,7 @@ Internal supporting types can appear in exported signatures but are not standalo
 | --- | --- |
 | `modules` | `Record<string, object>` of per-module settings |
 | `moduleAutoUpdate` | `boolean` |
+| `stateVersion` | `string` plugin version recorded at last load |
 | `remoteFs` | `string` selected backend ID |
 | `syncStrategy` | `Array<GlobStrategy>` ordered strategy rules |
 | `conflictResolver` | `string` selected conflict-resolver ID |
@@ -94,12 +95,10 @@ These Context members are not commonly used by modules. Explore the source code 
 | `unloadModule(id)` | Unloads named module. |
 | `updateModules()` | Finds and downloads available module updates. |
 | `downloadModule(meta)` | Downloads one module from URL. |
-| `installModule(meta, module)` | Installs module from in-memory file text: writes, stores metadata, loads when enabled. |
 | `deleteModule(id)` | Deletes named installed module. |
 | `enableModule(id)` | Enables and loads a module. |
 | `disableModule(id)` | Unloads and disables a module. |
 | `updateModuleMeta(meta)` | Updates stored module metadata. |
-| `addSettingTab(plugin)` | Adds Sync Engine setting tab to supplied Obsidian plugin. |
 
 ### Filesystem and Sync
 
@@ -145,6 +144,7 @@ These Context members are not commonly used by modules. Explore the source code 
 | `events` | Merged `Events` map. |
 | `i18n` | Merged `Translations` resource map. |
 | `app` | Obsidian `App` instance. |
+| `disposed` | Becomes `true` on plugin unload; async module work can check it. |
 | `manifest` | Sync Engine's own Obsidian `PluginManifest`. |
 | `addCommand(cmd)` | Registers Obsidian command and returns it. |
 | `removeCommand(command)` | Removes a command registered through `addCommand`. |

@@ -19,8 +19,7 @@ function store(): IndexedDBStore<string> {
 		});
 		return Promise.resolve(results);
 	};
-
-	return Object.assign(memoryStore, { batch }) as unknown as IndexedDBStore<string>;
+	return Object.assign(memoryStore, { batch }) as never;
 }
 
 beforeEach(() => {

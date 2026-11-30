@@ -77,6 +77,7 @@ export default class SyncEngine extends Plugin {
 		addStatusBarItem: this.addStatusBarItem.bind(this),
 		allModules: this.allModules,
 		app: this.app,
+		disposed: false,
 		manifest: this.manifest,
 		registerBasesView: this.registerBasesView.bind(this),
 		registerCliHandler: this.registerCliHandler.bind(this),
@@ -124,6 +125,7 @@ export default class SyncEngine extends Plugin {
 			remoteFs: '',
 			scheduledSync: { enabled: false, value: 300_000 },
 			startupSync: { enabled: false, value: 5000 },
+			stateVersion: this.manifest.version,
 			syncStrategy: [
 				{ expr: '*', strategy: 'bidirectional' },
 				...[
@@ -145,15 +147,33 @@ export default class SyncEngine extends Plugin {
 		};
 		this.context.__assign__({ settings });
 		this.settings = this.context.settings;
-		for (const module of this.allModules) {
-			const instance = this.context.__getModule__(module);
-			if ('start' in instance) await instance.start();
-		}
-		await this.context.loadAllModules();
-		this.context.addSettingTab(this);
+		await Promise.all(
+			this.allModules.values().map(async (module) => {
+				const instance = this.context.__getModule__(module);
+				if ('start' in instance) await instance.start();
+			}),
+		);
+		void this.loadModules();
 	}
 
+	private readonly loadModules = async () => {
+		const { loadAllModules, dispatch, manifest, modules, updateModules } = this.context;
+		const { stateVersion, moduleAutoUpdate } = this.settings;
+		let isUpdated = false;
+		if (stateVersion !== manifest.version) {
+			if (moduleAutoUpdate && modules.size()) await updateModules(false);
+			this.settings.stateVersion = manifest.version;
+			void this.saveSettings();
+			if (this.context.disposed) return;
+			isUpdated = true;
+		}
+		await loadAllModules();
+		if (this.context.disposed) return;
+		dispatch('pluginInitialized', { isUpdated, plugin: this });
+	};
+
 	onunload() {
+		this.context.disposed = true;
 		for (const module of [...this.allModules].reverse()) {
 			const instance = this.context.__getModule__(module);
 			if ('dispose' in instance) instance.dispose();

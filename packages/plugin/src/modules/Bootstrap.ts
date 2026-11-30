@@ -43,7 +43,7 @@ import type { HeadSettingTranslations } from '@/settings/head';
 import type { MiscellaneousSettingTranslations } from '@/settings/miscellaneous';
 import type { ModulesTranslations } from '@/settings/module-management';
 import type { Stat, StringKV, TogglableValue } from '@/types';
-import type { App, SecretStorage } from 'obsidian';
+import type { App, Plugin, SecretStorage } from 'obsidian';
 import type { Ref } from 'synthkernel';
 import type { MemoryDBDatabase } from 'uni-kv';
 
@@ -88,6 +88,7 @@ export default class Bootstrap {
 	declare readonly settings: {
 		// See below
 		// maxMemoryConsumption: TogglableValue;
+		stateVersion: string;
 		maxRequestConcurrency: TogglableValue;
 		minRequestInterval: TogglableValue;
 		realtimeSyncFastMode: boolean;
@@ -96,6 +97,7 @@ export default class Bootstrap {
 		confirmDeleteInAutoSync: boolean;
 		confirmTasksInSync: boolean;
 	};
+	declare readonly events: { pluginInitialized: { plugin: Plugin; isUpdated: boolean } };
 
 	constructor(
 		private readonly ctx: {

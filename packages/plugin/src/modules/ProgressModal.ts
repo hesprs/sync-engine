@@ -278,7 +278,7 @@ export default class ProgressModal extends Modal {
 		this.opening = true;
 	}
 
-	root = {
+	readonly root = {
 		hideProgress: this.close.bind(this),
 		showProgress: () => {
 			this.open();
@@ -296,8 +296,8 @@ export default class ProgressModal extends Modal {
 		this.contentEl.empty();
 	}
 
-	dispose() {
+	readonly dispose = () => {
 		this.onClose();
 		this.moduleCleanupCallbacks.splice(0).forEach((fn) => fn());
-	}
+	};
 }

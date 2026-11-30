@@ -27,7 +27,7 @@ type StoreSync<T>;             // synchronous store interface
 type StoreOperation<T>    // IndexedDBStore.batch() payload type
 ```
 
-Stores expose `get`, `set`, `delete`, `clear`, `keys`, `values`, and `entries`; `IndexedDBStore` also exposes `batch`. Databases expose `getStore`, `getStoreNames`, `deleteStore`, `clearStores`, `getMeta`, and `setMeta`; only `IndexedDBDatabase` has `dispose`.
+Stores expose `get`, `set`, `delete`, `has`, `clear`, `keys`, `values`, and `entries`; `IndexedDBStore` also exposes `batch`. Databases expose `getStore`, `getStoreNames`, `deleteStore`, `clearStores`, `getMeta`, and `setMeta`; only `IndexedDBDatabase` has `dispose`.
 
 ## `RecordStore`
 

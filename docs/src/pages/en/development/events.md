@@ -11,7 +11,7 @@ type On<O extends object> = <K extends keyof O>(
 ) => () => void;
 
 type Dispatch<O extends object> = <K extends keyof O>(
-  ...[key, payload]: undefined extends O[K] ? [K] : [K, O[K]]
+  ...[key, payload]: O[K] extends undefined ? [K] : [K, O[K]]
 ) => void;
 ```
 
@@ -45,6 +45,7 @@ unsubscribe();
 | `logGeneral` | `string` general log message |
 | `errorSync` | `Error` sync error |
 | `errorGeneral` | `Error` general error |
+| `pluginInitialized` | `{ plugin: Plugin; isUpdated: boolean }`: fires once per load after all enabled modules load; `isUpdated` is true when the plugin was updated since the previous run |
 | `moduleLoaded` | `AugmentedModuleMeta` module metadata |
 | `moduleUnloaded` | `string` module name |
 | `syncStarted` | `{ isCancelled: Ref<boolean>; trigger: string }` |

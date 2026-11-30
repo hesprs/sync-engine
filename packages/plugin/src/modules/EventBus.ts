@@ -11,7 +11,7 @@ import type { PluginManifest } from 'obsidian';
 const MAX_SYNC_LOGS = 100;
 
 export type Dispatch<O extends object> = <K extends keyof O>(
-	...[key, payload]: undefined extends O[K] ? [K] : [K, O[K]]
+	...[key, payload]: O[K] extends undefined ? [K] : [K, O[K]]
 ) => void;
 export type On<O extends object> = <K extends keyof O>(
 	key: K,
@@ -113,21 +113,22 @@ export default class EventBus {
 	private readonly putGeneralError = (error: Error) =>
 		this.generalLogs.push(...printError(error, true));
 
-	private readonly subscribers: { [K in keyof Events]?: Set<(event: Events[K]) => void> } = {};
+	private readonly subscribers = new Map<keyof Events, Set<(event: General) => void>>();
 
-	private readonly on: On<Events> = <E extends keyof Events>(
+	private readonly on = <E extends keyof Events>(
 		event: E,
 		callback: (payload: Events[E]) => void,
 	) => {
-		this.subscribers[event] ??= new Set<(event: Events[E]) => void>() as never;
-		this.subscribers[event].add(callback);
-		return () => this.subscribers[event]?.delete(callback);
+		let set = this.subscribers.get(event);
+		if (!set) this.subscribers.set(event, (set = new Set<(event: Events[E]) => void>()));
+		set.add(callback);
+		return () => set.delete(callback);
 	};
 
-	private readonly dispatch: Dispatch<Events> = <E extends keyof Events>(
-		...[event, payload]: undefined extends Events[E] ? [E, Events[E]?] : [E, Events[E]]
+	private readonly dispatch = <E extends keyof Events>(
+		...[event, payload]: Events[E] extends undefined ? [E, Events[E]?] : [E, Events[E]]
 	) => {
-		this.subscribers[event]?.forEach((listener) => listener(payload as never));
+		this.subscribers.get(event)?.forEach((listener) => listener(payload));
 	};
 
 	private readonly getLogs = () => {
@@ -177,8 +178,7 @@ export default class EventBus {
 	};
 
 	readonly dispose = () => {
-		this.cleanupCallbacks.forEach((cleanup) => cleanup());
-		this.cleanupCallbacks.length = 0;
+		this.cleanupCallbacks.splice(0).forEach((cleanup) => cleanup());
 		if (!this.isIdle()) this.dispatch('syncCanceled');
 	};
 

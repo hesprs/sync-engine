@@ -298,7 +298,7 @@ export default class Sync {
 		return final;
 	};
 
-	root = { executeSync: this.executeSync };
+	readonly root = { executeSync: this.executeSync };
 }
 
 function createTaskFactory({

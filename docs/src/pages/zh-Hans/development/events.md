@@ -11,7 +11,7 @@ type On<O extends object> = <K extends keyof O>(
 ) => () => void;
 
 type Dispatch<O extends object> = <K extends keyof O>(
-  ...[key, payload]: undefined extends O[K] ? [K] : [K, O[K]]
+  ...[key, payload]: O[K] extends undefined ? [K] : [K, O[K]]
 ) => void;
 ```
 
@@ -45,6 +45,7 @@ unsubscribe();
 | `logGeneral` | `string` 一般日志消息 |
 | `errorSync` | `Error` 同步错误 |
 | `errorGeneral` | `Error` 一般错误 |
+| `pluginInitialized` | `{ plugin: Plugin; isUpdated: boolean }`：每次加载在所有启用模块加载完成后触发一次；`isUpdated` 为 true 表示自上次运行以来插件已更新 |
 | `moduleLoaded` | `AugmentedModuleMeta` 模块元数据 |
 | `moduleUnloaded` | `string` 模块名称 |
 | `syncStarted` | `{ isCancelled: Ref<boolean>; trigger: string }` |

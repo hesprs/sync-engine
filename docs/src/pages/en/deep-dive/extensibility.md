@@ -7,7 +7,7 @@ Sync Engine loads modules by importing JavaScript files at runtime. A module is 
 The module system trusts:
 
 - the local operating system, Obsidian runtime, memory, and secret storage
-- the holder of the official signing key, whose public key ships pinned with the plugin
+- Sync Engine plugin itself and its signing key
 - modules explicitly downloaded by the user and their subsequent updates
 - sources explicitly added by the user
 

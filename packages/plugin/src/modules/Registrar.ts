@@ -97,7 +97,7 @@ export default class Registrar {
 			registerLocalRequestMiddleware: setRegister(this.localRequestMiddlewareRegistry),
 			registerObsidianProtocolHandler: (action: string, handler: ObsidianProtocolHandler) => {
 				const registry = this.protocolHandlerRegistry;
-				if (!registry.get(action))
+				if (!registry.has(action))
 					originalRgProtocol(action, (...args) => {
 						registry.get(action)?.(...args);
 					});

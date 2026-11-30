@@ -37,7 +37,7 @@ type Ref<T> = {
   unsubscribe(func: RefMatchingFunc<T>): void;
   clear(): void;
 };
-type Dispatch<O extends object> = <K extends keyof O>(...[key, payload]: undefined extends O[K] ? [K] : [K, O[K]]) => void;
+type Dispatch<O extends object> = <K extends keyof O>(...[key, payload]: O[K] extends undefined ? [K] : [K, O[K]]) => void;
 type On<O extends object> = <K extends keyof O>(key: K, callback: (payload: O[K]) => void) => () => void;
 declare class EventBus {
   private readonly ctx;
@@ -73,8 +73,8 @@ declare class EventBus {
 }
 type ObsidianLanguageCode = 'en' | 'af' | 'am' | 'ar' | 'az' | 'be' | 'bg' | 'bn' | 'ca' | 'cs' | 'da' | 'de' | 'dv' | 'el' | 'en-GB' | 'eo' | 'es' | 'eu' | 'fa' | 'fi' | 'fr' | 'ga' | 'gl' | 'he' | 'hi' | 'hr' | 'hu' | 'id' | 'it' | 'ja' | 'ka' | 'kh' | 'kn' | 'ko' | 'ky' | 'la' | 'lt' | 'lv' | 'ml' | 'ms' | 'nan-TW' | 'ne' | 'nl' | 'nn' | 'no' | 'oc' | 'or' | 'pl' | 'pt' | 'pt-BR' | 'ro' | 'ru' | 'sa' | 'si' | 'sk' | 'sl' | 'sq' | 'sr' | 'sv' | 'sw' | 'ta' | 'te' | 'th' | 'tl' | 'tr' | 'tt' | 'uk' | 'ur' | 'uz' | 'vi' | 'zh' | 'zh-TW';
 type Factory<A = undefined> = (args: A) => DocumentFragment | string;
-type Fragment<A = undefined> = (...args: [undefined] extends [A] ? [] : [A]) => DocumentFragment;
-type Snippet<A = undefined> = (...args: [undefined] extends [A] ? [] : [A]) => string;
+type Fragment<A = undefined> = (...args: A extends undefined ? [] : [A]) => DocumentFragment;
+type Snippet<A = undefined> = (...args: A extends undefined ? [] : [A]) => string;
 type TranslationTypes = string | Factory<General$1>;
 type TranslationResource = Record<string, TranslationTypes>;
 type TranslateParams<R extends TranslationTypes> = R extends Factory<infer A> ? ([undefined] extends [A] ? [] : [A]) : [];
@@ -84,7 +84,7 @@ declare class I18n {
   readonly i18n: TranslationResource;
   private readonly registerI18n;
   private readonly translate;
-  root: {
+  readonly root: {
     registerI18n: (code: ObsidianLanguageCode, resource: TranslationResource) => void;
     translate: Translate<TranslationResource>;
   };
@@ -161,7 +161,7 @@ declare class Sync {
   private readonly confirmDeletion;
   private readonly executeSync;
   private readonly convertDeleteToUpload;
-  root: {
+  readonly root: {
     executeSync: (trigger: string, options?: SyncOptions) => Promise<SyncTerminateReason>;
   };
 }
@@ -306,8 +306,9 @@ type SettingEntry = {
 declare class Setting {
   private readonly ctx;
   private readonly cleanupCallbacks;
-  private settingTab?;
   private readonly settingRegistry;
+  private readonly registerSetting;
+  private settingTab?;
   readonly i18n: {
     match: string;
     matchLabelDescription: string;
@@ -317,16 +318,13 @@ declare class Setting {
   constructor(ctx: {
     on: On<Events>;
     translate: Translate<Translations>;
-    registerSetting: (entry: SettingEntry) => () => boolean;
   });
   readonly start: () => void;
   private readonly matchLabel;
   private readonly speedLabel;
-  private readonly addSettingTab;
   private readonly rerenderSettingTab;
   private readonly refreshSettingTab;
-  root: {
-    addSettingTab: (plugin: Plugin) => void;
+  readonly root: {
     matchLabel: () => {
       text: string;
       tooltip: string;
@@ -424,14 +422,18 @@ type AugmentedModuleMeta = ModuleMeta & {
   source: string;
   icon: string;
 };
+type ModuleSource = {
+  signature: string;
+  modules: Array<ModuleMeta>;
+};
 declare class Extensibility {
   private readonly ctx;
   private readonly moduleDir;
   private readonly sourceCache;
   private readonly loadedModules;
-  private autoUpdateTimeout?;
-  private modules;
-  private moduleSources;
+  private readonly modules;
+  private readonly moduleSources;
+  private readonly cleanupCallbacks;
   readonly settings: {
     moduleAutoUpdate: boolean;
     modules: Record<string, object>;
@@ -464,6 +466,8 @@ declare class Extensibility {
       memoryModuleStore: AugmentedModuleMeta;
     }>;
     manifest: PluginManifest;
+    disposed: boolean;
+    on: On<Events>;
   });
   readonly start: () => Promise<void>;
   private readonly createOperationFactory;
@@ -486,12 +490,11 @@ declare class Extensibility {
   readonly root: {
     deleteModule: (id: string) => Promise<void>;
     disableModule: (id: string) => void;
-    downloadModule: (meta: AugmentedModuleMeta, waitIdle?: boolean) => Promise<void>;
+    downloadModule: (meta: AugmentedModuleMeta, waitIdle?: boolean, load?: boolean) => Promise<void>;
     enableModule: (id: string) => Promise<void>;
     fetchSources: (manual?: boolean) => Promise<AugmentedModuleMeta[]>;
-    installModule: (meta: AugmentedModuleMeta, module: string) => Promise<void>;
     installModuleFromCode: (module: string, initial?: Partial<AugmentedModuleMeta>) => Promise<AugmentedModuleMeta>;
-    loadAllModules: () => Promise<void>;
+    loadAllModules: () => Promise<void[]>;
     loadModule: (meta: AugmentedModuleMeta, module?: string) => Promise<void>;
     loadedModules: Map<string, ModuleCtor>;
     moduleSources: FnVar<ModuleSourceConfig[]>;
@@ -500,7 +503,7 @@ declare class Extensibility {
     readModule: (id: string) => Promise<string>;
     unloadModule: (id: string) => void;
     updateModuleMeta: (meta: AugmentedModuleMeta) => Promise<void>;
-    updateModules: () => Promise<void>;
+    updateModules: (load?: boolean) => Promise<void>;
   };
 }
 type DevelopmentSettingTranslations = {
@@ -697,6 +700,7 @@ declare class Bootstrap {
     dontSync: string;
   } & ControlsSettingTranslations & DevelopmentSettingTranslations & FeaturesSettingTranslations & HeadSettingTranslations & MiscellaneousSettingTranslations & FileTreeTranslations & ModulesTranslations;
   readonly settings: {
+    stateVersion: string;
     maxRequestConcurrency: TogglableValue;
     minRequestInterval: TogglableValue;
     realtimeSyncFastMode: boolean;
@@ -704,6 +708,12 @@ declare class Bootstrap {
     customHeaders: CustomHeaders;
     confirmDeleteInAutoSync: boolean;
     confirmTasksInSync: boolean;
+  };
+  readonly events: {
+    pluginInitialized: {
+      plugin: Plugin;
+      isUpdated: boolean;
+    };
   };
   constructor(ctx: {
     app: App;
@@ -771,7 +781,7 @@ declare class Observability {
   private readonly setupCommands;
   private readonly exportLogs;
   readonly dispose: () => void;
-  root: {
+  readonly root: {
     executionProgress: Ref<Progress<TaskInfo>>;
     exportLogs: () => Promise<void>;
     syncStage: Ref<SyncStage>;
@@ -827,7 +837,7 @@ declare class ProgressModal extends Modal {
   private readonly showDetails;
   private readonly hideDetails;
   onOpen(): void;
-  root: {
+  readonly root: {
     hideProgress: {
       (): void;
       (): void;
@@ -835,11 +845,12 @@ declare class ProgressModal extends Modal {
     showProgress: () => void;
   };
   onClose(): void;
-  dispose(): void;
+  readonly dispose: () => void;
 }
 declare class Scheduler {
   private readonly ctx;
   private readonly pendingRequests;
+  private readonly cleanupCallbacks;
   private isScheduling;
   private lastSyncAt;
   private realtimeSyncTimer?;
@@ -856,6 +867,7 @@ declare class Scheduler {
     app: App;
     isIdle: Ref<boolean>;
     dispatch: Dispatch<Events>;
+    on: On<Events>;
   });
   settings: {
     startupSync: TogglableValue;
@@ -866,19 +878,18 @@ declare class Scheduler {
     avoidAutoSyncWhenOffline: boolean;
   };
   private readonly requestSync;
-  start: () => void;
-  dispose: () => void;
   private readonly startScheduledSync;
   private readonly stopScheduledSync;
   private readonly onFocus;
   private readonly onChange;
   private readonly scheduleFlush;
   private readonly flush;
-  root: {
+  readonly root: {
     requestSync: (trigger: string) => Promise<SyncTerminateReason>;
     startScheduledSync: () => void;
     stopScheduledSync: () => void;
   };
+  readonly dispose: () => void;
 }
 declare const internalModules: readonly [typeof EventBus, typeof I18n, typeof Storage, typeof Extensibility, typeof Setting, typeof Registrar, typeof Sync, typeof Observability, typeof Scheduler, typeof ProgressModal, typeof Bootstrap];
 type InternalModules = typeof internalModules;
@@ -920,4 +931,4 @@ export declare function readWithSize(fs: Fs, key: string, stat: FileStat): Promi
 export declare function writeWithSize(fs: Fs, key: string, value: MaybePromise<Binary | ReadableStream<Binary>>, stat: FileStat): MaybePromise<string>;
 export declare function digOriginal(wrapped: Fs): RootFs;
 export type SelectFromContext<O extends object> = Context extends O ? O : never;
-export { type AddRecord, type AugmentedModuleMeta, type BatchOptimizer, type Binary, type CallableOrObjectTree, type ConflictResolver, type ConflictResolverEntry, type ConflictResolverPayload, type Context, type CreateLocalDir, type CreateRemoteDir, type CustomAtom, type Decider, type DeciderEntry, type DeciderInput, type DeleteAtom, type Dispatch, type Download, type Events, type FileStat, type FnVar, type FolderStat, type Fragment, type Fs, type FsWrapperEntry, type IndexedDBDatabase, type IndexedDBStore, type InputAtom, type LabelDefinition, type ListOptions, type ListReporter, type LocalRequestMiddlewareEntry, type MaybePromise, type MemoryDBDatabase, type MemoryDBStore, type MkdirAtom, type ModuleMeta, type MoveAtom, type MoveLocal, type MoveRemote, OS, type ObsidianLanguageCode, type On, type OptimizerEntry, type OptimizerInput, type OptimizerOutput, type OutputAtom, type Progress, type RecordStat, type RecordStatsMap, type RecordStore, type RemoteFsEntry, type RemoteLister, type RemoteRequestMiddlewareEntry, type RemoveLocal, type RemoveRecord, type RemoveRemote, type Request, type RequestParam, type RequestResponse, type ResolveConflict, type RootFs, type SettingEntry, type Settings, type Snippet, type Stat, type StatsMap, type StoreOperation, type StoreSync, type StringKV, type SyncOptions, type SyncTerminateReason, type Task, type TaskFactory, type TaskNames, type Translate, type TranslationResource, type Translations, type TriggerEntry, type Upload, type VaultRequest, type WrappedFs, type WriteAtom, chunkSize, concurrency, prefixWrapper, request, setNeedMigration, streamThreshold };
+export { type AddRecord, type AugmentedModuleMeta, type BatchOptimizer, type Binary, type CallableOrObjectTree, type ConflictResolver, type ConflictResolverEntry, type ConflictResolverPayload, type Context, type CreateLocalDir, type CreateRemoteDir, type CustomAtom, type Decider, type DeciderEntry, type DeciderInput, type DeleteAtom, type Dispatch, type Download, type Events, type FileStat, type FnVar, type FolderStat, type Fragment, type Fs, type FsWrapperEntry, type IndexedDBDatabase, type IndexedDBStore, type InputAtom, type LabelDefinition, type ListOptions, type ListReporter, type LocalRequestMiddlewareEntry, type MaybePromise, type MemoryDBDatabase, type MemoryDBStore, type MkdirAtom, type ModuleMeta, type ModuleSource, type ModuleSourceConfig, type MoveAtom, type MoveLocal, type MoveRemote, OS, type ObsidianLanguageCode, type On, type OptimizerEntry, type OptimizerInput, type OptimizerOutput, type OutputAtom, type Progress, type RecordStat, type RecordStatsMap, type RecordStore, type RemoteFsEntry, type RemoteLister, type RemoteRequestMiddlewareEntry, type RemoveLocal, type RemoveRecord, type RemoveRemote, type Request, type RequestParam, type RequestResponse, type ResolveConflict, type RootFs, type SettingEntry, type Settings, type Snippet, type Stat, type StatsMap, type StoreOperation, type StoreSync, type StringKV, type SyncOptions, type SyncTerminateReason, type Task, type TaskFactory, type TaskNames, type Translate, type TranslationResource, type Translations, type TriggerEntry, type Upload, type VaultRequest, type WrappedFs, type WriteAtom, chunkSize, concurrency, prefixWrapper, request, setNeedMigration, streamThreshold };

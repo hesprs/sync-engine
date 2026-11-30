@@ -1,3 +1,4 @@
+// oxlint-disable max-lines
 import { request } from '@/utils/native';
 import untilTrue from '@/utils/until-true';
 import { decodeBase64, toBinary } from '@repo/shared/binary';
@@ -8,11 +9,11 @@ import { parseUrl } from '@repo/shared/path';
 import obsidian, { Notice } from 'obsidian';
 import { wrapIndexedDBStore, wrapMetaEntry } from 'uni-kv';
 import { compare } from 'verkit';
-import type { Dispatch } from './EventBus';
+import type { Dispatch, On } from './EventBus';
 import type { Snippet, Translate } from './I18n';
 import type { Context, Events, Translations } from '@';
 import type { General, MaybePromise, StringKV } from '@/types';
-import type { App, PluginManifest } from 'obsidian';
+import type { App, ListedFiles, PluginManifest } from 'obsidian';
 import type { Ref } from 'synthkernel';
 import type { FnVar, IndexedDBDatabase, MemoryDBDatabase, StoreSync } from 'uni-kv';
 
@@ -41,7 +42,7 @@ export type ModuleSourceConfig = { url: string; publicKey: string };
 export type AugmentedModuleMeta = ModuleMeta & { enabled: boolean; source: string; icon: string };
 export type ModuleSource = { signature: string; modules: Array<ModuleMeta> };
 
-const AUTO_UPDATE_DELAY = 500;
+const AUTO_UPDATE_DELAY = 10_000;
 export const MODULE_EXTENSION = '.js';
 export const OFFICIAL_SOURCE = 'https://sync.consensia.cc/modules.json';
 const OFFICIAL_SOURCE_PUBLIC_KEY =
@@ -51,9 +52,9 @@ export default class Extensibility {
 	private readonly moduleDir;
 	private readonly sourceCache = new Map<string, ModuleSource>(); // URL -> content
 	private readonly loadedModules = new Map<string, ModuleCtor>(); // Name -> ctor
-	private autoUpdateTimeout?: number;
-	private modules!: StoreSync<AugmentedModuleMeta>;
-	private moduleSources!: FnVar<Array<ModuleSourceConfig>>;
+	private readonly modules!: StoreSync<AugmentedModuleMeta>;
+	private readonly moduleSources!: FnVar<Array<ModuleSourceConfig>>;
+	private readonly cleanupCallbacks: Array<() => void> = [];
 
 	declare readonly settings: { moduleAutoUpdate: boolean; modules: Record<string, object> };
 	declare readonly i18n: {
@@ -81,6 +82,8 @@ export default class Extensibility {
 			>;
 			memoryDB: MemoryDBDatabase<{ memoryModuleStore: AugmentedModuleMeta }>;
 			manifest: PluginManifest;
+			disposed: boolean;
+			on: On<Events>;
 		},
 	) {
 		this.moduleDir = `${ctx.manifest.dir}/modules`;
@@ -88,20 +91,47 @@ export default class Extensibility {
 	}
 
 	readonly start = async () => {
-		const { indexedDB, memoryDB, app } = this.ctx;
+		const { indexedDB, memoryDB, app, on } = this.ctx;
+		const { adapter } = app.vault;
 		const vaultNs = fnv1a(app.vault.getName());
-		this.modules = await wrapIndexedDBStore(
-			indexedDB.getStore(`modules-${vaultNs}`),
-			memoryDB.getStore('memoryModuleStore'),
-		);
-		this.moduleSources = await wrapMetaEntry(indexedDB, `module-sources-${vaultNs}`, [
-			{ publicKey: OFFICIAL_SOURCE_PUBLIC_KEY, url: OFFICIAL_SOURCE },
+		const [modules, moduleSources, { files, folders }] = await Promise.all([
+			wrapIndexedDBStore(
+				indexedDB.getStore(`modules-${vaultNs}`),
+				memoryDB.getStore('memoryModuleStore'),
+			),
+			wrapMetaEntry(indexedDB, `module-sources-${vaultNs}`, [
+				{ publicKey: OFFICIAL_SOURCE_PUBLIC_KEY, url: OFFICIAL_SOURCE },
+			]),
+			adapter.list(this.moduleDir).catch((): ListedFiles => {
+				void adapter.exists(this.moduleDir).then((exists) => {
+					if (!exists) void adapter.mkdir(this.moduleDir);
+				});
+				return { files: [], folders: [] };
+			}),
 		]);
-		Object.assign(this.root, { moduleSources: this.moduleSources, modules: this.modules });
-		if (!this.settings.moduleAutoUpdate) return;
-		this.autoUpdateTimeout = window.setTimeout(
-			() => void this.updateModules(),
-			AUTO_UPDATE_DELAY,
+		Object.assign(this.root, { moduleSources, modules });
+		Object.assign(this, { moduleSources, modules });
+		const { factory, execute } = this.createOperationFactory();
+		folders.forEach((path) => factory.delete(path));
+		const foundModules = new Set<string>();
+		files.forEach((path) => {
+			if (path.endsWith(MODULE_EXTENSION)) foundModules.add(this.parseModulePath(path));
+			else factory.delete(path);
+		});
+		for (const id of new Set([...foundModules, ...modules.keys()]))
+			if (!foundModules.has(id)) modules.delete(id);
+			else if (!modules.has(id)) factory.install(this.getModulePath(id), { id });
+		void execute();
+		if (!this.settings.moduleAutoUpdate || !modules.size()) return;
+		this.cleanupCallbacks.push(
+			on('pluginInitialized', ({ isUpdated }) => {
+				if (isUpdated) return;
+				const timeout = window.setTimeout(
+					() => void this.updateModules(),
+					AUTO_UPDATE_DELAY,
+				);
+				this.cleanupCallbacks.push(() => window.clearTimeout(timeout));
+			}),
 		);
 	};
 
@@ -111,51 +141,38 @@ export default class Extensibility {
 		const { adapter } = this.ctx.app.vault;
 		const factory = {
 			delete: (path: string) => operations.push(() => adapter.remove(path)),
-			download: (meta: AugmentedModuleMeta) =>
-				operations.push(() => this.downloadModule(meta, false)),
+			download: (meta: AugmentedModuleMeta, load: boolean) =>
+				operations.push(() => this.downloadModule(meta, false, load)),
 			install: (path: string, initial?: Partial<AugmentedModuleMeta>) =>
 				operations.push(async () => {
 					await adapter
 						.read(path)
 						.then((file) => this.installModuleFromCode(file, initial));
 				}),
-			load: (meta: AugmentedModuleMeta) => operations.push(() => this.loadModule(meta)),
 		};
 		return { execute, factory, operations };
 	};
 
-	private readonly loadAllModules = async () => {
-		const { adapter } = this.ctx.app.vault;
-		if (!(await adapter.exists(this.moduleDir))) await adapter.mkdir(this.moduleDir);
-		const { factory, execute } = this.createOperationFactory();
-		const recordedModules = new Map(this.modules.entries());
-		const { files, folders } = await adapter.list(this.moduleDir);
-		folders.forEach((path) => factory.delete(path));
-		const foundModules = new Set<string>();
-		files.forEach((path) => {
-			if (path.endsWith(MODULE_EXTENSION)) foundModules.add(this.parseModulePath(path));
-			else factory.delete(path);
-		});
-		for (const id of new Set([...foundModules, ...recordedModules.keys()])) {
-			const meta = recordedModules.get(id);
-			if (!foundModules.has(id)) this.modules.delete(id);
-			else if (meta) {
-				this.modules.set(id, meta);
-				if (meta.enabled) factory.load(meta);
-			} else factory.install(this.getModulePath(id), { id });
-		}
-		await execute();
-	};
+	private readonly loadAllModules = () =>
+		Promise.all(
+			this.modules
+				.values()
+				.map((meta) => (meta.enabled ? this.loadModule(meta) : Promise.resolve())),
+		);
 
 	private readonly loadModule = async (meta: AugmentedModuleMeta, module?: string) => {
 		const { id, integrity, name } = meta;
-		if (this.loadedModules.get(id)) return;
+		if (this.loadedModules.has(id)) return;
 		const { dispatch, translate, __addModule__, __getModule__, allModules } = this.ctx;
+		const disposed = () => this.ctx.disposed;
 		try {
 			const file = module ?? (await this.readModule(id));
+			if (disposed()) return;
 			if (integrity && (await sha256Text(file)) !== integrity)
 				throw new Error(translate('integrityCheckFailed'));
+			if (disposed()) return;
 			const moduleJs = await importCode<{ default?: GeneralCtor }>(file);
+			if (disposed()) return;
 			const ctor = moduleJs.default;
 			if (typeof ctor !== 'function') throw new TypeError(`Invalid module!`);
 			__addModule__(ctor);
@@ -165,6 +182,10 @@ export default class Extensibility {
 			if (moduleSettings) Object.assign(instance.moduleSettings, moduleSettings);
 			modules[id] = instance.moduleSettings;
 			await instance.start?.();
+			if (disposed()) {
+				instance.dispose?.();
+				return;
+			}
 			allModules.add(ctor);
 			this.loadedModules.set(id, ctor);
 			dispatch('moduleLoaded', meta);
@@ -187,13 +208,17 @@ export default class Extensibility {
 		dispatch('moduleUnloaded', id);
 	};
 
-	private readonly installModule = async (meta: AugmentedModuleMeta, module: string) => {
+	private readonly installModule = async (
+		meta: AugmentedModuleMeta,
+		module: string,
+		load = true,
+	) => {
 		const { id, enabled } = meta;
 		const { adapter } = this.ctx.app.vault;
 		if (this.loadedModules.has(id)) this.unloadModule(id);
 		await Promise.all([
 			adapter.write(this.getModulePath(id), module),
-			enabled ? this.loadModule(meta, module) : Promise.resolve(),
+			enabled && load ? this.loadModule(meta, module) : Promise.resolve(),
 		]);
 		this.modules.set(id, meta);
 	};
@@ -232,7 +257,11 @@ export default class Extensibility {
 		return updated;
 	};
 
-	private readonly downloadModule = async (meta: AugmentedModuleMeta, waitIdle = true) => {
+	private readonly downloadModule = async (
+		meta: AugmentedModuleMeta,
+		waitIdle = true,
+		load = true,
+	) => {
 		const { id, version, main, name } = meta;
 		const { dispatch, translate, isIdle } = this.ctx;
 		let setBusy = false;
@@ -242,11 +271,11 @@ export default class Extensibility {
 			dispatch('logGeneral', `Downloading module \`${id}\` of version \`${version}\`.`);
 			const module = await request(main).then((res) => res.text());
 			if (waitIdle) {
-				await untilTrue(isIdle, 'stop');
+				await untilTrue(isIdle, true);
 				setBusy = true;
 				isIdle(false);
 			}
-			await this.installModule(meta, module);
+			await this.installModule(meta, module, load);
 		} catch (error) {
 			const parsedError = toError(error);
 			new Notice(`${translate('failedToDownloadModule', name)}: ${parsedError.message}`);
@@ -338,19 +367,19 @@ export default class Extensibility {
 		return modules;
 	};
 
-	private readonly updateModules = async () => {
-		if (!this.modules.size || !navigator.onLine) return;
+	private readonly updateModules = async (load = true) => {
+		if (!this.modules.size() || !navigator.onLine) return;
 		const { execute, factory, operations } = this.createOperationFactory();
 		const { isIdle, dispatch } = this.ctx;
 		(await this.fetchSources()).forEach((meta) => {
 			const { id, source, version } = meta;
 			const existing = this.modules.get(id);
 			if (!existing || source !== existing.source) return;
-			if (compare(version, existing.version) === 1) factory.download(meta);
+			if (compare(version, existing.version) === 1) factory.download(meta, load);
 		});
 		const updatedModules = operations.length;
 		if (!updatedModules) return;
-		await untilTrue(isIdle, 'stop');
+		await untilTrue(isIdle, true);
 		isIdle(false);
 		await execute();
 		isIdle(true);
@@ -389,7 +418,7 @@ export default class Extensibility {
 		path.slice(this.moduleDir.length + 1, -MODULE_EXTENSION.length).normalize('NFC');
 
 	readonly dispose = () => {
-		window.clearTimeout(this.autoUpdateTimeout);
+		this.cleanupCallbacks.splice(0).forEach((fn) => fn());
 		delete (window as WindowAugmentation).syncEngineApiBridge;
 		this.loadedModules.clear();
 	};
@@ -400,7 +429,6 @@ export default class Extensibility {
 		downloadModule: this.downloadModule,
 		enableModule: this.enableModule,
 		fetchSources: this.fetchSources,
-		installModule: this.installModule,
 		installModuleFromCode: this.installModuleFromCode,
 		loadAllModules: this.loadAllModules,
 		loadModule: this.loadModule,

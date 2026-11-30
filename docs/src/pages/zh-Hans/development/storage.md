@@ -27,7 +27,7 @@ type StoreSync<T>;             // synchronous store interface
 type StoreOperation<T>    // IndexedDBStore.batch() payload type
 ```
 
-Store 暴露 `get`、`set`、`delete`、`clear`、`keys`、`values` 和 `entries`；`IndexedDBStore` 另有 `batch`。数据库暴露 `getStore`、`getStoreNames`、`deleteStore`、`clearStores`、`getMeta` 和 `setMeta`；只有 `IndexedDBDatabase` 有 `dispose`。
+Store 暴露 `get`、`set`、`delete`、`has`、`clear`、`keys`、`values` 和 `entries`；`IndexedDBStore` 另有 `batch`。数据库暴露 `getStore`、`getStoreNames`、`deleteStore`、`clearStores`、`getMeta` 和 `setMeta`；只有 `IndexedDBDatabase` 有 `dispose`。
 
 ## `RecordStore`
 

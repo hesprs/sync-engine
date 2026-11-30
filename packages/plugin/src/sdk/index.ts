@@ -81,10 +81,15 @@ export type {
 	ConflictResolverEntry,
 } from '@/modules/Registrar';
 export type { CallableOrObjectTree, SettingEntry } from '@/modules/Setting';
-export type { LabelDefinition } from '@/settings/utils';
 export type { RecordStore } from '@/modules/Storage';
-export type { ModuleMeta, AugmentedModuleMeta } from '@/modules/Extensibility';
+export type {
+	ModuleMeta,
+	AugmentedModuleMeta,
+	ModuleSource,
+	ModuleSourceConfig,
+} from '@/modules/Extensibility';
 export type { SyncTerminateReason, SyncOptions, RemoteLister } from '@/modules/Sync';
+export type { LabelDefinition } from '@/settings/utils';
 export type * from '@/fs/interface';
 export type { VaultRequest } from '@/fs';
 export type { Request, RequestParam, RequestResponse } from '@/utils/native';

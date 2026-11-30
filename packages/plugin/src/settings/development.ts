@@ -30,16 +30,7 @@ export type DevelopmentSettingTranslations = {
 	moduleSourcePublicKeyPlaceholder: string;
 };
 
-export default function developmentSettings({
-	translate,
-	exportLogs,
-	deleteRecordStore,
-	settings,
-	saveSettings,
-	memoryDB,
-	rerenderSettingTab,
-	moduleSources,
-}: {
+export default function developmentSettings(ctx: {
 	translate: Translate<DevelopmentSettingTranslations>;
 	deleteRecordStore: (namespace?: string) => MaybePromise<void>;
 	exportLogs: () => Promise<void>;
@@ -49,6 +40,15 @@ export default function developmentSettings({
 	rerenderSettingTab: () => void;
 	moduleSources: FnVar<Array<ModuleSourceConfig>>;
 }): CallableOrObjectTree {
+	const {
+		translate,
+		exportLogs,
+		deleteRecordStore,
+		settings,
+		saveSettings,
+		memoryDB,
+		rerenderSettingTab,
+	} = ctx;
 	return {
 		5000: s(
 			(self) => ({
@@ -101,7 +101,7 @@ export default function developmentSettings({
 				3000: s(
 					(self) => ({
 						desc: translate('moduleSourcesDescription'),
-						displayValue: () => translate('xConfigured', moduleSources().length),
+						displayValue: () => translate('xConfigured', ctx.moduleSources().length),
 						items: Object.values(self).map((node) => node(node)),
 						name: translate('moduleSources'),
 						type: 'page',
@@ -111,7 +111,7 @@ export default function developmentSettings({
 							generateEditableList({
 								defaultValue: { publicKey: '', url: '' },
 								identifier: 'moduleSources',
-								items: moduleSources(),
+								items: ctx.moduleSources(),
 								memoryDB,
 								render: (setting, item, save) => {
 									let urlValid = item.valid;
@@ -175,7 +175,7 @@ export default function developmentSettings({
 								},
 								reorder: true,
 								rerenderSettingTab,
-								saveSettings: (items) => moduleSources(items),
+								saveSettings: (items) => ctx.moduleSources(items),
 								translations: {
 									add: translate('addSource'),
 									empty: translate('noSourceConfigured'),
