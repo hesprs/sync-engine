@@ -126,10 +126,8 @@ export default class EventBus {
 	};
 
 	private readonly dispatch = <E extends keyof Events>(
-		...[event, payload]: Events[E] extends undefined ? [E, Events[E]?] : [E, Events[E]]
-	) => {
-		this.subscribers.get(event)?.forEach((listener) => listener(payload));
-	};
+		...[event, payload]: Events[E] extends undefined ? [E] : [E, Events[E]]
+	) => this.subscribers.get(event)?.forEach((listener) => listener(payload));
 
 	private readonly getLogs = () => {
 		const operatingSystem =

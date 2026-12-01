@@ -45,6 +45,7 @@ unsubscribe();
 | `logGeneral` | `string` 一般日志消息 |
 | `errorSync` | `Error` 同步错误 |
 | `errorGeneral` | `Error` 一般错误 |
+| `settingsLoaded` | `Settings`：持久化设置加载并校验后触发，包括启动时和 `data.json` 被外部修改时 |
 | `pluginInitialized` | `{ plugin: Plugin; isUpdated: boolean }`：每次加载在所有启用模块加载完成后触发一次；`isUpdated` 为 true 表示自上次运行以来插件已更新 |
 | `moduleLoaded` | `AugmentedModuleMeta` 模块元数据 |
 | `moduleUnloaded` | `string` 模块名称 |

@@ -173,12 +173,8 @@ class EncryptionFs implements WrappedFs {
 		const uid = this.original.getUid();
 		const { legacyEndpoint } = this.options;
 		if (!legacyEndpoint) return uid;
-		let endpoint: string;
-		try {
-			endpoint = parseUrl(legacyEndpoint);
-		} catch {
-			return uid;
-		}
+		const endpoint = parseUrl(legacyEndpoint);
+		if (!endpoint) return uid;
 		return uid.replace(endpoint, legacyEndpoint);
 	}
 

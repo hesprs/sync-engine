@@ -1,6 +1,6 @@
 import { setNeedMigration, settingEntry as s } from '@hesprs/sync-engine-sdk';
 import { ConfirmationModal, SecretComponent } from 'obsidian';
-import type { EncryptionSettings } from '@';
+import type { EncryptionSettings } from '@/validation';
 import type {
 	CallableOrObjectTree,
 	Fragment,

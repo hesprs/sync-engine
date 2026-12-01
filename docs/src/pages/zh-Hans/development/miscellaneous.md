@@ -47,7 +47,7 @@
 | 国际化 | `ObsidianLanguageCode`、`Fragment`、`Snippet`、`TranslationResource`、`Translate` |
 | 其他 | `FnVar` |
 
-内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobStrategy`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`TaskInfo`、`FailedTaskInfo`、`DeleteConfirmReturn` 和 `CustomHeaders`。
+内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobStrategy`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`TaskInfo`、`FailedTaskInfo`、`DeleteConfirmReturn` 和 `CustomHeader`。
 
 ## 设置
 
@@ -55,7 +55,7 @@
 
 | 键 | 类型 |
 | --- | --- |
-| `modules` | `Record<string, object>`，每个模块的设置 |
+| `modules` | `Record<string, Record<string, unknown>>`，每个模块的设置 |
 | `moduleAutoUpdate` | `boolean` |
 | `stateVersion` | `string`，上次加载时记录的插件版本 |
 | `remoteFs` | `string`，所选后端 ID |

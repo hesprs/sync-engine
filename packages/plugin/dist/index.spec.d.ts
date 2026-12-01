@@ -81,7 +81,7 @@ type TranslateParams<R extends TranslationTypes> = R extends Factory<infer A> ? 
 type Translate<O extends TranslationResource> = <K extends keyof O>(key: K, ...arg: TranslateParams<O[K]>) => O[K] extends string | Snippet<General$1> ? string : DocumentFragment;
 declare class I18n {
   private readonly targetLangs;
-  readonly i18n: TranslationResource;
+  readonly i18n: {};
   private readonly registerI18n;
   private readonly translate;
   readonly root: {
@@ -315,6 +315,7 @@ declare class Setting {
     speed: string;
     speedLabelDescription: string;
   };
+  readonly settings: {};
   constructor(ctx: {
     on: On<Events>;
     translate: Translate<Translations>;
@@ -397,7 +398,8 @@ type ControlsSettingTranslations = {
   maxMemoryConsumptionPlaceholder: string;
 };
 type ModuleInstance = {
-  moduleSettings: object;
+  moduleSettings?: Record<string, unknown>;
+  loadSettings?: (settings: Record<string, unknown>) => void;
   dispose?: () => void;
   start?: () => MaybePromise<void>;
 };
@@ -436,7 +438,7 @@ declare class Extensibility {
   private readonly cleanupCallbacks;
   readonly settings: {
     moduleAutoUpdate: boolean;
-    modules: Record<string, object>;
+    modules: Record<string, Record<string, unknown>>;
   };
   readonly i18n: {
     failedToLoadModule: Snippet<string>;
@@ -473,6 +475,7 @@ declare class Extensibility {
   private readonly createOperationFactory;
   private readonly loadAllModules;
   private readonly loadModule;
+  private readonly wireModuleSettings;
   private readonly unloadModule;
   private readonly installModule;
   private readonly installModuleFromCode;
@@ -670,7 +673,7 @@ type ModuleEditorTranslations = {
   versionPlaceholder: string;
 };
 type ModulesTranslations = ModuleEditorTranslations & ModuleManagementTranslations & CodeInputTranslations;
-type CustomHeaders = Array<{
+type CustomHeader = Array<{
   type: 'plaintext' | 'secret';
   value: string;
   key: string;
@@ -705,7 +708,7 @@ declare class Bootstrap {
     minRequestInterval: TogglableValue;
     realtimeSyncFastMode: boolean;
     asymmetricStorage: boolean;
-    customHeaders: CustomHeaders;
+    customHeaders: CustomHeader;
     confirmDeleteInAutoSync: boolean;
     confirmTasksInSync: boolean;
   };
@@ -714,6 +717,7 @@ declare class Bootstrap {
       plugin: Plugin;
       isUpdated: boolean;
     };
+    settingsLoaded: Settings;
   };
   constructor(ctx: {
     app: App;

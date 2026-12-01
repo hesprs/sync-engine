@@ -33,6 +33,7 @@ export default class Setting {
 		speed: string;
 		speedLabelDescription: string;
 	};
+	readonly settings = {};
 
 	constructor(private readonly ctx: { on: On<Events>; translate: Translate<Translations> }) {
 		const { on } = ctx;

@@ -67,7 +67,7 @@ SynthKernel 还提供跨模块边界使用的响应式原语。`Ref` 值携带�
 
 ## 扩展性框架
 
-外部模块在运行时扩展同一个 context。`Extensibility` 验证并导入一个已批准的构造器，把它加入 SynthKernel，合并它的 `moduleSettings`，并把它加入 `allModules` 使其参与启动与卸载。卸载时调用 `dispose()`、移除构造器并发布 `moduleUnloaded`。
+外部模块在运行时扩展同一个 context。`Extensibility` 验证并导入一个已批准的构造器，把它加入 SynthKernel，通过 `loadSettings()` 或合并进 `moduleSettings` 来应用持久化设置，并把它加入 `allModules` 使其参与启动与卸载。卸载时调用 `dispose()`、移除构造器并发布 `moduleUnloaded`。
 
 模块加载器同时是安全边界，因为模块是可执行代码。信任、完整性验证、启用、存储和运行时权限在[扩展性契约](./extensibility)中规定；模块管理界面的行为见[模块管理界面](./module-management-page)。
 

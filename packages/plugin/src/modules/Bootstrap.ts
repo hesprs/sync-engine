@@ -33,7 +33,7 @@ import type {
 	RemoteRequestMiddlewareEntry,
 	TriggerEntry,
 } from './Registrar';
-import type { Events, Translations } from '@';
+import type { Events, Settings, Translations } from '@';
 import type { FileTreeTranslations } from '@/components/file-tree';
 import type { BatchOptimizer } from '@/fs';
 import type { ControlsSettingTranslations } from '@/settings/controls';
@@ -47,7 +47,7 @@ import type { App, Plugin, SecretStorage } from 'obsidian';
 import type { Ref } from 'synthkernel';
 import type { MemoryDBDatabase } from 'uni-kv';
 
-export type CustomHeaders = Array<{ type: 'plaintext' | 'secret'; value: string; key: string }>;
+export type CustomHeader = Array<{ type: 'plaintext' | 'secret'; value: string; key: string }>;
 type ExistingMemoryDB = MemoryDBDatabase<
 	{ localContext20000: Stat; remoteContext10000: Stat; remoteContext20000: Stat },
 	{
@@ -93,11 +93,14 @@ export default class Bootstrap {
 		minRequestInterval: TogglableValue;
 		realtimeSyncFastMode: boolean;
 		asymmetricStorage: boolean;
-		customHeaders: CustomHeaders;
+		customHeaders: CustomHeader;
 		confirmDeleteInAutoSync: boolean;
 		confirmTasksInSync: boolean;
 	};
-	declare readonly events: { pluginInitialized: { plugin: Plugin; isUpdated: boolean } };
+	declare readonly events: {
+		pluginInitialized: { plugin: Plugin; isUpdated: boolean };
+		settingsLoaded: Settings;
+	};
 
 	constructor(
 		private readonly ctx: {
@@ -355,7 +358,7 @@ export default class Bootstrap {
 	readonly dispose = () => this.cleanupCallbacks.splice(0).forEach((cb) => cb());
 }
 
-function synthesizeHeaders(headers: CustomHeaders, secret: SecretStorage): StringKV {
+function synthesizeHeaders(headers: CustomHeader, secret: SecretStorage): StringKV {
 	return Object.fromEntries(
 		headers.map(({ key, type, value }) => {
 			if (type === 'plaintext') return [key, value];

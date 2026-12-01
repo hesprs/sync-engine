@@ -45,6 +45,7 @@ unsubscribe();
 | `logGeneral` | `string` general log message |
 | `errorSync` | `Error` sync error |
 | `errorGeneral` | `Error` general error |
+| `settingsLoaded` | `Settings`: fires after persisted settings are loaded and validated, at startup and whenever `data.json` changes externally |
 | `pluginInitialized` | `{ plugin: Plugin; isUpdated: boolean }`: fires once per load after all enabled modules load; `isUpdated` is true when the plugin was updated since the previous run |
 | `moduleLoaded` | `AugmentedModuleMeta` module metadata |
 | `moduleUnloaded` | `string` module name |

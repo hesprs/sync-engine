@@ -76,11 +76,7 @@ export default class ModuleEditorModal extends Modal {
 				onSave: (value) => (updated[key] = value),
 				parse: (value) => {
 					if (!value.trim()) return '';
-					try {
-						return parseUrl(value);
-					} catch {
-						// Return undefined
-					}
+					return parseUrl(value);
 				},
 				text,
 			});

@@ -11,6 +11,9 @@ import Scheduler from '@/modules/Scheduler';
 import Setting from '@/modules/Setting';
 import Storage from '@/modules/Storage';
 import Sync from '@/modules/Sync';
+import validation from '@/settings/validation';
+import { describeError, toError } from '@repo/shared/error';
+import { isObject } from '@repo/shared/validation';
 import { Plugin } from 'obsidian';
 import { createContext } from 'synthkernel';
 import type { App, PluginManifest } from 'obsidian';
@@ -99,62 +102,78 @@ export default class SyncEngine extends Plugin {
 		mergeKeys: ['settings', 'root', 'events', 'i18n'],
 		preMerge: this.preMerge,
 	});
-
-	declare settings: Settings;
+	settings: Settings = {
+		asymmetricStorage: false,
+		avoidAutoSyncWhenOffline: true,
+		confirmDeleteInAutoSync: true,
+		confirmTasksInSync: true,
+		conflictResolver: 'renameAndKeepBoth',
+		customHeaders: [],
+		exportLogsDirectory: 'Sync Engine Logs/',
+		focusSync: { enabled: false, value: 300_000 },
+		maxFileSize: { enabled: false, value: 31_457_280 },
+		// See Bootstrap TODO
+		// maxMemoryConsumption: { enabled: true, value: 100 * 1024 ** 2 },
+		maxRequestConcurrency: { enabled: true, value: 50 },
+		minRequestInterval: { enabled: false, value: 0 },
+		moduleAutoUpdate: true,
+		modules: {},
+		noticeStatusOnMobile: true,
+		realtimeSync: { enabled: false, value: 5000 },
+		realtimeSyncFastMode: true,
+		remoteFs: '',
+		scheduledSync: { enabled: false, value: 300_000 },
+		startupSync: { enabled: false, value: 5000 },
+		stateVersion: this.manifest.version,
+		syncStrategy: [
+			{ expr: '*', strategy: 'bidirectional' },
+			...[
+				'node_modules',
+				'.DS_Store',
+				'__MACOSX',
+				'desktop.ini',
+				'Thumbs.db',
+				'~$*.{doc,docx,ppt,pptx,xls,xlsx}',
+				'.git',
+				'.github',
+				'.gitlab',
+				'.trash',
+				this.app.vault.configDir,
+				`${this.manifest.dir}/modules`,
+			].map((expr) => ({ expr, strategy: NONE_STRATEGY })),
+		],
+	};
 
 	async onload() {
-		const settings: Settings = {
-			asymmetricStorage: false,
-			avoidAutoSyncWhenOffline: true,
-			confirmDeleteInAutoSync: true,
-			confirmTasksInSync: true,
-			conflictResolver: 'renameAndKeepBoth',
-			customHeaders: [],
-			exportLogsDirectory: 'Sync Engine Logs/',
-			focusSync: { enabled: false, value: 300_000 },
-			maxFileSize: { enabled: false, value: 31_457_280 },
-			// See Bootstrap TODO
-			// maxMemoryConsumption: { enabled: true, value: 100 * 1024 ** 2 },
-			maxRequestConcurrency: { enabled: true, value: 50 },
-			minRequestInterval: { enabled: false, value: 0 },
-			moduleAutoUpdate: true,
-			modules: {},
-			noticeStatusOnMobile: true,
-			realtimeSync: { enabled: false, value: 5000 },
-			realtimeSyncFastMode: true,
-			remoteFs: '',
-			scheduledSync: { enabled: false, value: 300_000 },
-			startupSync: { enabled: false, value: 5000 },
-			stateVersion: this.manifest.version,
-			syncStrategy: [
-				{ expr: '*', strategy: 'bidirectional' },
-				...[
-					'node_modules',
-					'.DS_Store',
-					'__MACOSX',
-					'desktop.ini',
-					'Thumbs.db',
-					'~$*.{doc,docx,ppt,pptx,xls,xlsx}',
-					'.git',
-					'.github',
-					'.gitlab',
-					'.trash',
-					this.app.vault.configDir,
-					`${this.manifest.dir}/modules`,
-				].map((expr) => ({ expr, strategy: NONE_STRATEGY })),
-			],
-			...((await this.loadData()) as object),
-		};
-		this.context.__assign__({ settings });
-		this.settings = this.context.settings;
+		const { __assign__, __getModule__, dispatch, settings } = this.context;
+		__assign__({ settings: this.settings });
+		this.settings = settings;
+		await this.onExternalSettingsChange();
 		await Promise.all(
 			this.allModules.values().map(async (module) => {
-				const instance = this.context.__getModule__(module);
+				const instance = __getModule__(module);
 				if ('start' in instance) await instance.start();
 			}),
 		);
-		void this.loadModules();
+		void this.loadModules().catch((error: unknown) =>
+			dispatch(
+				'errorGeneral',
+				describeError(toError(error), 'Error during deferred module loading'),
+			),
+		);
 	}
+
+	readonly onExternalSettingsChange = async () => {
+		const data = await this.loadData();
+		if (!isObject(data)) return;
+		for (const key of Object.keys(this.settings)) {
+			const inData = data[key];
+			if (inData === undefined) continue;
+			const validated = validation[key as keyof Settings](inData);
+			if (validated !== undefined) this.settings[key as keyof Settings] = validated as never;
+		}
+		this.context.dispatch('settingsLoaded', this.settings);
+	};
 
 	private readonly loadModules = async () => {
 		const { loadAllModules, dispatch, manifest, modules, updateModules } = this.context;

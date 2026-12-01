@@ -2,6 +2,8 @@
 
 Open **Settings > Sync Engine** to change these options.
 
+Settings are stored in the plugin's `data.json` file. When that file is edited outside Obsidian, for example by a sync service, Sync Engine reloads the new values automatically.
+
 Some settings are registered by modules, their usage is documented in module specific pages.
 
 ## Core

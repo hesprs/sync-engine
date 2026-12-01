@@ -116,7 +116,10 @@ export default function developmentSettings(ctx: {
 								render: (setting, item, save) => {
 									let urlValid = item.valid;
 									let pubValid = item.valid;
-									const andValid = (target: 'url' | 'pub', value: boolean) => {
+									const andValid = (
+										target: 'url' | 'pub',
+										value: boolean,
+									): undefined => {
 										if (target === 'pub') pubValid = value;
 										else urlValid = value;
 										const newValid = urlValid && pubValid;
@@ -138,11 +141,9 @@ export default function developmentSettings(ctx: {
 												},
 												parse: (value) => {
 													item.value.url = value;
-													try {
-														return parseUrl(value);
-													} catch {
-														andValid('url', false);
-													}
+													return (
+														parseUrl(value) ?? andValid('url', false)
+													);
 												},
 												text,
 											});

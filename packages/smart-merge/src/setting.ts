@@ -1,10 +1,8 @@
 import { settingEntry as s } from '@hesprs/sync-engine-sdk';
 import type { SmartMergeTranslations } from '@/i18n';
-import type { MergeOptions } from '@/utils/merge';
+import type { SmartMergeSettings } from '@/validation';
 import type { CallableOrObjectTree, Translate } from '@hesprs/sync-engine-sdk';
 import type { SettingGroupItem, TextComponent } from 'obsidian';
-
-export type SmartMergeSettings = MergeOptions;
 
 export default function smartMergeSetting(
 	{

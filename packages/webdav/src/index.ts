@@ -1,10 +1,12 @@
 import { en, ru, zh, zhTW } from '@/i18n';
 import webdavSetting from '@/setting';
+import { DEFAULT_SETTINGS, validation } from '@/validation';
 import authorizationMiddleware from '@/webdav/auth';
 import { checkConnection } from '@/webdav/check-connection';
 import WebdavFs from '@/webdav/fs';
 import { digOriginal, prefixWrapper } from '@hesprs/sync-engine-sdk';
 import type { WebdavTranslations } from '@/setting';
+import type { WebdavSettings } from '@/validation';
 import type { DigestInfo } from '@/webdav/auth';
 import type {
 	Context,
@@ -22,18 +24,6 @@ import type {
 } from '@hesprs/sync-engine-sdk';
 import type { App } from 'obsidian';
 
-export type WebdavSettings = {
-	baseDirectory: string;
-	endpoint: string;
-	password: string;
-	username: string;
-	// Server-dependent capabilities
-	chunkedUpload: boolean;
-	depthInfinity: boolean;
-	fileMetadata: boolean;
-	timestampHeaders: boolean;
-};
-
 export type WebdavDB = MemoryDBDatabase<
 	Record<string, unknown>,
 	{ authMarker?: string; digest?: DigestInfo }
@@ -41,6 +31,8 @@ export type WebdavDB = MemoryDBDatabase<
 
 export default class Webdav {
 	private readonly cleanup: Array<() => void> = [];
+	readonly moduleSettings = DEFAULT_SETTINGS;
+	declare settings: Settings;
 
 	constructor(
 		private readonly ctx: SelectFromContext<{
@@ -61,18 +53,15 @@ export default class Webdav {
 		ctx.registerI18n('ru', ru);
 	}
 
-	readonly moduleSettings: WebdavSettings = {
-		baseDirectory: '',
-		chunkedUpload: false,
-		depthInfinity: false,
-		endpoint: '',
-		fileMetadata: true,
-		password: '',
-		timestampHeaders: false,
-		username: '',
+	readonly loadSettings = (data: Record<string, unknown>) => {
+		for (const key of Object.keys(this.moduleSettings)) {
+			const inData = data[key];
+			if (inData === undefined) continue;
+			const validated = validation[key as keyof WebdavSettings](inData);
+			if (validated !== undefined)
+				this.moduleSettings[key as keyof WebdavSettings] = validated as never;
+		}
 	};
-
-	declare settings: Settings;
 
 	readonly start = () => {
 		const {

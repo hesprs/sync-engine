@@ -20,7 +20,8 @@ import type { FnVar, IndexedDBDatabase, MemoryDBDatabase, StoreSync } from 'uni-
 type WindowAugmentation = { syncEngineApiBridge?: typeof obsidian };
 
 export type ModuleInstance = {
-	moduleSettings: object;
+	moduleSettings?: Record<string, unknown>;
+	loadSettings?: (settings: Record<string, unknown>) => void;
 	dispose?: () => void;
 	start?: () => MaybePromise<void>;
 };
@@ -56,7 +57,10 @@ export default class Extensibility {
 	private readonly moduleSources!: FnVar<Array<ModuleSourceConfig>>;
 	private readonly cleanupCallbacks: Array<() => void> = [];
 
-	declare readonly settings: { moduleAutoUpdate: boolean; modules: Record<string, object> };
+	declare readonly settings: {
+		moduleAutoUpdate: boolean;
+		modules: Record<string, Record<string, unknown>>;
+	};
 	declare readonly i18n: {
 		failedToLoadModule: Snippet<string>;
 		failedToDownloadModule: Snippet<string>;
@@ -91,7 +95,7 @@ export default class Extensibility {
 	}
 
 	readonly start = async () => {
-		const { indexedDB, memoryDB, app, on } = this.ctx;
+		const { indexedDB, memoryDB, app, on, __getModule__ } = this.ctx;
 		const { adapter } = app.vault;
 		const vaultNs = fnv1a(app.vault.getName());
 		const [modules, moduleSources, { files, folders }] = await Promise.all([
@@ -112,7 +116,7 @@ export default class Extensibility {
 		Object.assign(this.root, { moduleSources, modules });
 		Object.assign(this, { moduleSources, modules });
 		const { factory, execute } = this.createOperationFactory();
-		folders.forEach((path) => factory.delete(path));
+		folders.forEach((path) => factory.rmdir(path));
 		const foundModules = new Set<string>();
 		files.forEach((path) => {
 			if (path.endsWith(MODULE_EXTENSION)) foundModules.add(this.parseModulePath(path));
@@ -122,6 +126,13 @@ export default class Extensibility {
 			if (!foundModules.has(id)) modules.delete(id);
 			else if (!modules.has(id)) factory.install(this.getModulePath(id), { id });
 		void execute();
+		this.cleanupCallbacks.push(
+			on('settingsLoaded', () =>
+				this.loadedModules.forEach((ctor, id) =>
+					this.wireModuleSettings(id, __getModule__(ctor as never)),
+				),
+			),
+		);
 		if (!this.settings.moduleAutoUpdate || !modules.size()) return;
 		this.cleanupCallbacks.push(
 			on('pluginInitialized', ({ isUpdated }) => {
@@ -149,6 +160,7 @@ export default class Extensibility {
 						.read(path)
 						.then((file) => this.installModuleFromCode(file, initial));
 				}),
+			rmdir: (path: string) => operations.push(() => adapter.rmdir(path, true)),
 		};
 		return { execute, factory, operations };
 	};
@@ -177,10 +189,7 @@ export default class Extensibility {
 			if (typeof ctor !== 'function') throw new TypeError(`Invalid module!`);
 			__addModule__(ctor);
 			const instance: ModuleInstance = __getModule__(ctor as never);
-			const { modules } = this.settings;
-			const moduleSettings = modules[id];
-			if (moduleSettings) Object.assign(instance.moduleSettings, moduleSettings);
-			modules[id] = instance.moduleSettings;
+			this.wireModuleSettings(id, instance);
 			await instance.start?.();
 			if (disposed()) {
 				instance.dispose?.();
@@ -195,6 +204,15 @@ export default class Extensibility {
 			new Notice(`${translate('failedToLoadModule', name)}: ${parsedError.message}`);
 			dispatch('errorGeneral', describeError(parsedError, `Module \`${id}\` failed to load`));
 		}
+	};
+
+	private readonly wireModuleSettings = (id: string, instance: ModuleInstance) => {
+		if (!instance.moduleSettings) return;
+		const moduleSettings = this.settings.modules[id];
+		if (moduleSettings)
+			if (instance.loadSettings) instance.loadSettings(moduleSettings);
+			else Object.assign(instance.moduleSettings, moduleSettings);
+		this.settings.modules[id] = instance.moduleSettings;
 	};
 
 	private readonly unloadModule = (id: string) => {
@@ -338,23 +356,24 @@ export default class Extensibility {
 						this.root.pluginOutdated = true;
 						return;
 					}
-					if (seenId.has(id)) return;
+					const parsedMain = parseUrl(main);
+					if (seenId.has(id) || !parsedMain) return;
 					seenId.add(id);
 					result.push({
 						...meta,
 						enabled: this.modules.get(id)?.enabled ?? false,
 						icon: icon ?? 'puzzle',
 						id: id.normalize('NFC'),
-						main: parseUrl(main),
+						main: parsedMain,
 						source: url,
 					});
 				});
 				return result;
 			}),
 		).then((contents) =>
-			contents
-				.filter((content): content is Array<AugmentedModuleMeta> => Boolean(content))
-				.forEach((content) => modules.push(...content)),
+			contents.forEach((content) => {
+				if (content) modules.push(...content);
+			}),
 		);
 		if (manual)
 			new Notice(

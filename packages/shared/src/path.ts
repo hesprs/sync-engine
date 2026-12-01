@@ -61,12 +61,14 @@ export function encodeUrlPart(part: string) {
 function encodePath(value: string, delimiter = '/') {
 	return value.split(delimiter).map(encodeUrlPart).join(delimiter);
 }
-export function parseUrl(value: string, tolerateNonUrl = false): string {
+export function parseUrl(value: string): string | undefined;
+export function parseUrl(value: string, tolerateNonUrl: true): string;
+export function parseUrl(value: string, tolerateNonUrl = false): string | undefined {
 	let url: URL;
 	try {
 		url = new URL(value);
 	} catch {
-		if (!tolerateNonUrl) throw new Error(`Invalid URL ${value}`);
+		if (!tolerateNonUrl) return;
 		return encodePath(value);
 	}
 	const { pathname, search, hash, protocol } = url;
@@ -79,11 +81,6 @@ export function parseUrl(value: string, tolerateNonUrl = false): string {
 					.join('&')}`
 			: ''
 	}${hash ? `#${encodeUrlPart(hash.slice(1))}` : ''}`;
-	try {
-		decodeURIComponent(encodedRest);
-	} catch {
-		throw new Error(`Invalid URL ${value}`);
-	}
 	// URL makes the hostname punycode, so take it raw.
 	const hostname = /^[^:]+:\/\/(?<hostname>[^/?#]*)/u.exec(value)?.groups?.hostname ?? '';
 	return `${protocol}//${hostname.toLowerCase()}${encodedRest}`;
