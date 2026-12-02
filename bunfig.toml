@@ -1,3 +1,5 @@
+preload = ["./scripts/harness-preload.ts"]
+
 [fmt]
 tabWidth = 4
 printWidth = 100

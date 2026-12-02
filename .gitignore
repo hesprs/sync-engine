@@ -11,5 +11,7 @@ Sync Engine Logs
 **/cache
 **/.env
 modules-signing.key
+harness.tgz
+harness.config.ts
 !packages/plugin/dist
 packages/plugin/dist/**/*.js

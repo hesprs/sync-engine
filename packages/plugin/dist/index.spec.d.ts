@@ -81,7 +81,7 @@ type TranslateParams<R extends TranslationTypes> = R extends Factory<infer A> ? 
 type Translate<O extends TranslationResource> = <K extends keyof O>(key: K, ...arg: TranslateParams<O[K]>) => O[K] extends string | Snippet<General$1> ? string : DocumentFragment;
 declare class I18n {
   private readonly targetLangs;
-  readonly i18n: {};
+  readonly i18n: TranslationResource;
   private readonly registerI18n;
   private readonly translate;
   readonly root: {
@@ -227,6 +227,7 @@ declare class Registrar {
       trigger: string;
       options?: SyncOptions;
     };
+    registerCliHandler: (command: string, description: string, flags: import("obsidian").CliFlags | null, handler: import("obsidian").CliHandler) => () => void;
     registerConflictResolver: (key: string, entry: ConflictResolverEntry) => () => boolean;
     registerCss: (css: string) => () => void;
     registerDecider: (key: string, entry: DeciderEntry) => () => boolean;
@@ -269,6 +270,7 @@ declare class Registrar {
     translate: Translate<Translations>;
     dispatch: Dispatch<Events>;
     registerObsidianProtocolHandler: Plugin['registerObsidianProtocolHandler'];
+    registerCliHandler: Plugin['registerCliHandler'];
   });
   private readonly getVaultRequest;
   private readonly createLocalFs;
