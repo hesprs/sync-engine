@@ -18,7 +18,7 @@ type ModuleMeta = {
 };
 
 type ModuleSource = { modules: Array<ModuleMeta>; signature: string };
-type PublishedSource = ModuleSource | Array<ModuleMeta> | undefined;
+type PublishedSource = ModuleSource | undefined;
 
 const ROOT = `${import.meta.dir}/..`;
 const BRANCH = 'gh-pages';
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
 
 		const sourcePath = join(worktree, 'modules.json');
 		const previous = await readSource(sourcePath);
-		const production = Array.isArray(previous) ? previous : (previous?.modules ?? []);
+		const production = previous?.modules ?? [];
 		const productionById = new Map(production.map((module) => [module.id, module]));
 		const { modules } = catalog;
 		const mainIds = new Set(modules.map((module) => module.id));
