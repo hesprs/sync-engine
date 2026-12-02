@@ -63,13 +63,18 @@ export default class Registrar {
 	constructor(
 		private readonly ctx: {
 			app: App;
-			getRecordStore: (namespace: string) => RecordStore;
+			getRecordStore: (namespace: string) => Promise<RecordStore>;
 			translate: Translate<Translations>;
 			dispatch: Dispatch<Events>;
 			registerObsidianProtocolHandler: Plugin['registerObsidianProtocolHandler'];
+			registerCliHandler: Plugin['registerCliHandler'];
 		},
 	) {
-		const originalRgProtocol = ctx.registerObsidianProtocolHandler;
+		const {
+			registerObsidianProtocolHandler: originalRgProtocol,
+			registerCliHandler: originalRgCli,
+			app,
+		} = ctx;
 		this.root = {
 			conflictResolverRegistry: this.conflictResolverRegistry,
 			createLocalFs: this.createLocalFs,
@@ -85,6 +90,10 @@ export default class Registrar {
 			optimizeLocal: this.optimizeLocal,
 			optimizeRemote: this.optimizeRemote,
 			reduceTriggers: this.reduceTriggers,
+			registerCliHandler: (...args: Parameters<Plugin['registerCliHandler']>) => {
+				originalRgCli(...args);
+				return () => app.cli.unregisterHandler(args[0]);
+			},
 			registerConflictResolver: mapRegister(this.conflictResolverRegistry),
 			registerCss: (css: string) => {
 				const style = createEl('style', { text: css, type: 'text/css' });
@@ -97,7 +106,7 @@ export default class Registrar {
 			registerLocalRequestMiddleware: setRegister(this.localRequestMiddlewareRegistry),
 			registerObsidianProtocolHandler: (action: string, handler: ObsidianProtocolHandler) => {
 				const registry = this.protocolHandlerRegistry;
-				if (!registry.get(action))
+				if (!registry.has(action))
 					originalRgProtocol(action, (...args) => {
 						registry.get(action)?.(...args);
 					});
@@ -205,12 +214,12 @@ export default class Registrar {
 		return fnv1a(`${localFs.getUid()}~~${remoteFs.getUid()}`);
 	};
 
-	private readonly initializeSync = (): Infras => {
+	private readonly initializeSync = async (): Promise<Infras> => {
 		const localFs = this.createLocalFs();
 		const remoteFs = this.createRemoteFs();
 		if (remoteFs instanceof Error) throw remoteFs;
 		const namespace = this.getNamespace(localFs, remoteFs);
-		const record = this.ctx.getRecordStore(namespace);
+		const record = await this.ctx.getRecordStore(namespace);
 		return { localFs, record, remoteFs };
 	};
 

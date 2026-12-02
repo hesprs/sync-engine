@@ -149,8 +149,9 @@ export default class MyModule {
 1. **默认导出** 一个模块类
 2. 接受一个以 `Context` 为类型的**单一构造参数**（`register*` API 见[注册](./registration)，完整成员列表见[其他](./miscellaneous)）
 3. 可选地声明带默认值的 `readonly moduleSettings` 属性
-4. 可选地实现 `start()` 来注册能力并开始活动，该方法在模块加载时执行
-5. 可选地实现 `dispose()` 来清理，该方法在模块卸载时执行
+4. 可选地实现 `loadSettings(data)` 来接收持久化设置；未实现时，持久化的值会合并进 `moduleSettings`
+5. 可选地实现 `start()` 来注册能力并开始活动，该方法在模块加载时执行
+6. 可选地实现 `dispose()` 来清理，该方法在模块卸载时执行
 
 ::: tip
 

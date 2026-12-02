@@ -23,8 +23,9 @@ export type SettingEntry = { priority: number; apply: CallableOrObjectTree };
 
 export default class Setting {
 	private readonly cleanupCallbacks: Array<() => void> = [];
-	private settingTab?: SettingTab;
 	private readonly settingRegistry = new Set<SettingEntry>();
+	private readonly registerSetting = setRegister(this.settingRegistry);
+	private settingTab?: SettingTab;
 
 	declare readonly i18n: {
 		match: string;
@@ -32,22 +33,22 @@ export default class Setting {
 		speed: string;
 		speedLabelDescription: string;
 	};
+	readonly settings = {};
 
-	constructor(
-		private readonly ctx: {
-			on: On<Events>;
-			translate: Translate<Translations>;
-			registerSetting: (entry: SettingEntry) => () => boolean;
-		},
-	) {
+	constructor(private readonly ctx: { on: On<Events>; translate: Translate<Translations> }) {
+		const { on } = ctx;
 		this.cleanupCallbacks.push(
-			ctx.on('moduleLoaded', this.rerenderSettingTab),
-			ctx.on('moduleUnloaded', this.rerenderSettingTab),
+			on('moduleLoaded', this.rerenderSettingTab),
+			on('moduleUnloaded', this.rerenderSettingTab),
+			on('pluginInitialized', ({ plugin }) => {
+				this.settingTab = new SettingTab(plugin, this.settingRegistry);
+				plugin.addSettingTab(this.settingTab);
+			}),
 		);
 	}
 
 	readonly start = () => {
-		const { registerSetting } = this.ctx;
+		const { registerSetting } = this;
 		registerSetting({
 			apply: headSettings(this.ctx as Context, () => this.settingTab),
 			priority: 0,
@@ -70,18 +71,13 @@ export default class Setting {
 		tooltip: this.ctx.translate('speedLabelDescription'),
 	});
 
-	private readonly addSettingTab = (plugin: Plugin) => {
-		this.settingTab = new SettingTab(plugin, this.settingRegistry);
-		plugin.addSettingTab(this.settingTab);
-	};
 	private readonly rerenderSettingTab = () => this.settingTab?.update();
 	private readonly refreshSettingTab = () => this.settingTab?.refreshDomState();
 
-	root = {
-		addSettingTab: this.addSettingTab,
+	readonly root = {
 		matchLabel: this.matchLabel,
 		refreshSettingTab: this.refreshSettingTab,
-		registerSetting: setRegister(this.settingRegistry),
+		registerSetting: this.registerSetting,
 		rerenderSettingTab: this.rerenderSettingTab,
 		speedLabel: this.speedLabel,
 	};

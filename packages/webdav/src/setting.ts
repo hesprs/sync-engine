@@ -1,7 +1,7 @@
 import { reactivelyValidate, settingEntry as s } from '@hesprs/sync-engine-sdk';
 import { formatUrl, normalizeBaseDir, parseUrl } from '@repo/shared/path';
 import { SecretComponent } from 'obsidian';
-import type { WebdavSettings } from '@';
+import type { WebdavSettings } from '@/validation';
 import type {
 	CallableOrObjectTree,
 	Fragment,
@@ -98,13 +98,7 @@ export default function webdavSetting(
 									settings.endpoint = value;
 									void saveSettings();
 								},
-								parse: (value) => {
-									try {
-										return parseUrl(value);
-									} catch {
-										// Return undefined
-									}
-								},
+								parse: parseUrl,
 								text,
 							});
 						});

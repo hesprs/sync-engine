@@ -9,7 +9,6 @@
 	],
 	"type": "module",
 	"scripts": {
-		"postinstall": "turbo run dev -F @hesprs/sync-engine-sdk",
 		"dev:plugin": "cd packages/plugin && bun dev:plugin",
 		"build:plugin": "cd packages/plugin && bun build:plugin",
 		"dev:docs": "cd docs && bun dev:docs",
@@ -25,12 +24,12 @@
 		"@hesprs/harness": "catalog:",
 		"@obsidian-typings/obsidian-public-latest": "catalog:",
 		"@tsdown/css": "^0.23.7",
-		"@types/bun": "^1.4.4",
+		"@types/bun": "^1.4.5",
 		"obsidian": "catalog:",
-		"oxlint": "^1.92.0",
-		"oxlint-tsgolint": "^7.0.2006",
+		"oxlint": "^1.95.0",
+		"oxlint-tsgolint": "^7.0.2009",
 		"tsdown": "^0.23.7",
-		"turbo": "^2.11.10",
+		"turbo": "^2.11.13",
 		"typescript": "^6.0.3"
 	},
 	"packageManager": "bun@1.4.4",
@@ -39,7 +38,7 @@
 		"uni-kv": "./uni-kv.tgz",
 		"@hesprs/harness": "./harness.tgz",
 		"synthkernel": "./synthkernel.tgz",
-		"@obsidian-typings/obsidian-public-latest": "^6.59.0",
+		"@obsidian-typings/obsidian-public-latest": "^6.64.0",
 		"obsidian": "^1.14.4"
 	}
 }

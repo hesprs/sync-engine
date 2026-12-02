@@ -160,21 +160,24 @@ export default class WebdavFs implements RootFs {
 	) {
 		const depth = params.depth ?? '0';
 		const url = 'url' in params ? params.url : buildUrl(this.endpoint, params.key);
-		const response = await this.requestOrThrow(url, {
+		const {
+			headers: { link },
+			text,
+		} = await this.requestOrThrow(url, {
 			body: this.propfindBody,
 			contentType: 'application/xml',
 			headers: { Depth: depth },
 			method: 'PROPFIND',
 		});
-		const parsed = parseXML<WebDAVMultistatus>(response.text());
+		const parsed = parseXML<WebDAVMultistatus>(text());
 		const items = asArray(parsed.multistatus.response);
-
 		// Handle pagination
-		const linkHeader = response.headers.link || response.headers.Link;
-		if (!linkHeader) return items;
-		const nextLink = extractNextLink(linkHeader);
+		if (!link) return items;
+		const nextLink = extractNextLink(link);
 		if (!nextLink) return items;
-		items.push(...(await this.propfind({ depth, url: parseUrl(nextLink) })));
+		const parsedUrl = parseUrl(nextLink);
+		if (!parsedUrl) return items;
+		items.push(...(await this.propfind({ depth, url: parsedUrl })));
 		return items;
 	}
 

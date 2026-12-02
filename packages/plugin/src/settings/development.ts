@@ -1,12 +1,14 @@
 import { generateEditableList, reactivelyValidate, settingEntry as s } from './utils';
+import { decodeBase64 } from '@repo/shared/binary';
 import { formatUrl, normalizeBaseDir, parseUrl } from '@repo/shared/path';
 import { Notice } from 'obsidian';
 import type { Settings } from '@';
+import type { ModuleSourceConfig } from '@/modules/Extensibility';
 import type { Snippet, Translate } from '@/modules/I18n';
 import type { CallableOrObjectTree } from '@/modules/Setting';
-import type { General, MaybePromise } from '@/types';
+import type { MaybePromise } from '@/types';
 import type { SettingGroupItem } from 'obsidian';
-import type { DatabaseSync } from 'uni-kv';
+import type { FnVar, MemoryDBDatabase } from 'uni-kv';
 
 export type DevelopmentSettingTranslations = {
 	development: string;
@@ -25,25 +27,28 @@ export type DevelopmentSettingTranslations = {
 	addSource: string;
 	noSourceConfigured: string;
 	moduleSourcePlaceholder: string;
+	moduleSourcePublicKeyPlaceholder: string;
 };
 
-export default function developmentSettings({
-	translate,
-	exportLogs,
-	deleteRecordStore,
-	settings,
-	saveSettings,
-	memoryDB,
-	rerenderSettingTab,
-}: {
+export default function developmentSettings(ctx: {
 	translate: Translate<DevelopmentSettingTranslations>;
 	deleteRecordStore: (namespace?: string) => MaybePromise<void>;
 	exportLogs: () => Promise<void>;
 	settings: Settings;
 	saveSettings: () => Promise<void>;
-	memoryDB: DatabaseSync<General>;
+	memoryDB: MemoryDBDatabase;
 	rerenderSettingTab: () => void;
+	moduleSources: FnVar<Array<ModuleSourceConfig>>;
 }): CallableOrObjectTree {
+	const {
+		translate,
+		exportLogs,
+		deleteRecordStore,
+		settings,
+		saveSettings,
+		memoryDB,
+		rerenderSettingTab,
+	} = ctx;
 	return {
 		5000: s(
 			(self) => ({
@@ -96,7 +101,7 @@ export default function developmentSettings({
 				3000: s(
 					(self) => ({
 						desc: translate('moduleSourcesDescription'),
-						displayValue: () => translate('xConfigured', settings.moduleSources.length),
+						displayValue: () => translate('xConfigured', ctx.moduleSources().length),
 						items: Object.values(self).map((node) => node(node)),
 						name: translate('moduleSources'),
 						type: 'page',
@@ -104,41 +109,74 @@ export default function developmentSettings({
 					{
 						1000: s(() =>
 							generateEditableList({
-								defaultValue: '',
+								defaultValue: { publicKey: '', url: '' },
 								identifier: 'moduleSources',
-								items: settings.moduleSources,
+								items: ctx.moduleSources(),
 								memoryDB,
 								render: (setting, item, save) => {
-									setting.addText((text) => {
-										text.setPlaceholder(
-											translate('moduleSourcePlaceholder'),
-										).setValue(formatUrl(item.value));
-										reactivelyValidate<string>({
-											format: formatUrl,
-											immediate: true,
-											onSave: (value) => {
-												item.value = value;
-												save();
-											},
-											parse: (value) => {
-												try {
-													item.value = value;
-													const url = parseUrl(value);
-													item.valid = true;
-													return url;
-												} catch {
-													if (!item.valid) return;
-													item.valid = false;
-													save();
-												}
-											},
-											text,
+									let urlValid = item.valid;
+									let pubValid = item.valid;
+									const andValid = (
+										target: 'url' | 'pub',
+										value: boolean,
+									): undefined => {
+										if (target === 'pub') pubValid = value;
+										else urlValid = value;
+										const newValid = urlValid && pubValid;
+										if (item.valid === newValid && !newValid) return;
+										item.valid = newValid;
+										save();
+									};
+									setting
+										.addText((text) => {
+											text.setPlaceholder(
+												translate('moduleSourcePlaceholder'),
+											).setValue(formatUrl(item.value.url));
+											reactivelyValidate<string>({
+												format: formatUrl,
+												immediate: true,
+												onSave: (value) => {
+													item.value.url = value;
+													andValid('url', true);
+												},
+												parse: (value) => {
+													item.value.url = value;
+													return (
+														parseUrl(value) ?? andValid('url', false)
+													);
+												},
+												text,
+											});
+											if (item.new) text.inputEl.focus();
+										})
+										.addText((text) => {
+											text.setPlaceholder(
+												translate('moduleSourcePublicKeyPlaceholder'),
+											).setValue(item.value.publicKey);
+											reactivelyValidate<string>({
+												immediate: true,
+												onSave: (value) => {
+													item.value.publicKey = value;
+													andValid('pub', true);
+												},
+												parse: (value) => {
+													item.value.publicKey = value;
+													const trimmed = value.trim();
+													try {
+														const bytes = decodeBase64(trimmed);
+														if (bytes.byteLength === 65) return trimmed;
+													} catch {
+														// Pass-through
+													}
+													andValid('pub', false);
+												},
+												text,
+											});
 										});
-										if (item.new) text.inputEl.focus();
-									});
 								},
+								reorder: true,
 								rerenderSettingTab,
-								saveSettings,
+								saveSettings: (items) => ctx.moduleSources(items),
 								translations: {
 									add: translate('addSource'),
 									empty: translate('noSourceConfigured'),

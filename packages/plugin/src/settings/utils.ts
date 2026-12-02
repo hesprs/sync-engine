@@ -1,7 +1,7 @@
 import { formatFileSize, formatTime, parseFileSize, parseTime } from '@/utils/unit-converter';
 import { setIcon } from 'obsidian';
 import type { CallableOrObjectTree, SettingTree } from '@/modules/Setting';
-import type { General, TogglableValue } from '@/types';
+import type { General, MaybePromise, TogglableValue } from '@/types';
 import type {
 	ExtraButtonComponent,
 	Setting,
@@ -11,13 +11,10 @@ import type {
 	SettingDefinitionPage,
 	TextComponent,
 } from 'obsidian';
-import type { DatabaseSync } from 'uni-kv';
+import type { MemoryDBDatabase, MemoryDBStore } from 'uni-kv';
 
 type InputType = 'number' | 'time' | 'fileSize';
 type EphemeralEditableItem<T> = { valid: boolean; new: boolean; value: T };
-type EphemeralEditableListSchema = {
-	ephemeralEditableLists: Array<EphemeralEditableItem<General>>;
-};
 export type AugmentedSettingDefinitionItem<K extends string = string> =
 	| SettingDefinitionGroup<K>
 	| SettingDefinitionList<K>
@@ -144,10 +141,10 @@ export function generateEditableList<T>({
 	extraButtons,
 	reorder,
 }: {
-	memoryDB: DatabaseSync<EphemeralEditableListSchema>;
+	memoryDB: MemoryDBDatabase<General>;
 	items: Array<T>;
 	identifier: string;
-	saveSettings: () => Promise<void>;
+	saveSettings: (items: Array<T>) => MaybePromise<void>;
 	rerenderSettingTab: () => void;
 	defaultValue: T;
 	render: (
@@ -165,16 +162,17 @@ export function generateEditableList<T>({
 	>;
 	reorder?: boolean;
 }): SettingDefinitionList {
-	const ephemeralStore = memoryDB.getStore('ephemeralEditableLists');
+	const ephemeralStore: MemoryDBStore<Array<EphemeralEditableItem<General>>> = memoryDB.getStore(
+		'ephemeralEditableLists',
+	) as never;
 	const list: Array<EphemeralEditableItem<T>> =
 		ephemeralStore.get(identifier) ??
 		items.map((value) => ({ new: false, valid: true, value }));
 	ephemeralStore.set(identifier, list);
 	const saveEdit = () => {
-		const newList = list.filter(({ valid }) => valid).map(({ value }) => value);
 		items.length = 0;
-		items.push(...newList);
-		void saveSettings();
+		items.push(...list.filter(({ valid }) => valid).map(({ value }) => value));
+		void saveSettings(items);
 	};
 	return {
 		addItem: {

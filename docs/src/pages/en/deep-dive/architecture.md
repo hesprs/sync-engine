@@ -53,7 +53,7 @@ SynthKernel also supplies reactive primitives used across module boundaries. `Re
 
 1. **`EventBus`** provides the typed `on`/`dispatch` boundary. It owns sync and general logs, tracks idle state, and records task outcomes. Every subscription returns an unsubscribe callback.
 2. **`I18n`** selects translations for the current Obsidian language, registers resources from core and external modules, and provides typed string or `DocumentFragment` translation functions.
-3. **`Storage`** owns the Uni-KV memory database and IndexedDB database. It exposes persistent record stores, module metadata storage, and per-local/remote-pair namespaces.
+3. **`Storage`** owns the Uni-KV memory database and IndexedDB database. It exposes persistent record stores and per-local/remote-pair namespaces.
 4. **`Extensibility`** discovers module metadata, validates sources and integrity, loads enabled JavaScript modules, persists metadata, and manages enable, disable, update, and unload operations. Its security and trust rules are documented in the [Extensibility Contract](./extensibility).
 5. **`Setting`** owns the native Obsidian settings tab, nested setting-definition tree, module setting registration, labels, and settings-page refreshes.
 6. **`Registrar`** is the capability and registry layer. It creates local and remote file systems, applies request middleware and wrappers, selects optimizers and conflict resolvers, buckets stats by strategy and dispatches them to deciders, reduces trigger entries, and exposes registration functions to modules.
@@ -67,7 +67,7 @@ The dependency direction is intentionally visible in the constructors. For examp
 
 ## Extensibility Framework
 
-External modules extend this same context at runtime. `Extensibility` verifies and imports an approved constructor, adds it to SynthKernel, merges its `moduleSettings`, and adds it to `allModules` so it participates in startup and disposal. Unloading invokes `dispose()`, removes the constructor, and dispatches `moduleUnloaded`.
+External modules extend this same context at runtime. `Extensibility` verifies and imports an approved constructor, adds it to SynthKernel, applies persisted settings through `loadSettings()` or a merge into `moduleSettings`, and adds it to `allModules` so it participates in startup and disposal. Unloading invokes `dispose()`, removes the constructor, and dispatches `moduleUnloaded`.
 
 The module loader is also a security boundary because modules are executable code. Trust, integrity verification, enablement, storage, and runtime privileges are specified in the [Extensibility Contract](./extensibility); module-management UI behavior is covered in [Module Management UI](./module-management-page).
 

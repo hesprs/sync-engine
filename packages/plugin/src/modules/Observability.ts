@@ -299,7 +299,7 @@ export default class Observability {
 		this.progressText.dispose();
 	};
 
-	root = {
+	readonly root = {
 		executionProgress: this.executionProgress,
 		exportLogs: this.exportLogs,
 		syncStage: this.syncStage,

@@ -41,13 +41,13 @@
 | Filesystem | `RootFs`, `WrappedFs`, `Fs`, `WriteAtom`, `DeleteAtom`, `MoveAtom`, `MkdirAtom`, `InputAtom`, `CustomAtom`, `OutputAtom`, `ListOptions`, `ListReporter`, `OptimizerInput`, `OptimizerOutput`, `BatchOptimizer` |
 | Registration | `FsWrapperEntry`, `RemoteFsEntry`, `RemoteRequestMiddlewareEntry`, `LocalRequestMiddlewareEntry`, `TriggerEntry`, `DeciderEntry`, `OptimizerEntry`, `SettingEntry`, `CallableOrObjectTree`, `LabelDefinition`, `ConflictResolverEntry`, `Request` |
 | Sync | `TaskNames`, `Task`, `AddRecord`, `RemoveRecord`, `Download`, `Upload`, `CreateLocalDir`, `CreateRemoteDir`, `RemoveLocal`, `RemoveRemote`, `MoveLocal`, `MoveRemote`, `ResolveConflict`, `TaskFactory`, `DeciderInput`, `Decider`, `SyncOptions`, `RemoteLister`, `ConflictResolver`, `ConflictResolverPayload`, `SyncTerminateReason` |
-| Storage | `RecordStore`, `StoreAsync`, `StoreSync`, `StoreOperations`, `DatabaseAsync`, `DatabaseSync` |
-| Modules | `ModuleMeta`, `AugmentedModuleMeta` |
+| Storage | `RecordStore`, `IndexedDBStore`, `IndexedDBDatabase`, `MemoryDBStore`, `MemoryDBDatabase`, `StoreSync`, `StoreOperation` |
+| Modules | `ModuleMeta`, `AugmentedModuleMeta`, `ModuleSource`, `ModuleSourceConfig` |
 | Request | `VaultRequest`, `RequestParam`, `RequestResponse` (the response type returned by `Request`) |
 | Internationalization | `ObsidianLanguageCode`, `Fragment`, `Snippet`, `TranslationResource`, `Translate` |
-| Other | `ExistingMemoryDB` |
+| Other | `FnVar` |
 
-Internal supporting types can appear in exported signatures but are not standalone root exports. They include `TogglableValue`, `GlobStrategy`, `GlobMatchResult`, `Infras`, `BaseTaskOptions`, `GenericOptions`, `WithRemoteFileStat`, `WithLocalFileStat`, `WithRemoteFolderStat`, `WithLocalFolderStat`, `WithLocalStat`, `WithRemoteStat`, `WithBothStats`, `WithBothFileStats`, `WithNewKey`, `TaskOptionsMap`, `TaskInfo`, `FailedTaskInfo`, `DeleteConfirmReturn`, and `CustomHeaders`.
+Internal supporting types can appear in exported signatures but are not standalone root exports. They include `TogglableValue`, `GlobStrategy`, `GlobMatchResult`, `Infras`, `BaseTaskOptions`, `GenericOptions`, `WithRemoteFileStat`, `WithLocalFileStat`, `WithRemoteFolderStat`, `WithLocalFolderStat`, `WithLocalStat`, `WithRemoteStat`, `WithBothStats`, `WithBothFileStats`, `WithNewKey`, `TaskOptionsMap`, `TaskInfo`, `FailedTaskInfo`, `DeleteConfirmReturn`, and `CustomHeader`.
 
 ## Settings
 
@@ -55,9 +55,9 @@ Internal supporting types can appear in exported signatures but are not standalo
 
 | Key | Type |
 | --- | --- |
-| `moduleSources` | `Array<string>` of registry URLs |
-| `modules` | `Record<string, object>` of per-module settings |
+| `modules` | `Record<string, Record<string, unknown>>` of per-module settings |
 | `moduleAutoUpdate` | `boolean` |
+| `stateVersion` | `string` plugin version recorded at last load |
 | `remoteFs` | `string` selected backend ID |
 | `syncStrategy` | `Array<GlobStrategy>` ordered strategy rules |
 | `conflictResolver` | `string` selected conflict-resolver ID |
@@ -86,20 +86,19 @@ These Context members are not commonly used by modules. Explore the source code 
 
 | Member | Purpose |
 | --- | --- |
-| `discoveredModules` | `Map` from discovered module ID to `AugmentedModuleMeta`. |
+| `modules` | `StoreSync` from installed module ID to `AugmentedModuleMeta`. |
+| `moduleSources` | `FnVar` holding the configured module sources. |
 | `loadedModules` | `Map` from loaded module ID to module constructor. |
 | `fetchSources(manual?)` | Fetches module metadata from sources. `manual: true` forces refetch; `false` uses in-memory cache. |
 | `loadAllModules()` | Loads all enabled installed modules. |
-| `loadModule(meta, start?)` | Loads named module; optional second argument starts it. |
+| `loadModule(meta)` | Loads named module. |
 | `unloadModule(id)` | Unloads named module. |
 | `updateModules()` | Finds and downloads available module updates. |
 | `downloadModule(meta)` | Downloads one module from URL. |
-| `installModule(meta, module)` | Installs module from in-memory file text: writes, stores metadata, loads when enabled. |
 | `deleteModule(id)` | Deletes named installed module. |
 | `enableModule(id)` | Enables and loads a module. |
 | `disableModule(id)` | Unloads and disables a module. |
 | `updateModuleMeta(meta)` | Updates stored module metadata. |
-| `addSettingTab(plugin)` | Adds Sync Engine setting tab to supplied Obsidian plugin. |
 
 ### Filesystem and Sync
 
@@ -110,7 +109,7 @@ These Context members are not commonly used by modules. Explore the source code 
 | `getRequest()` | Gets composed remote request function. |
 | `getVaultRequest()` | Gets composed local vault request function. |
 | `getNamespace(local?, remote?)` | Creates storage namespace for optional local/remote FS pair. Returns an `Error` when no backend is set. |
-| `initializeSync()` | Creates local FS, remote FS, and record store for sync. |
+| `initializeSync()` | Asynchronously creates local FS, remote FS, and record store for sync. |
 | `getCheckConnection()` | Gets selected backend connection-check function. |
 | `decideTasks(mapping, factory)` | Invokes the registered decider for each strategy bucket in the mapping and returns the task plan. |
 | `getConflictResolver()` | Gets selected `ConflictResolver`. |
@@ -145,6 +144,7 @@ These Context members are not commonly used by modules. Explore the source code 
 | `events` | Merged `Events` map. |
 | `i18n` | Merged `Translations` resource map. |
 | `app` | Obsidian `App` instance. |
+| `disposed` | Becomes `true` on plugin unload; async module work can check it. |
 | `manifest` | Sync Engine's own Obsidian `PluginManifest`. |
 | `addCommand(cmd)` | Registers Obsidian command and returns it. |
 | `removeCommand(command)` | Removes a command registered through `addCommand`. |
@@ -152,7 +152,8 @@ These Context members are not commonly used by modules. Explore the source code 
 | `addRibbonIcon(...)` | Adds ribbon icon and returns element. |
 | `addStatusBarItem()` | Adds and returns status-bar element. |
 | `registerObsidianProtocolHandler(action, handler)` | Registers an `obsidian://<action>` handler; returns an unregister function. Registering the same action again replaces the handler. |
-| `registerView` / `registerHoverLinkSource` / `registerExtensions` / `registerMarkdownPostProcessor` / `registerMarkdownCodeBlockProcessor` / `registerBasesView` / `registerEditorExtension` / `registerEditorSuggest` / `registerCliHandler` / `registerDomEvent` | Mirror the same-named Obsidian `Plugin` methods. |
+| `registerCliHandler(command, description, flags, handler)` | Registers a CLI command handler; returns a function that unregisters it. |
+| `registerView` / `registerHoverLinkSource` / `registerExtensions` / `registerMarkdownPostProcessor` / `registerMarkdownCodeBlockProcessor` / `registerBasesView` / `registerEditorExtension` / `registerEditorSuggest` / `registerDomEvent` | Mirror the same-named Obsidian `Plugin` methods. |
 | `saveSettings()` | Persists current `settings`. |
 | `on(key, cb)` | Subscribes to typed SDK event. See [events](./events). |
 | `dispatch(key, payload?)` | Dispatches typed SDK event. See [events](./events). |

@@ -1,18 +1,19 @@
 import { en, ru, zh, zhTW } from '@/i18n';
 import smartMergeResolver from '@/resolver';
 import smartMergeSetting from '@/setting';
+import { DEFAULT_SETTINGS, validation } from '@/validation';
 import smartMergeBaseTextWrapper from '@/wrapper';
 import type { SmartMergeTranslations } from '@/i18n';
-import type { SmartMergeSettings } from '@/setting';
+import type { SmartMergeSettings } from '@/validation';
 import type {
 	ConflictResolverEntry,
 	Context,
-	DatabaseAsync,
 	FsWrapperEntry,
+	IndexedDBDatabase,
+	IndexedDBStore,
 	ObsidianLanguageCode,
 	SelectFromContext,
 	SettingEntry,
-	StoreAsync,
 	Translate,
 	TranslationResource,
 } from '@hesprs/sync-engine-sdk';
@@ -20,11 +21,12 @@ import type {
 type SmartMergeStoreSchema = Record<`base-text-${string}`, string>;
 type SmartMergeStoreMeta = Record<string, never>;
 
-export type SmartMergeDatabase = DatabaseAsync<SmartMergeStoreSchema, SmartMergeStoreMeta>;
-export type BaseTextStore = StoreAsync<string>;
+export type SmartMergeDatabase = IndexedDBDatabase<SmartMergeStoreSchema, SmartMergeStoreMeta>;
+export type BaseTextStore = IndexedDBStore<string>;
 
 export default class SmartMerge {
 	private readonly cleanup: Array<() => void> = [];
+	readonly moduleSettings = DEFAULT_SETTINGS;
 
 	constructor(
 		private readonly ctx: SelectFromContext<{
@@ -45,13 +47,14 @@ export default class SmartMerge {
 		ctx.registerI18n('ru', ru);
 	}
 
-	readonly moduleSettings: SmartMergeSettings = {
-		conflictAEnd: '</mark>',
-		conflictAStart: '<mark class="conflict ours">',
-		conflictBEnd: '</mark>',
-		conflictBStart: '<mark class="conflict theirs">',
-		deletionEnd: '</mark>',
-		deletionStart: '<mark class="conflict deleted">',
+	readonly loadSettings = (data: Record<string, unknown>) => {
+		for (const key of Object.keys(this.moduleSettings)) {
+			const inData = data[key];
+			if (inData === undefined) continue;
+			const validated = validation[key as keyof SmartMergeSettings](inData);
+			if (validated !== undefined)
+				this.moduleSettings[key as keyof SmartMergeSettings] = validated;
+		}
 	};
 
 	readonly start = () => {

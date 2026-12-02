@@ -6,9 +6,8 @@ Sync Engine 通过在运行时导入 JavaScript 文件来加载模块。模块�
 
 模块系统信任：
 
-- 本地操作系统、Obsidian 运行时、vault 适配器、内存和密钥存储
-- 作为传输层的 TLS
-- 官方模块源及其托管的产物
+- 本地操作系统、Obsidian 运行时、内存和密钥存储
+- Sync Engine 插件自身及其签名密钥
 - 用户明确下载的模块及其后续更新
 - 用户明确添加的模块源
 
@@ -16,23 +15,28 @@ Sync Engine 通过在运行时导入 JavaScript 文件来加载模块。模块�
 
 - 没有既有记录证明用户批准的模块文件不会被自动加载
 - 导入之前，模块文件必须匹配其记录的 SHA-256 值，除非用户显式关闭该检查
+- 获取到的目录必须通过源的 ECDSA 签名验证，否则整个目录的条目都不会被接受
 - 被攻破的自定义源无法干扰已有模块
 
 ## 模块源
 
-模块源 URL 存储在 `settings.moduleSources`。默认源是 `https://sync.consensia.cc/modules.json`，这是托管在 GitHub Pages 上的官方源，完全透明。
+模块源是一个目录 URL 加上验证目录签名的公钥。模块源按仓库存储在名为 `module-sources-<hash of vault name>` 的 IndexedDB 元数据条目中。默认源是 `https://sync.consensia.cc/modules.json`，这是托管在 GitHub Pages 上的官方源，完全透明。它和下面的备用源都由以下官方公钥签名，该公钥随插件内置：
 
-Sync Engine 官方托管一个备用源 `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`。这个源与主源完全相同，只是把所有 `sync.consensia.cc` 替换为 `hesprs.github.io/sync-engine`。当你的防火墙把 `sync.consensia.cc` 标记为不安全时，使用这个源。
+```text
+BCnbhtMynteYyeLQDE1jSP7sO6tS/nZ7DQjZZMZ0nTVSrDqZ10BQcw/9FH+1HjC8wue3ff6i2GNnvegxjLVa/Aw=
+```
+
+Sync Engine 官方托管一个备用源 `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`。这个源与主源完全相同，只是把所有 `sync.consensia.cc` 链接替换为 `raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages`。当你的防火墙把 `sync.consensia.cc` 标记为不安全时，使用这个源。
 
 ::: warning
 
-请避免同时使用两个源。如果你决定使用 `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`，请在源列表中删除 `https://sync.consensia.cc/modules.json`。
+请避免同时使用两个源。如果你决定使用备用源，请在源列表中删除 `sync.consensia.cc` 源。
 
 :::
 
-[用户在设置页面中添加和移除源 URL](../usage/settings#模块源)。该页面接受 `http:` 和 `https:` URL。模块源尽量使用 HTTPS。
+[用户在设置页面中添加和移除模块源](../usage/settings#模块源)。一条源配置包含一个 `http:` 或 `https:` URL 和一个公钥。
 
-插件用 Obsidian 的 `requestUrl()` 获取每个配置的源。源必须包含一个 JSON 数组。每个被接受的条目必须包含以下字符串值：
+插件通过自己的请求抽象获取每个配置的源。源必须是一个包含 `modules` 数组和 `signature` 字符串的 JSON 对象，其中 `signature` 是目录的 base64 ECDSA P-256 / SHA-256 签名。签名验证失败的源会被整体拒绝。每个被接受的条目必须包含以下字符串值：
 
 ```TypeScript
 type ModuleMeta = {

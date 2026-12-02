@@ -1,5 +1,5 @@
 // oxlint-disable import/no-nodejs-modules no-console
-import modules from '../modules.json' with { type: 'json' };
+import catalog from '../modules.json';
 import { sha256Text } from '../packages/shared/src/crypto';
 import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -16,6 +16,9 @@ type ModuleMeta = {
 	integrity: string;
 	readme?: string;
 };
+
+type ModuleSource = { modules: Array<ModuleMeta>; signature: string };
+type PublishedSource = ModuleSource | Array<ModuleMeta> | undefined;
 
 const ROOT = `${import.meta.dir}/..`;
 const BRANCH = 'gh-pages';
@@ -37,7 +40,36 @@ async function listMatches(pattern: string): Promise<Array<string>> {
 	return matches.sort();
 }
 
+async function readSource(path: string): Promise<PublishedSource> {
+	try {
+		return (await Bun.file(path).json()) as PublishedSource;
+	} catch {
+		// First deployment has no modules manifest.
+	}
+}
+
 async function main(): Promise<void> {
+	const secret = Bun.env.MODULES_SIGNING_KEY;
+	if (!secret) throw new Error('MODULES_SIGNING_KEY is required');
+	const signingKey = await crypto.subtle.importKey(
+		'pkcs8',
+		Uint8Array.fromBase64(secret),
+		{ name: 'ECDSA', namedCurve: 'P-256' },
+		false,
+		['sign'],
+	);
+	const encoder = new TextEncoder();
+	const writeSource = async (path: string, modules: Array<ModuleMeta>) => {
+		const source = { modules };
+		const signed = await crypto.subtle.sign(
+			{ hash: 'SHA-256', name: 'ECDSA' },
+			signingKey,
+			encoder.encode(JSON.stringify(source)),
+		);
+		const signature = new Uint8Array(signed).toBase64();
+		await Bun.write(path, JSON.stringify({ ...source, signature }));
+	};
+
 	git(['fetch', 'origin', BRANCH], ROOT);
 
 	const worktree = await mkdtemp(join(tmpdir(), 'sync-engine-gh-pages-'));
@@ -52,15 +84,11 @@ async function main(): Promise<void> {
 			// First deployment has no modules directory.
 		}
 
-		let production: Array<ModuleMeta> = [];
-		try {
-			production = JSON.parse(
-				await Bun.file(join(worktree, 'modules.json')).text(),
-			) as Array<ModuleMeta>;
-		} catch {
-			// First deployment has no modules manifest.
-		}
+		const sourcePath = join(worktree, 'modules.json');
+		const previous = await readSource(sourcePath);
+		const production = Array.isArray(previous) ? previous : (previous?.modules ?? []);
 		const productionById = new Map(production.map((module) => [module.id, module]));
+		const { modules } = catalog;
 		const mainIds = new Set(modules.map((module) => module.id));
 		const staged = new Map<string, string>();
 		const deployed: Array<ModuleMeta> = [];
@@ -100,24 +128,20 @@ async function main(): Promise<void> {
 			if (file.endsWith('.js') && !mainIds.has(file.slice(0, -3)))
 				await rm(join(modulesDir, file));
 
-		const source = JSON.stringify(deployed);
-		await Bun.write(join(worktree, 'modules.json'), source);
-		await Bun.write(
-			join(worktree, 'modules-alternative.json'),
-			source.replaceAll(
+		const mirrorUrl = (url: string) =>
+			url.replaceAll(
 				'sync.consensia.cc',
 				'raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages',
-			),
-		);
+			);
+		const alternative = deployed.map((module) => ({
+			...module,
+			main: mirrorUrl(module.main),
+			readme: module.readme && mirrorUrl(module.readme),
+		}));
+		await writeSource(sourcePath, deployed);
+		await writeSource(join(worktree, 'modules-alternative.json'), alternative);
 
 		git(['add', '-A'], worktree);
-		const diffStatus = git(['diff', '--cached', '--quiet'], worktree, true);
-		if (diffStatus === 0) {
-			console.log('No module deployment changes');
-			return;
-		}
-		if (diffStatus !== 1) throw new Error('Unable to inspect staged module changes');
-
 		git(
 			[
 				'-c',

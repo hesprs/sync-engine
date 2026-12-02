@@ -29,7 +29,7 @@ Sync Engine 只为以下两个目的发出网络请求：
 
 同步相关的请求只发生在同步运行期间。
 
-模块源只在自动模块更新开始或用户打开模块管理页面时被获取。Sync Engine 只获取 "模块源" 设置中定义的模块源。模块只在用户手动下载模块或模块自动更新时被下载。
+模块源只在自动模块更新开始或用户打开模块管理页面时被获取。Sync Engine 只获取 "模块源" 页面中配置的模块源。模块只在用户手动下载模块或模块自动更新时被下载。
 
 默认唯一的模块源是 `https://sync.consensia.cc/modules.json`。`sync.consensia.cc` 托管在 GitHub Pages 上，其源码 100% 透明，可在 Sync Engine 的 GitHub 仓库中验证。
 

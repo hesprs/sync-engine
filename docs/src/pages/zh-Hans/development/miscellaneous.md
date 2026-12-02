@@ -41,13 +41,13 @@
 | 文件系统 | `RootFs`、`WrappedFs`、`Fs`、`WriteAtom`、`DeleteAtom`、`MoveAtom`、`MkdirAtom`、`InputAtom`、`CustomAtom`、`OutputAtom`、`ListOptions`、`ListReporter`、`OptimizerInput`、`OptimizerOutput`、`BatchOptimizer` |
 | 注册 | `FsWrapperEntry`、`RemoteFsEntry`、`RemoteRequestMiddlewareEntry`、`LocalRequestMiddlewareEntry`、`TriggerEntry`、`DeciderEntry`、`OptimizerEntry`、`SettingEntry`、`CallableOrObjectTree`、`LabelDefinition`、`ConflictResolverEntry`、`Request` |
 | 同步 | `TaskNames`、`Task`、`AddRecord`、`RemoveRecord`、`Download`、`Upload`、`CreateLocalDir`、`CreateRemoteDir`、`RemoveLocal`、`RemoveRemote`、`MoveLocal`、`MoveRemote`、`ResolveConflict`、`TaskFactory`、`DeciderInput`、`Decider`、`SyncOptions`、`RemoteLister`、`ConflictResolver`、`ConflictResolverPayload`、`SyncTerminateReason` |
-| 存储 | `RecordStore`、`StoreAsync`、`StoreSync`、`StoreOperations`、`DatabaseAsync`、`DatabaseSync` |
-| 模块 | `ModuleMeta`、`AugmentedModuleMeta` |
+| 存储 | `RecordStore`、`IndexedDBStore`、`IndexedDBDatabase`、`MemoryDBStore`、`MemoryDBDatabase`、`StoreSync`、`StoreOperation` |
+| 模块 | `ModuleMeta`、`AugmentedModuleMeta`、`ModuleSource`、`ModuleSourceConfig` |
 | 请求 | `VaultRequest`、`RequestParam`、`RequestResponse`（`Request` 返回的响应类型） |
 | 国际化 | `ObsidianLanguageCode`、`Fragment`、`Snippet`、`TranslationResource`、`Translate` |
-| 其他 | `ExistingMemoryDB` |
+| 其他 | `FnVar` |
 
-内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobStrategy`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`TaskInfo`、`FailedTaskInfo`、`DeleteConfirmReturn` 和 `CustomHeaders`。
+内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobStrategy`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`TaskInfo`、`FailedTaskInfo`、`DeleteConfirmReturn` 和 `CustomHeader`。
 
 ## 设置
 
@@ -55,9 +55,9 @@
 
 | 键 | 类型 |
 | --- | --- |
-| `moduleSources` | `Array<string>`，模块源 URL |
-| `modules` | `Record<string, object>`，每个模块的设置 |
+| `modules` | `Record<string, Record<string, unknown>>`，每个模块的设置 |
 | `moduleAutoUpdate` | `boolean` |
+| `stateVersion` | `string`，上次加载时记录的插件版本 |
 | `remoteFs` | `string`，所选后端 ID |
 | `syncStrategy` | `Array<GlobStrategy>`，有序策略规则 |
 | `conflictResolver` | `string`，所选冲突解决器 ID |
@@ -86,20 +86,19 @@
 
 | 成员 | 用途 |
 | --- | --- |
-| `discoveredModules` | 从发现的模块 ID 到 `AugmentedModuleMeta` 的 `Map`。 |
+| `modules` | 从已安装模块 ID 到 `AugmentedModuleMeta` 的 `StoreSync`。 |
+| `moduleSources` | 保存已配置模块源的 `FnVar`。 |
 | `loadedModules` | 从已加载模块 ID 到模块构造器的 `Map`。 |
 | `fetchSources(manual?)` | 从模块源获取模块元数据。`manual: true` 强制重新获取；`false` 使用内存缓存。 |
 | `loadAllModules()` | 加载所有启用且已安装的模块。 |
-| `loadModule(meta, start?)` | 加载指定模块；可选的第二个参数让它启动。 |
+| `loadModule(meta)` | 加载指定模块。 |
 | `unloadModule(id)` | 卸载指定模块。 |
 | `updateModules()` | 查找并下载可用的模块更新。 |
 | `downloadModule(meta)` | 从 URL 下载单个模块。 |
-| `installModule(meta, module)` | 从内存中的文件文本安装模块：写入、保存元数据，启用时加载。 |
 | `deleteModule(id)` | 删除指定的已安装模块。 |
 | `enableModule(id)` | 启用并加载模块。 |
 | `disableModule(id)` | 卸载并禁用模块。 |
 | `updateModuleMeta(meta)` | 更新已存储的模块元数据。 |
-| `addSettingTab(plugin)` | 把 Sync Engine 设置页加到给定的 Obsidian 插件上。 |
 
 ### 文件系统与同步
 
@@ -110,7 +109,7 @@
 | `getRequest()` | 获取组合好的远端请求函数。 |
 | `getVaultRequest()` | 获取组合好的本地仓库请求函数。 |
 | `getNamespace(local?, remote?)` | 为可选的本地 / 远端 FS 对创建存储命名空间。未设置后端时返回一个 `Error`。 |
-| `initializeSync()` | 为同步创建本地 FS、远端 FS 和记录存储。 |
+| `initializeSync()` | 异步为同步创建本地 FS、远端 FS 和记录存储。 |
 | `getCheckConnection()` | 获取所选后端的连接检查函数。 |
 | `decideTasks(mapping, factory)` | 对映射中的每个策略桶调用已注册的决策器，返回任务计划。 |
 | `getConflictResolver()` | 获取所选的 `ConflictResolver`。 |
@@ -145,6 +144,7 @@
 | `events` | 合并后的 `Events` 表。 |
 | `i18n` | 合并后的 `Translations` 资源表。 |
 | `app` | Obsidian `App` 实例。 |
+| `disposed` | 插件卸载时变为 `true`；异步模块工作可据此提前停止。 |
 | `manifest` | Sync Engine 自己的 Obsidian `PluginManifest`。 |
 | `addCommand(cmd)` | 注册 Obsidian 命令并返回它。 |
 | `removeCommand(command)` | 移除通过 `addCommand` 注册的命令。 |
@@ -152,7 +152,8 @@
 | `addRibbonIcon(...)` | 添加侧边栏图标并返回元素。 |
 | `addStatusBarItem()` | 添加并返回状态栏元素。 |
 | `registerObsidianProtocolHandler(action, handler)` | 注册 `obsidian://<action>` 处理器；返回注销函数。重复注册同一 action 会替换处理器。 |
-| `registerView` / `registerHoverLinkSource` / `registerExtensions` / `registerMarkdownPostProcessor` / `registerMarkdownCodeBlockProcessor` / `registerBasesView` / `registerEditorExtension` / `registerEditorSuggest` / `registerCliHandler` / `registerDomEvent` | 与同名 Obsidian `Plugin` 方法一致。 |
+| `registerCliHandler(command, description, flags, handler)` | 注册 CLI 命令处理器；返回注销函数。 |
+| `registerView` / `registerHoverLinkSource` / `registerExtensions` / `registerMarkdownPostProcessor` / `registerMarkdownCodeBlockProcessor` / `registerBasesView` / `registerEditorExtension` / `registerEditorSuggest` / `registerDomEvent` | 与同名 Obsidian `Plugin` 方法一致。 |
 | `saveSettings()` | 持久化当前 `settings`。 |
 | `on(key, cb)` | 订阅带类型的 SDK 事件。见[事件](./events)。 |
 | `dispatch(key, payload?)` | 发布带类型的 SDK 事件。见[事件](./events)。 |

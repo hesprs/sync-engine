@@ -59,9 +59,11 @@ Sync Engine 欢迎有利于 Sync Engine monorepo 发展的 fork。
 
 插件核心使用：
 
-- **Solid.js** 和 **TailwindCSS**（经 UnoCSS）构建 UI
+- **Solid.js 1** 和 **TailwindCSS**（经 UnoCSS）构建 UI
 - 自研包 **SynthKernel** 做依赖注入
 - 自研包 **Uni-KV** 提供 IndexedDB 和内存数据库
+
+`solid-js` 被锁定在 v1，以保持 Obsidian 的打包体积。换用 Solid 2.0.4 时，压缩后的 `main.js` 会增加约 40KB 的无用体积。
 
 **Monorepo 结构**：
 
@@ -118,19 +120,21 @@ SDK 包发布到 npm，版本与插件保持一致。发布依赖手动触发工
 { "contributors": [{ "name": "<the-name-to-call-you>", "github": "<your-github-account-name>" }] }
 ```
 
-然后修改仓库根目录的 `modules.json`，把你的模块加进去：
+然后修改仓库根目录的 `modules.json`，把你的模块加进它的 `modules` 数组：
 
 ```json
-[
-  {
-    "name": "Module Name",
-    "id": "your-module",
-    "icon": "puzzle",
-    "description": "Description for your module",
-    "version": "0.0.1",
-    "main": "https://sync.consensia.cc/modules/module-name.js"
-  }
-]
+{
+  "modules": [
+    {
+      "name": "Module Name",
+      "id": "your-module",
+      "icon": "puzzle",
+      "description": "Description for your module",
+      "version": "0.0.1",
+      "main": "https://sync.consensia.cc/modules/module-name.js"
+    }
+  ]
+}
 ```
 
 PR 被接受后，你的模块会成为官方模块的一部分。之后关于该模块的 issue 和 pull request 也由你负责。

@@ -237,6 +237,7 @@ const ru: Translations = {
 	moduleManagementDescription:
 		'Управление модулями на отдельной странице. Вы можете устанавливать, удалять, обновлять, включать, отключать и редактировать модули.',
 	moduleSourcePlaceholder: 'https://example.com/modules.json',
+	moduleSourcePublicKeyPlaceholder: 'Введите открытый ключ источника',
 	moduleSources: 'Источники модулей',
 	moduleSourcesDescription:
 		'Редактируйте источники модулей, из которых формируется каталог. Это позволяет устанавливать сторонние модули Sync Engine.',

@@ -149,8 +149,9 @@ Every module:
 1. **Default exports** a module class
 2. Accepts a **single constructor parameter** typed with `Context` (see [Registration](./registration) for the `register*` API and [Miscellaneous](./miscellaneous) for the full member list)
 3. Optionally declare a `readonly moduleSettings` property with default values
-4. Optionally implement `start()` to register capabilities and start activity, this method is executed when the module is loaded
-5. Optionally implement `dispose()` to clean up, which is executed when the module is unloaded
+4. Optionally implement `loadSettings(data)` to receive persisted settings; without it, persisted values are merged into `moduleSettings`
+5. Optionally implement `start()` to register capabilities and start activity, this method is executed when the module is loaded
+6. Optionally implement `dispose()` to clean up, which is executed when the module is unloaded
 
 ::: tip
 

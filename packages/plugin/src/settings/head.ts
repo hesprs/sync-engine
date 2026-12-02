@@ -11,7 +11,7 @@ import type { ConflictResolverEntry, DeciderEntry, RemoteFsEntry } from '@/modul
 import type { CallableOrObjectTree } from '@/modules/Setting';
 import type { Dispatch } from '@/sdk';
 import type { General, GlobStrategy, MaybePromise, StringKV } from '@/types';
-import type { DatabaseSync } from 'uni-kv';
+import type { MemoryDBDatabase } from 'uni-kv';
 
 const CHECK_CONNECTION_INTERVAL = 10_000;
 
@@ -38,7 +38,7 @@ export type HeadSettingTranslations = {
 	noStrategyConfigured: string;
 };
 
-type CheckConnectionDB = DatabaseSync<General, { lastCheckedFs?: string }>;
+type CheckConnectionDB = MemoryDBDatabase<General, { lastCheckedFs?: string }>;
 
 export default function headSettings(
 	ctx: {
@@ -189,18 +189,16 @@ export default function headSettings(
 										immediate: true,
 										onSave: (value) => {
 											item.value.expr = value;
+											item.valid = true;
 											save();
 										},
 										parse: (value) => {
 											item.value.expr = value;
 											const normalized = normalizeGlob(value);
-											if (!normalized) {
-												item.valid = false;
-												save();
-												return;
-											}
-											item.valid = true;
-											return normalized;
+											if (normalized) return normalized;
+											if (!item.valid) return;
+											item.valid = false;
+											save();
 										},
 										text,
 									});

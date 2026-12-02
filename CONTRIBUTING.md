@@ -59,9 +59,11 @@ The project uses:
 
 The plugin core uses:
 
-- **Solid.js** and **TailwindCSS** (via UnoCSS) for UI
+- **Solid.js 1** and **TailwindCSS** (via UnoCSS) for UI
 - custom package **SynthKernel** for dependency injection
 - custom package **Uni-KV** for IndexedDB and in-memory database.
+
+`solid-js` is pinned to v1 to keep the Obsidian bundle small. With Solid 2.0.4, minified `main.js` grew ~40KB of dead weight.
 
 **Monorepo structure**:
 
@@ -118,19 +120,21 @@ If you want to contribute a new module, please make it a package under `packages
 { "contributors": [{ "name": "<the-name-to-call-you>", "github": "<your-github-account-name>" }] }
 ```
 
-Then modify `modules.json` at the repo root to include your module:
+Then modify `modules.json` at the repo root to include your module in its `modules` array:
 
 ```json
-[
-  {
-    "name": "Module Name",
-    "id": "your-module",
-    "icon": "puzzle",
-    "description": "Description for your module",
-    "version": "0.0.1",
-    "main": "https://sync.consensia.cc/modules/module-name.js"
-  }
-]
+{
+  "modules": [
+    {
+      "name": "Module Name",
+      "id": "your-module",
+      "icon": "puzzle",
+      "description": "Description for your module",
+      "version": "0.0.1",
+      "main": "https://sync.consensia.cc/modules/module-name.js"
+    }
+  ]
+}
 ```
 
 Once the PR is accepted, your module will become part of official modules. You will also be responsible for the future issues and pull requests about your module.

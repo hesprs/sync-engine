@@ -290,9 +290,9 @@ test('parent move subsumes descendant move without freezing', async () => {
 	];
 	const { executeAtom, optimized } = runOptimizer(atoms);
 	const pending = Promise.all(optimized.map(executeAtom));
-	const timeout = new Promise<never>((_, reject) => {
-		setTimeout(() => reject(new Error('optimizer timed out')), 100);
-	});
+	const timeout = new Promise<never>((_, reject) =>
+		setTimeout(() => reject(new Error('optimizer timed out')), 100),
+	);
 
 	await Promise.race([pending, timeout]);
 	expect(logs).toStrictEqual(['move:old/->new/']);
