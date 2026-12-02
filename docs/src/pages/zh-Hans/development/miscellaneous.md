@@ -152,7 +152,8 @@
 | `addRibbonIcon(...)` | 添加侧边栏图标并返回元素。 |
 | `addStatusBarItem()` | 添加并返回状态栏元素。 |
 | `registerObsidianProtocolHandler(action, handler)` | 注册 `obsidian://<action>` 处理器；返回注销函数。重复注册同一 action 会替换处理器。 |
-| `registerView` / `registerHoverLinkSource` / `registerExtensions` / `registerMarkdownPostProcessor` / `registerMarkdownCodeBlockProcessor` / `registerBasesView` / `registerEditorExtension` / `registerEditorSuggest` / `registerCliHandler` / `registerDomEvent` | 与同名 Obsidian `Plugin` 方法一致。 |
+| `registerCliHandler(command, description, flags, handler)` | 注册 CLI 命令处理器；返回注销函数。 |
+| `registerView` / `registerHoverLinkSource` / `registerExtensions` / `registerMarkdownPostProcessor` / `registerMarkdownCodeBlockProcessor` / `registerBasesView` / `registerEditorExtension` / `registerEditorSuggest` / `registerDomEvent` | 与同名 Obsidian `Plugin` 方法一致。 |
 | `saveSettings()` | 持久化当前 `settings`。 |
 | `on(key, cb)` | 订阅带类型的 SDK 事件。见[事件](./events)。 |
 | `dispatch(key, payload?)` | 发布带类型的 SDK 事件。见[事件](./events)。 |

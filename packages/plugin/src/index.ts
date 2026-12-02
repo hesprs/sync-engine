@@ -2,7 +2,10 @@ import '@/global.css';
 import { NONE_STRATEGY } from './utils/glob-match';
 import Bootstrap from '@/modules/Bootstrap';
 import EventBus from '@/modules/EventBus';
-import Extensibility from '@/modules/Extensibility';
+import Extensibility, {
+	OFFICIAL_SOURCE_PUBLIC_KEY,
+	OFFICIAL_SOURCES,
+} from '@/modules/Extensibility';
 import I18n from '@/modules/I18n';
 import Observability from '@/modules/Observability';
 import ProgressModal from '@/modules/ProgressModal';
@@ -12,10 +15,12 @@ import Setting from '@/modules/Setting';
 import Storage from '@/modules/Storage';
 import Sync from '@/modules/Sync';
 import validation from '@/settings/validation';
+import { fnv1a } from '@repo/shared/crypto';
 import { describeError, toError } from '@repo/shared/error';
 import { isObject } from '@repo/shared/validation';
 import { Plugin } from 'obsidian';
 import { createContext } from 'synthkernel';
+import type { ModuleSourceConfig } from '@/modules/Extensibility';
 import type { App, PluginManifest } from 'obsidian';
 import type { Context as KernelContext, MergeSingleKey } from 'synthkernel';
 
@@ -166,6 +171,25 @@ export default class SyncEngine extends Plugin {
 	readonly onExternalSettingsChange = async () => {
 		const data = await this.loadData();
 		if (!isObject(data)) return;
+
+		// TODO: remove after Feb 2, 2027, also remove the pubkey export
+		const { moduleSources } = data;
+		const { indexedDB, app } = this.context;
+		let save = false;
+		if (Array.isArray(moduleSources)) {
+			await indexedDB.setMeta(
+				`module-sources-${fnv1a(app.vault.getName())}`,
+				moduleSources
+					.map((source): ModuleSourceConfig | undefined =>
+						typeof source === 'string' && OFFICIAL_SOURCES.includes(source)
+							? { publicKey: OFFICIAL_SOURCE_PUBLIC_KEY, url: source }
+							: undefined,
+					)
+					.filter(Boolean),
+			);
+			save = true;
+		}
+
 		for (const key of Object.keys(this.settings)) {
 			const inData = data[key];
 			if (inData === undefined) continue;
@@ -173,6 +197,8 @@ export default class SyncEngine extends Plugin {
 			if (validated !== undefined) this.settings[key as keyof Settings] = validated as never;
 		}
 		this.context.dispatch('settingsLoaded', this.settings);
+
+		if (save) void this.saveSettings();
 	};
 
 	private readonly loadModules = async () => {

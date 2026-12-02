@@ -1,5 +1,5 @@
 import ModuleEditorModal from '../ModuleEditorModal';
-import { OFFICIAL_SOURCE } from '@/modules/Extensibility';
+import { OFFICIAL_SOURCES } from '@/modules/Extensibility';
 import { setIcon, setTooltip, ToggleComponent } from 'obsidian';
 import { createEffect, Show } from 'solid-js';
 import { compare } from 'verkit';
@@ -55,7 +55,7 @@ export default function Card(props: {
 
 			<div class="se-flex se-flex-1 se-flex-col se-gap-2">
 				<div class="se-flex se-flex-wrap se-gap-2">
-					<Show when={props.canonical.source === OFFICIAL_SOURCE}>
+					<Show when={OFFICIAL_SOURCES.includes(props.canonical.source)}>
 						<span class="flair se-m-0 se-prominent">
 							{props.ctx.translate('official')}
 						</span>

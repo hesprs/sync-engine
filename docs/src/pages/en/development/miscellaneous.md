@@ -152,7 +152,8 @@ These Context members are not commonly used by modules. Explore the source code 
 | `addRibbonIcon(...)` | Adds ribbon icon and returns element. |
 | `addStatusBarItem()` | Adds and returns status-bar element. |
 | `registerObsidianProtocolHandler(action, handler)` | Registers an `obsidian://<action>` handler; returns an unregister function. Registering the same action again replaces the handler. |
-| `registerView` / `registerHoverLinkSource` / `registerExtensions` / `registerMarkdownPostProcessor` / `registerMarkdownCodeBlockProcessor` / `registerBasesView` / `registerEditorExtension` / `registerEditorSuggest` / `registerCliHandler` / `registerDomEvent` | Mirror the same-named Obsidian `Plugin` methods. |
+| `registerCliHandler(command, description, flags, handler)` | Registers a CLI command handler; returns a function that unregisters it. |
+| `registerView` / `registerHoverLinkSource` / `registerExtensions` / `registerMarkdownPostProcessor` / `registerMarkdownCodeBlockProcessor` / `registerBasesView` / `registerEditorExtension` / `registerEditorSuggest` / `registerDomEvent` | Mirror the same-named Obsidian `Plugin` methods. |
 | `saveSettings()` | Persists current `settings`. |
 | `on(key, cb)` | Subscribes to typed SDK event. See [events](./events). |
 | `dispatch(key, payload?)` | Dispatches typed SDK event. See [events](./events). |

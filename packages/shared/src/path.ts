@@ -13,7 +13,7 @@ export function normalizeBaseDir(path: string): string {
 }
 // #endregion ======================================================================
 
-// #region File key potations
+// #region File key operations
 export function dirname(key: string) {
 	if (key === '/') return '/';
 	if (key.endsWith('/')) key = key.slice(0, -1);

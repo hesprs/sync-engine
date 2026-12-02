@@ -45,8 +45,11 @@ export type ModuleSource = { signature: string; modules: Array<ModuleMeta> };
 
 const AUTO_UPDATE_DELAY = 10_000;
 export const MODULE_EXTENSION = '.js';
-export const OFFICIAL_SOURCE = 'https://sync.consensia.cc/modules.json';
-const OFFICIAL_SOURCE_PUBLIC_KEY =
+export const OFFICIAL_SOURCES = [
+	'https://sync.consensia.cc/modules.json',
+	'https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json',
+];
+export const OFFICIAL_SOURCE_PUBLIC_KEY =
 	'BCnbhtMynteYyeLQDE1jSP7sO6tS/nZ7DQjZZMZ0nTVSrDqZ10BQcw/9FH+1HjC8wue3ff6i2GNnvegxjLVa/Aw=';
 
 export default class Extensibility {
@@ -104,7 +107,7 @@ export default class Extensibility {
 				memoryDB.getStore('memoryModuleStore'),
 			),
 			wrapMetaEntry(indexedDB, `module-sources-${vaultNs}`, [
-				{ publicKey: OFFICIAL_SOURCE_PUBLIC_KEY, url: OFFICIAL_SOURCE },
+				{ publicKey: OFFICIAL_SOURCE_PUBLIC_KEY, url: OFFICIAL_SOURCES[0] },
 			]),
 			adapter.list(this.moduleDir).catch((): ListedFiles => {
 				void adapter.exists(this.moduleDir).then((exists) => {

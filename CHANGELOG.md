@@ -2,6 +2,37 @@
 
 All notable changes to this project will be documented in this file.
 
+## Sync Engine v3.5.0 - 2026-12-02
+
+### Core
+
+- Enhanced module download security by adding ECDSA signature verification for module catalogs. Third-party sources must now provide a public key with the source URL and serve a matching catalog signature.
+- Optimized startup speed by deferring module loading after plugin initialization instead of holding up startup.
+- Optimized sync record database performance.
+- Greatly reduced the probability of sync / module breakages due to frequent core update.
+- Changes to `data.json` made outside Obsidian are now applied live without restarting the plugin.
+- Added settings validation. Values loaded from `data.json` that fail validation now fall back to their defaults instead of silently corrupting syncs.
+- Modules found in the modules folder that are not listed in any source are now registered automatically from their embedded metadata instead of showing the untrusted module dialog.
+- Fixed permanent deletion of folders failing because it used the file removal API on folders.
+- Fixed the retry middleware sleeping `Retry-After` seconds as milliseconds, which made retries fire too early when the server asked to wait.
+- Fixed file tree conflict resolution icons being cropped.
+
+### Smart Merge Module
+
+- Fixed missing base text for files only downloaded to local and never uploaded.
+
+### WebDAV Module
+
+- Removed the unused `displayname` request from PROPFIND.
+
+### All Modules
+
+- Added setting schema validation for corresponding settings.
+
+### Contributors
+
+@alan16742, @hesprs
+
 ## Sync Engine v3.4.3 - 2026-11-21
 
 ### Core

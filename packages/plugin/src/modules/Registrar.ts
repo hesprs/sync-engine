@@ -67,9 +67,14 @@ export default class Registrar {
 			translate: Translate<Translations>;
 			dispatch: Dispatch<Events>;
 			registerObsidianProtocolHandler: Plugin['registerObsidianProtocolHandler'];
+			registerCliHandler: Plugin['registerCliHandler'];
 		},
 	) {
-		const originalRgProtocol = ctx.registerObsidianProtocolHandler;
+		const {
+			registerObsidianProtocolHandler: originalRgProtocol,
+			registerCliHandler: originalRgCli,
+			app,
+		} = ctx;
 		this.root = {
 			conflictResolverRegistry: this.conflictResolverRegistry,
 			createLocalFs: this.createLocalFs,
@@ -85,6 +90,10 @@ export default class Registrar {
 			optimizeLocal: this.optimizeLocal,
 			optimizeRemote: this.optimizeRemote,
 			reduceTriggers: this.reduceTriggers,
+			registerCliHandler: (...args: Parameters<Plugin['registerCliHandler']>) => {
+				originalRgCli(...args);
+				return () => app.cli.unregisterHandler(args[0]);
+			},
 			registerConflictResolver: mapRegister(this.conflictResolverRegistry),
 			registerCss: (css: string) => {
 				const style = createEl('style', { text: css, type: 'text/css' });

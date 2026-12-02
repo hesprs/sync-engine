@@ -3,7 +3,7 @@
 		{
 			"id": "webdav",
 			"name": "WebDAV",
-			"version": "1.1.1",
+			"version": "1.1.2",
 			"description": "WebDAV backend support.",
 			"icon": "server",
 			"main": "https://sync.consensia.cc/modules/webdav.js",
@@ -13,7 +13,7 @@
 		{
 			"id": "s3",
 			"name": "S3",
-			"version": "1.0.2",
+			"version": "1.0.3",
 			"description": "S3 and S3-compatible backend support.",
 			"icon": "server",
 			"main": "https://sync.consensia.cc/modules/s3.js",
@@ -23,7 +23,7 @@
 		{
 			"id": "gdrive",
 			"name": "Google Drive",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"description": "Google Drive backend support.",
 			"icon": "server",
 			"main": "https://sync.consensia.cc/modules/gdrive.js",
@@ -33,8 +33,8 @@
 		{
 			"id": "dropbox",
 			"name": "Dropbox",
-			"version": "0.1.3",
-			"description": "[Beta] Dropbox backend support.",
+			"version": "1.0.0",
+			"description": "Dropbox backend support.",
 			"icon": "server",
 			"main": "https://sync.consensia.cc/modules/dropbox.js",
 			"minPluginVersion": "3.4.0",
@@ -43,44 +43,44 @@
 		{
 			"id": "encryption",
 			"name": "Encryption",
-			"version": "1.0.2",
+			"version": "1.0.3",
 			"description": "Client-side encrypt vault files before uploading to backend.",
 			"icon": "key-round",
 			"main": "https://sync.consensia.cc/modules/encryption.js",
-			"minPluginVersion": "3.4.0",
+			"minPluginVersion": "3.5.0",
 			"readme": "https://sync.consensia.cc/deep-dive/modules/encryption"
 		},
 		{
 			"id": "i18n-zh",
 			"name": "I18n 简体中文",
-			"version": "1.0.2",
+			"version": "1.0.3",
 			"description": "Simplified Chinese UI language pack. / 简体中文介面语言包。",
 			"icon": "languages",
 			"main": "https://sync.consensia.cc/modules/i18n-zh.js",
-			"minPluginVersion": "3.4.3"
+			"minPluginVersion": "3.5.0"
 		},
 		{
 			"id": "i18n-zh-TW",
 			"name": "I18n 繁體中文",
-			"version": "1.0.2",
+			"version": "1.0.3",
 			"description": "Traditional Chinese UI language pack. / 繁體中文介面語言包。",
 			"icon": "languages",
 			"main": "https://sync.consensia.cc/modules/i18n-zh-TW.js",
-			"minPluginVersion": "3.4.3"
+			"minPluginVersion": "3.5.0"
 		},
 		{
 			"id": "i18n-ru",
 			"name": "I18n Русский",
-			"version": "1.0.2",
+			"version": "1.0.3",
 			"description": "Russian UI language pack. / Пакет русского интерфейса.",
 			"icon": "languages",
 			"main": "https://sync.consensia.cc/modules/i18n-ru.js",
-			"minPluginVersion": "3.4.3"
+			"minPluginVersion": "3.5.0"
 		},
 		{
 			"id": "smart-merge",
 			"name": "Smart Merge",
-			"version": "1.1.1",
+			"version": "1.1.2",
 			"description": "Smart merge conflict resolve strategy that applies recursive three-way merge.",
 			"icon": "combine",
 			"main": "https://sync.consensia.cc/modules/smart-merge.js",
