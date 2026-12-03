@@ -155,7 +155,7 @@ export default class SyncEngine extends Plugin {
 		this.settings = settings;
 		await this.onExternalSettingsChange();
 		await Promise.all(
-			this.allModules.values().map(async (module) => {
+			[...this.allModules].map(async (module) => {
 				const instance = __getModule__(module);
 				if ('start' in instance) await instance.start();
 			}),
