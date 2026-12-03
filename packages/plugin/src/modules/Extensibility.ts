@@ -170,9 +170,9 @@ export default class Extensibility {
 
 	private readonly loadAllModules = () =>
 		Promise.all(
-			this.modules
-				.values()
-				.map((meta) => (meta.enabled ? this.loadModule(meta) : Promise.resolve())),
+			[...this.modules.values()].map((meta) =>
+				meta.enabled ? this.loadModule(meta) : Promise.resolve(),
+			),
 		);
 
 	private readonly loadModule = async (meta: AugmentedModuleMeta, module?: string) => {
