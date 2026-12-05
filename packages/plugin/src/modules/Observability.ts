@@ -1,3 +1,4 @@
+import MobileHeaderActions from '@/components/mobile-header-action';
 import renderSyncIcon, { setAttrIfChanged } from '@/components/render-sync-icon';
 import roundPercent from '@/utils/round-percent';
 import { formatTime } from '@/utils/unit-converter';
@@ -9,7 +10,7 @@ import type { Translate } from './I18n';
 import type { SyncTerminateReason, TaskInfo } from './Sync';
 import type { Events, Translations } from '@';
 import type { Progress } from '@/types';
-import type { App, Command, DataAdapter, Plugin, WorkspaceLeaf } from 'obsidian';
+import type { App, Command, DataAdapter, Plugin } from 'obsidian';
 import type { Ref } from 'synthkernel';
 
 export type SyncStage =
@@ -37,6 +38,7 @@ export default class Observability {
 	private readonly executionProgress = ref<Progress<TaskInfo>>({ completed: 0, total: 0 });
 	private readonly cleanupCallbacks: Array<() => void> = [];
 	private readonly moduleStatuses = new Map<string, ModuleStatus>();
+	private readonly mobileHeaderActions: MobileHeaderActions;
 	private startIconEl?: HTMLElement;
 	private statusIconEl?: HTMLElement;
 	private statusEl?: HTMLElement;
@@ -96,6 +98,7 @@ export default class Observability {
 		},
 	) {
 		this.t = ctx.translate;
+		this.mobileHeaderActions = new MobileHeaderActions(ctx.app, this.handleMobileActionClick);
 	}
 
 	readonly setModuleStatus = (id: string, status?: ModuleStatus): (() => void) => {
@@ -154,62 +157,24 @@ export default class Observability {
 		if (Platform.isMobile) this.updateMobileHeaderIcons();
 	};
 
+	private readonly handleMobileActionClick = (e: MouseEvent) => {
+		e.stopPropagation();
+		const current = this.computeBadge();
+		if (current.message) new Notice(current.message);
+		if (this.ctx.isIdle()) void this.ctx.requestSync('manual');
+		else this.ctx.showProgress();
+	};
+
 	private readonly cleanupMobileHeaderIcons = () => {
-		if (typeof document !== 'undefined')
-			document.querySelectorAll('.sync-engine-mobile-action').forEach((el) => el.remove());
-		if (this.ctx.app.workspace?.iterateRootLeaves)
-			this.ctx.app.workspace.iterateRootLeaves((leaf: WorkspaceLeaf) => {
-				const container = leaf.view?.containerEl;
-				if (!container) return;
-				const viewActions =
-					container.querySelector('.view-actions') ??
-					container.closest('.workspace-leaf-content')?.querySelector('.view-actions');
-				if (!viewActions) return;
-				viewActions
-					.querySelectorAll('.sync-engine-mobile-action')
-					.forEach((el) => el.remove());
-			});
+		this.mobileHeaderActions.cleanup();
 	};
 
 	private readonly updateMobileHeaderIcons = () => {
 		if (!Platform.isMobile) return;
-		const { workspace } = this.ctx.app;
-		if (!workspace?.iterateRootLeaves || !workspace.layoutReady) return;
-
-		const isIdle = this.ctx.isIdle();
-		const spinning = !isIdle;
 		const { badge, message } = this.computeBadge();
 		const baseTitle = this.t('startSync');
 		const title = message ? `${baseTitle} (${message})` : baseTitle;
-
-		workspace.iterateRootLeaves((leaf: WorkspaceLeaf) => {
-			if ((leaf as { isDeferred?: boolean }).isDeferred) return;
-			const container = leaf.view?.containerEl;
-			if (!container) return;
-			const viewActions =
-				container.querySelector('.view-actions') ??
-				container.closest('.workspace-leaf-content')?.querySelector('.view-actions');
-			if (!viewActions) return;
-
-			let btn = viewActions.querySelector<HTMLElement>('.sync-engine-mobile-action');
-			if (!btn) {
-				btn = viewActions.createEl('button', {
-					cls: 'clickable-icon view-action sync-engine-mobile-action',
-				});
-				viewActions.prepend(btn);
-				btn.addEventListener('click', (e) => {
-					e.stopPropagation();
-					const current = this.computeBadge();
-					if (current.message) new Notice(current.message);
-					if (this.ctx.isIdle()) void this.ctx.requestSync('manual');
-					else this.ctx.showProgress();
-				});
-			}
-
-			renderSyncIcon(btn, badge, spinning);
-			setAttrIfChanged(btn, 'aria-label', title);
-			setAttrIfChanged(btn, 'title', title);
-		});
+		this.mobileHeaderActions.update({ badge, spinning: !this.ctx.isIdle(), title });
 	};
 
 	readonly start = () => {
