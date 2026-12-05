@@ -194,14 +194,14 @@ Use a custom `LabelDefinition` when a setting needs a module-specific explanatio
 
 ## Reactive Input Validation
 
-`reactivelyValidate()` attaches live validation to a setting text input. It parses the value on every change, flags invalid input with a warning style, and saves only the parsed value when the input loses focus:
+`validateOnType()` attaches live validation to a setting text input. It parses the value on every change, flags invalid input with a warning style, and saves only the parsed value when the input loses focus:
 
 ```ts
-import { reactivelyValidate } from '@hesprs/sync-engine-sdk';
+import { validateOnType } from '@hesprs/sync-engine-sdk';
 
 setting.addText((text) => {
   text.setValue(settings.name);
-  reactivelyValidate<string>({
+  validateOnType<string>({
     onSave: (value) => {
       settings.name = value;
       void saveSettings();
@@ -216,14 +216,14 @@ setting.addText((text) => {
 
 ## Editable Lists
 
-`generateEditableList()` produces an Obsidian `list` setting definition for repeated editable entries, such as module sources or custom headers. Draft edits live in an ephemeral store so they survive setting tab rerenders, and only valid items are written back to settings on save:
+`editableList()` produces an Obsidian `list` setting definition for repeated editable entries, such as module sources or custom headers. Draft edits live in an ephemeral store so they survive setting tab rerenders, and only valid items are written back to settings on save:
 
 ```ts
-import { generateEditableList } from '@hesprs/sync-engine-sdk';
+import { editableList } from '@hesprs/sync-engine-sdk';
 
 {
   1000: () =>
-    generateEditableList({
+    editableList({
       defaultValue: '',
       identifier: 'tags',
       items: settings.tags,
@@ -251,7 +251,7 @@ import { generateEditableList } from '@hesprs/sync-engine-sdk';
 How it works:
 
 - `items` is the live array stored in settings. `identifier` keys the draft list inside the ephemeral store of `memoryDB`, pass `ctx.memoryDB`. Drafts survive setting tab rerenders but are not persisted until saved.
-- `render` draws one draft item `{ value, valid, new }`, mutate `value` and `valid` and call the provided `save` callback. The `new` flag can be used to focus freshly added items, and `reactivelyValidate()` (above) fits naturally here.
+- `render` draws one draft item `{ value, valid, new }`, mutate `value` and `valid` and call the provided `save` callback. The `new` flag can be used to focus freshly added items, and `validateOnType()` (above) fits naturally here.
 - `save` writes all valid items back into `items` and calls `saveSettings()`, but only when the resulting list actually changed.
 - The add button appends a clone of `defaultValue` and rerenders through `rerenderSettingTab`. Deleting an item removes it from the draft list, saves, and rerenders.
 - `translations` supplies the add-button text and the empty-state text, `heading` optionally names the list, and `extraButtons` adds custom buttons that receive the draft list and the `save` callback.

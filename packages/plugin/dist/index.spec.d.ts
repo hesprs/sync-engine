@@ -211,8 +211,8 @@ declare class Registrar {
   private readonly ctx;
   readonly root: {
     conflictResolverRegistry: Map<string, ConflictResolverEntry>;
-    createLocalFs: () => Fs;
-    createRemoteFs: (remoteFs?: string) => Fs | Error;
+    createLocalFs: (newInstance?: boolean) => Fs;
+    createRemoteFs: (newInstance?: boolean, remoteFs?: string) => Fs | Error;
     decideTasks: (mapping: StrategyMapping, taskFactory: TaskFactory) => Task[];
     deciderRegistry: Map<string, DeciderEntry>;
     getCheckConnection: (remoteFs?: string) => () => MaybePromise<void | Error>;
@@ -220,7 +220,7 @@ declare class Registrar {
     getNamespace: <R extends Fs | undefined>(localFs?: Fs, remoteFs?: R) => R extends Fs ? string : string | Error;
     getRequest: () => Request;
     getVaultRequest: () => VaultRequest;
-    initializeSync: () => Promise<Infras>;
+    initializeSync: (newInstance?: boolean) => Promise<Infras>;
     optimizeLocal: BatchOptimizer;
     optimizeRemote: BatchOptimizer;
     reduceTriggers: (triggers: Array<string>) => {
@@ -264,6 +264,8 @@ declare class Registrar {
     syncStrategyNotInstalled: Snippet<string>;
     conflictResolveStrategyNotInstalled: Snippet<string>;
   };
+  private localFs?;
+  private remoteFs?;
   constructor(ctx: {
     app: App;
     getRecordStore: (namespace: string) => Promise<RecordStore>;
@@ -361,14 +363,14 @@ type LabelDefinition = {
   textColor?: string;
 };
 export declare function settingEntry(parent: (self: SettingTree) => AugmentedSettingDefinitionItem, children?: CallableOrObjectTree): CallableOrObjectTree;
-export declare function reactivelyValidate<T>({ text, parse, onSave, format, immediate }: {
+export declare function validateOnType<T>({ text, parse, onSave, format, immediate }: {
   text: TextComponent;
   parse: (value: string) => T | undefined;
   format?: (value: T) => string;
   onSave: (value: T) => void;
   immediate?: boolean;
 }): void;
-export declare function generateEditableList<T>({ memoryDB, items, identifier, saveSettings, rerenderSettingTab, defaultValue, render, translations: { add, empty, heading }, extraButtons, reorder }: {
+export declare function editableList<T>({ memoryDB, items, identifier, saveSettings, defaultValue, render, translations: { add, empty, heading }, rerenderSettingTab, extraButtons, reorder }: {
   memoryDB: MemoryDBDatabase<General$1>;
   items: Array<T>;
   identifier: string;
@@ -495,12 +497,21 @@ declare class Extensibility {
   readonly root: {
     deleteModule: (id: string) => Promise<void>;
     disableModule: (id: string) => void;
-    downloadModule: (meta: AugmentedModuleMeta, waitIdle?: boolean, load?: boolean) => Promise<void>;
-    enableModule: (id: string) => Promise<void>;
+    downloadModule: (meta: AugmentedModuleMeta, { waitIdle, allowLoad, throwError }?: {
+      waitIdle?: boolean | undefined;
+      allowLoad?: boolean | undefined;
+      throwError?: boolean | undefined;
+    }) => Promise<void>;
+    enableModule: (id: string, options?: {
+      throwError?: boolean;
+    }) => Promise<void>;
     fetchSources: (manual?: boolean) => Promise<AugmentedModuleMeta[]>;
     installModuleFromCode: (module: string, initial?: Partial<AugmentedModuleMeta>) => Promise<AugmentedModuleMeta>;
     loadAllModules: () => Promise<void[]>;
-    loadModule: (meta: AugmentedModuleMeta, module?: string) => Promise<void>;
+    loadModule: (meta: AugmentedModuleMeta, { module, throwError }?: {
+      module?: string;
+      throwError?: boolean;
+    }) => Promise<void>;
     loadedModules: Map<string, ModuleCtor>;
     moduleSources: FnVar<ModuleSourceConfig[]>;
     modules: StoreSync<AugmentedModuleMeta>;
@@ -508,7 +519,7 @@ declare class Extensibility {
     readModule: (id: string) => Promise<string>;
     unloadModule: (id: string) => void;
     updateModuleMeta: (meta: AugmentedModuleMeta) => Promise<void>;
-    updateModules: (load?: boolean) => Promise<void>;
+    updateModules: (allowLoad?: boolean) => Promise<void>;
   };
 }
 type DevelopmentSettingTranslations = {
@@ -937,4 +948,4 @@ export declare function readWithSize(fs: Fs, key: string, stat: FileStat): Promi
 export declare function writeWithSize(fs: Fs, key: string, value: MaybePromise<Binary | ReadableStream<Binary>>, stat: FileStat): MaybePromise<string>;
 export declare function digOriginal(wrapped: Fs): RootFs;
 export type SelectFromContext<O extends object> = Context extends O ? O : never;
-export { type AddRecord, type AugmentedModuleMeta, type BatchOptimizer, type Binary, type CallableOrObjectTree, type ConflictResolver, type ConflictResolverEntry, type ConflictResolverPayload, type Context, type CreateLocalDir, type CreateRemoteDir, type CustomAtom, type Decider, type DeciderEntry, type DeciderInput, type DeleteAtom, type Dispatch, type Download, type Events, type FileStat, type FnVar, type FolderStat, type Fragment, type Fs, type FsWrapperEntry, type IndexedDBDatabase, type IndexedDBStore, type InputAtom, type LabelDefinition, type ListOptions, type ListReporter, type LocalRequestMiddlewareEntry, type MaybePromise, type MemoryDBDatabase, type MemoryDBStore, type MkdirAtom, type ModuleMeta, type ModuleSource, type ModuleSourceConfig, type MoveAtom, type MoveLocal, type MoveRemote, OS, type ObsidianLanguageCode, type On, type OptimizerEntry, type OptimizerInput, type OptimizerOutput, type OutputAtom, type Progress, type RecordStat, type RecordStatsMap, type RecordStore, type RemoteFsEntry, type RemoteLister, type RemoteRequestMiddlewareEntry, type RemoveLocal, type RemoveRecord, type RemoveRemote, type Request, type RequestParam, type RequestResponse, type ResolveConflict, type RootFs, type SettingEntry, type Settings, type Snippet, type Stat, type StatsMap, type StoreOperation, type StoreSync, type StringKV, type SyncOptions, type SyncTerminateReason, type Task, type TaskFactory, type TaskNames, type Translate, type TranslationResource, type Translations, type TriggerEntry, type Upload, type VaultRequest, type WrappedFs, type WriteAtom, chunkSize, concurrency, prefixWrapper, request, setNeedMigration, streamThreshold };
+export { type AddRecord, type AugmentedModuleMeta, type BatchOptimizer, type Binary, type CallableOrObjectTree, type ConflictResolver, type ConflictResolverEntry, type ConflictResolverPayload, type Context, type CreateLocalDir, type CreateRemoteDir, type CustomAtom, type Decider, type DeciderEntry, type DeciderInput, type DeleteAtom, type Dispatch, type Download, type Events, type FailedTaskInfo, type FileStat, type FnVar, type FolderStat, type Fragment, type Fs, type FsWrapperEntry, type IndexedDBDatabase, type IndexedDBStore, type InputAtom, type LabelDefinition, type ListOptions, type ListReporter, type LocalRequestMiddlewareEntry, type MaybePromise, type MemoryDBDatabase, type MemoryDBStore, type MkdirAtom, type ModuleCtor, type ModuleMeta, type ModuleSource, type ModuleSourceConfig, type MoveAtom, type MoveLocal, type MoveRemote, OS, type ObsidianLanguageCode, type On, type OptimizerEntry, type OptimizerInput, type OptimizerOutput, type OutputAtom, type Progress, type RecordStat, type RecordStatsMap, type RecordStore, type RemoteFsEntry, type RemoteLister, type RemoteRequestMiddlewareEntry, type RemoveLocal, type RemoveRecord, type RemoveRemote, type Request, type RequestParam, type RequestResponse, type ResolveConflict, type RootFs, type SettingEntry, type Settings, type Snippet, type Stat, type StatsMap, type StoreOperation, type StoreSync, type StringKV, type SyncOptions, type SyncTerminateReason, type Task, type TaskFactory, type TaskInfo, type TaskNames, type Translate, type TranslationResource, type Translations, type TriggerEntry, type Upload, type VaultRequest, type WrappedFs, type WriteAtom, chunkSize, concurrency, prefixWrapper, request, setNeedMigration, streamThreshold };

@@ -43,7 +43,7 @@
 		{
 			"id": "encryption",
 			"name": "Encryption",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"description": "Client-side encrypt vault files before uploading to backend.",
 			"icon": "key-round",
 			"main": "https://sync.consensia.cc/modules/encryption.js",
@@ -96,6 +96,16 @@
 			"main": "https://sync.consensia.cc/modules/rclone-s3-timestamp.js",
 			"minPluginVersion": "3.4.2",
 			"readme": "https://sync.consensia.cc/deep-dive/modules/rclone-s3-timestamp"
+		},
+		{
+			"id": "cli-commands",
+			"name": "CLI Commands",
+			"version": "0.1.0",
+			"description": "Extend Obsidian CLI with Sync Engine commands.",
+			"icon": "terminal",
+			"main": "https://sync.consensia.cc/modules/cli-commands.js",
+			"minPluginVersion": "3.5.1",
+			"readme": "https://sync.consensia.cc/deep-dive/modules/cli-commands"
 		}
 	]
 }

@@ -12,8 +12,8 @@ function validateTogglableValue(
 ): TogglableValue | undefined {
 	if (!isObject(data)) return;
 	const { enabled, value } = data;
-	if (typeof value !== 'number' || (rejectZero && !value)) return;
-	return { enabled: returnBoolean(enabled) ?? defaultEnabled, value };
+	if (typeof value === 'number' && value >= 0 && (!rejectZero || value !== 0))
+		return { enabled: returnBoolean(enabled) ?? defaultEnabled, value };
 }
 
 function mapFilter<T>(data: Array<unknown>, predicate: (data: unknown) => T | undefined) {
@@ -36,12 +36,12 @@ const validation: ValidationMap<Settings> = {
 		return mapFilter(data, (entry) => {
 			if (!isObject(entry)) return;
 			const { value, key, type } = entry;
-			if (typeof value !== 'string' || typeof key !== 'string') return;
-			return {
-				key: key.trim(),
-				type: type === 'secret' || type === 'plaintext' ? type : 'plaintext',
-				value: value.trim(),
-			};
+			if (typeof value === 'string' && typeof key === 'string')
+				return {
+					key: key.trim(),
+					type: type === 'secret' || type === 'plaintext' ? type : 'plaintext',
+					value: value.trim(),
+				};
 		});
 	},
 	exportLogsDirectory: (data) => {
@@ -72,8 +72,7 @@ const validation: ValidationMap<Settings> = {
 			const { expr, strategy } = rule;
 			if (typeof expr !== 'string' || typeof strategy !== 'string') return;
 			const normalizedExpr = normalizeGlob(expr);
-			if (!normalizedExpr) return;
-			return { expr: normalizedExpr, strategy: strategy.trim() };
+			if (normalizedExpr) return { expr: normalizedExpr, strategy: strategy.trim() };
 		});
 	},
 };

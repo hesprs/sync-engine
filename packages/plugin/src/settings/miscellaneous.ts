@@ -1,4 +1,4 @@
-import { generateEditableList, reactivelyValidate, settingEntry as s } from './utils';
+import { editableList, settingEntry as s, validateOnType } from './utils';
 import { SecretComponent } from 'obsidian';
 import type { Settings } from '@';
 import type { Snippet, Translate } from '@/modules/I18n';
@@ -64,7 +64,7 @@ export default function miscellaneousSettings({
 					}),
 					{
 						1000: s(() =>
-							generateEditableList({
+							editableList({
 								defaultValue: { key: '', type: 'plaintext', value: '' },
 								extraButtons: [
 									(button, list) => {
@@ -89,7 +89,7 @@ export default function miscellaneousSettings({
 										text.setValue(item.value.key).setPlaceholder(
 											translate('headerKeyPlaceholder'),
 										);
-										reactivelyValidate<string>({
+										validateOnType<string>({
 											immediate: true,
 											onSave: (value) => {
 												item.value.key = value;

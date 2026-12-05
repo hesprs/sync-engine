@@ -1,4 +1,4 @@
-import { renderTogglableValue, settingEntry as s } from './utils';
+import { settingEntry as s, togglableValue } from './utils';
 import setNeedMigration from '@/components/MigrationModal';
 import type { LabelDefinition } from './utils';
 import type { Context, Settings } from '@';
@@ -60,7 +60,7 @@ export default function featuresSettings(ctx: {
 				1000: s(() => ({
 					desc: translate('realtimeSyncDescription'),
 					name: translate('realtimeSync'),
-					render: renderTogglableValue({
+					render: togglableValue({
 						field: settings.realtimeSync,
 						placeholder: translate('realtimeSyncPlaceholder'),
 						saveSettings,
@@ -70,7 +70,7 @@ export default function featuresSettings(ctx: {
 				2000: s(() => ({
 					desc: translate('startupSyncDescription'),
 					name: translate('startupSync'),
-					render: renderTogglableValue({
+					render: togglableValue({
 						field: settings.startupSync,
 						placeholder: translate('startupSyncPlaceholder'),
 						saveSettings,
@@ -80,7 +80,7 @@ export default function featuresSettings(ctx: {
 				3000: s(() => ({
 					desc: translate('scheduledSyncDescription'),
 					name: translate('scheduledSync'),
-					render: renderTogglableValue({
+					render: togglableValue({
 						field: settings.scheduledSync,
 						onChange: () => {
 							stopScheduledSync();
@@ -99,7 +99,7 @@ export default function featuresSettings(ctx: {
 				4000: s(() => ({
 					desc: translate('focusSyncDescription'),
 					name: translate('focusSync'),
-					render: renderTogglableValue({
+					render: togglableValue({
 						field: settings.focusSync,
 						placeholder: translate('focusSyncPlaceholder'),
 						saveSettings,

@@ -237,8 +237,9 @@ export default class Sync {
 
 			sortTasks(tasks);
 
-			if (isCancelled()) throw syncCancelledError;
 			dispatch('executionStarted', tasks);
+			if (isCancelled()) throw syncCancelledError;
+
 			// Concurrency control, task ordering, and whatever things are handled by middlewares and optimizers, not here
 			await Promise.all(
 				tasks.map(async (task) => {

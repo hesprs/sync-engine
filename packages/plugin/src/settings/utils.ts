@@ -9,6 +9,7 @@ import type {
 	SettingDefinitionGroup,
 	SettingDefinitionList,
 	SettingDefinitionPage,
+	SettingGroupItem,
 	TextComponent,
 } from 'obsidian';
 import type { MemoryDBDatabase, MemoryDBStore } from 'uni-kv';
@@ -44,7 +45,7 @@ function setWarningIfNotExist(): void {
 	);
 }
 
-export function reactivelyValidate<T>({
+export function validateOnType<T>({
 	text,
 	parse,
 	onSave,
@@ -73,7 +74,7 @@ export function reactivelyValidate<T>({
 	if (immediate) handleInput(text.getValue());
 }
 
-export function renderTogglableValue({
+export function togglableValue({
 	placeholder,
 	field,
 	type,
@@ -95,7 +96,7 @@ export function renderTogglableValue({
 			.setClass('se-column')
 			.addText((text) => {
 				text.setPlaceholder(placeholder).setValue(formatType(field.value, type));
-				reactivelyValidate<number>({
+				validateOnType<number>({
 					format: (value) => formatType(value, type),
 					onSave: (value) => {
 						field.value = value;
@@ -105,13 +106,12 @@ export function renderTogglableValue({
 					parse: (value) => {
 						const parsedValue = parseType(value, type);
 						if (
-							parsedValue === undefined ||
-							Number.isNaN(parsedValue) ||
-							parsedValue < 0 ||
-							(rejectZero && parsedValue === 0)
+							parsedValue !== undefined &&
+							!Number.isNaN(parsedValue) &&
+							parsedValue >= 0 &&
+							(!rejectZero || parsedValue)
 						)
-							return;
-						return parsedValue;
+							return parsedValue;
 					},
 					text,
 				});
@@ -129,15 +129,15 @@ export function renderTogglableValue({
 	};
 }
 
-export function generateEditableList<T>({
+export function editableList<T>({
 	memoryDB,
 	items,
 	identifier,
 	saveSettings,
-	rerenderSettingTab,
 	defaultValue,
 	render,
 	translations: { add, empty, heading },
+	rerenderSettingTab,
 	extraButtons,
 	reorder,
 }: {
@@ -174,6 +174,23 @@ export function generateEditableList<T>({
 		items.push(...list.filter(({ valid }) => valid).map(({ value }) => value));
 		void saveSettings(items);
 	};
+	const listItems: Array<SettingGroupItem> = [];
+	const repopulateItems = () => {
+		listItems.length = 0;
+		listItems.push(
+			...list.map((item) => ({
+				name: '',
+				render: (setting: Setting) => {
+					setting.settingEl.addClass('se-editable-list');
+					const cleanup = render(setting, item, saveEdit);
+					if (item.new) item.new = false;
+					return cleanup;
+				},
+				searchable: false,
+			})),
+		);
+	};
+	repopulateItems();
 	return {
 		addItem: {
 			action: () => {
@@ -187,16 +204,7 @@ export function generateEditableList<T>({
 			? extraButtons.map((fn) => (button: ExtraButtonComponent) => fn(button, list, saveEdit))
 			: undefined,
 		heading,
-		items: list.map((item) => ({
-			name: '',
-			render: (setting) => {
-				setting.settingEl.addClass('se-editable-list');
-				const cleanup = render(setting, item, saveEdit);
-				if (item.new) item.new = false;
-				return cleanup;
-			},
-			searchable: false,
-		})),
+		items: listItems,
 		onDelete: (index) => {
 			list.splice(index, 1);
 			saveEdit();
@@ -207,7 +215,7 @@ export function generateEditableList<T>({
 					const [moved] = list.splice(oldIndex, 1);
 					list.splice(newIndex, 0, moved);
 					saveEdit();
-					rerenderSettingTab();
+					repopulateItems();
 				}
 			: undefined,
 		type: 'list',

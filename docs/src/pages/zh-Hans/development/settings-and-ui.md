@@ -194,14 +194,14 @@ Sync Engine 当前提供这些标签：
 
 ## 响应式输入校验
 
-`reactivelyValidate()` 给设置的文本输入附加实时校验。它每次变更都解析值，用警告样式标记无效输入，并只在输入失去焦点时保存解析后的值：
+`validateOnType()` 给设置的文本输入附加实时校验。它每次变更都解析值，用警告样式标记无效输入，并只在输入失去焦点时保存解析后的值：
 
 ```ts
-import { reactivelyValidate } from '@hesprs/sync-engine-sdk';
+import { validateOnType } from '@hesprs/sync-engine-sdk';
 
 setting.addText((text) => {
   text.setValue(settings.name);
-  reactivelyValidate<string>({
+  validateOnType<string>({
     onSave: (value) => {
       settings.name = value;
       void saveSettings();
@@ -216,14 +216,14 @@ setting.addText((text) => {
 
 ## 可编辑列表
 
-`generateEditableList()` 为可重复编辑的条目生成 Obsidian 的 `list` 设置定义，例如模块源或自定义请求头。草稿编辑保存在一个临时存储里，因此能在设置页重渲染后保留，只有有效条目会在保存时写回设置：
+`editableList()` 为可重复编辑的条目生成 Obsidian 的 `list` 设置定义，例如模块源或自定义请求头。草稿编辑保存在一个临时存储里，因此能在设置页重渲染后保留，只有有效条目会在保存时写回设置：
 
 ```ts
-import { generateEditableList } from '@hesprs/sync-engine-sdk';
+import { editableList } from '@hesprs/sync-engine-sdk';
 
 {
   1000: () =>
-    generateEditableList({
+    editableList({
       defaultValue: '',
       identifier: 'tags',
       items: settings.tags,
@@ -251,7 +251,7 @@ import { generateEditableList } from '@hesprs/sync-engine-sdk';
 它的工作方式：
 
 - `items` 是存储在设置中的活动数组。`identifier` 在 `memoryDB` 的临时存储中作为草稿列表的键，传入 `ctx.memoryDB`。草稿能在设置页重渲染后保留，但保存之前不会持久化。
-- `render` 绘制一个草稿条目 `{ value, valid, new }`，修改 `value` 和 `valid`，并调用提供的 `save` 回调。`new` 标志可以用来聚焦新添加的条目，`reactivelyValidate()`（上文）在这里也很合适。
+- `render` 绘制一个草稿条目 `{ value, valid, new }`，修改 `value` 和 `valid`，并调用提供的 `save` 回调。`new` 标志可以用来聚焦新添加的条目，`validateOnType()`（上文）在这里也很合适。
 - `save` 把所有有效条目写回 `items` 并调用 `saveSettings()`，但只在结果列表真正发生变化时执行。
 - 添加按钮追加一个 `defaultValue` 的克隆，并通过 `rerenderSettingTab` 重渲染。删除条目会把它从草稿列表移除、保存并重渲染。
 - `translations` 提供添加按钮的文本和空状态文本，`heading` 可选地为列表命名，`extraButtons` 添加接收草稿列表和 `save` 回调的自定义按钮。

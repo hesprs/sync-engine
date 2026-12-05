@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## Sync Engine v3.5.1 - 2026-12-05
+
+### Core
+
+- Fixed plugin startup failing on old devices.
+- Fixed the module management page content vanishing before the page close animation finishes.
+- Fixed some glitches of the settings UI on mobile devices.
+- Settings validation now falls back to defaults for negative numeric values.
+
+### CLI Commands Module
+
+- Initial release. Extends the Obsidian CLI: keychain management, module and module source management, starting sync runs (including `dry-run`), and printing logs. Requires a running Obsidian Electron instance.
+
+### Encryption Module
+
+- Fixed the misaligned setting layout on mobile devices.
+
+### Contributors
+
+@calmpunct, @hesprs
+
 ## Sync Engine v3.5.0 - 2026-12-02
 
 ### Core

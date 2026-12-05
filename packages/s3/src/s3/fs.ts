@@ -13,7 +13,7 @@ import { chunkSize, concurrency } from '@hesprs/sync-engine-sdk';
 import { collectStreamToBinary, toBinary } from '@repo/shared/binary';
 import { getStatus, toError } from '@repo/shared/error';
 import normalizeEtag from '@repo/shared/normalize-etag';
-import { dirname, isFolder, parseUrl } from '@repo/shared/path';
+import { isFolder, parseUrl, recursiveKeys } from '@repo/shared/path';
 import createRangeReadStream from '@repo/shared/read-stream';
 import type { UrlStyle } from './sigv4';
 import type {
@@ -81,15 +81,6 @@ function parseBatchDelete(xml: string): Record<string, Error> {
 	for (const { Key, Code, Message } of errors)
 		if (Key && Code) result[Key] = new Error(formatS3Error(Code, Message));
 	return result;
-}
-
-function getRecursiveKeys(key: string): Array<string> {
-	const keys: Array<string> = [];
-	while (key !== '/') {
-		keys.push(key);
-		key = dirname(key);
-	}
-	return keys.reverse();
 }
 
 export default class S3Fs implements RootFs {
@@ -286,7 +277,7 @@ export default class S3Fs implements RootFs {
 	}
 
 	async mkdir(key: string, { meta }: FolderStat, recursive?: boolean): Promise<void> {
-		const dirKeys = recursive ? getRecursiveKeys(key) : [key];
+		const dirKeys = recursive ? recursiveKeys(key) : [key];
 		await Promise.all(
 			dirKeys.map(async (dirKey) => {
 				const headers = { 'Content-Type': 'application/octet-stream' };

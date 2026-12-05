@@ -62,6 +62,7 @@ Sync Engine 核心提供保证扩展性和性能所需的必要功能：
 
 - [加密](../deep-dive/modules/encryption)：精心设计的加密，为跨后端同步特别强化了安全性。
 - [智能合并](../deep-dive/modules/smart-merge)：由递归三方合并驱动的冲突解决策略。
+- [CLI 命令](../deep-dive/modules/cli-commands)：在 Obsidian CLI 上注册 Sync Engine 命令。
 
 **翻译**：
 
