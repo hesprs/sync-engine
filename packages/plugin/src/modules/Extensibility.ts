@@ -155,8 +155,8 @@ export default class Extensibility {
 		const { adapter } = this.ctx.app.vault;
 		const factory = {
 			delete: (path: string) => operations.push(() => adapter.remove(path)),
-			download: (meta: AugmentedModuleMeta, load: boolean) =>
-				operations.push(() => this.downloadModule(meta, false, load)),
+			download: (meta: AugmentedModuleMeta, allowLoad: boolean) =>
+				operations.push(() => this.downloadModule(meta, { allowLoad, waitIdle: false })),
 			install: (path: string, initial?: Partial<AugmentedModuleMeta>) =>
 				operations.push(async () => {
 					await adapter
@@ -175,7 +175,10 @@ export default class Extensibility {
 			),
 		);
 
-	private readonly loadModule = async (meta: AugmentedModuleMeta, module?: string) => {
+	private readonly loadModule = async (
+		meta: AugmentedModuleMeta,
+		{ module, throwError = false }: { module?: string; throwError?: boolean } = {},
+	) => {
 		const { id, integrity, name } = meta;
 		if (this.loadedModules.has(id)) return;
 		const { dispatch, translate, __addModule__, __getModule__, allModules } = this.ctx;
@@ -206,6 +209,7 @@ export default class Extensibility {
 			const parsedError = toError(error);
 			new Notice(`${translate('failedToLoadModule', name)}: ${parsedError.message}`);
 			dispatch('errorGeneral', describeError(parsedError, `Module \`${id}\` failed to load`));
+			if (throwError) throw parsedError;
 		}
 	};
 
@@ -232,14 +236,14 @@ export default class Extensibility {
 	private readonly installModule = async (
 		meta: AugmentedModuleMeta,
 		module: string,
-		load = true,
+		{ allowLoad = true } = {},
 	) => {
 		const { id, enabled } = meta;
 		const { adapter } = this.ctx.app.vault;
 		if (this.loadedModules.has(id)) this.unloadModule(id);
 		await Promise.all([
 			adapter.write(this.getModulePath(id), module),
-			enabled && load ? this.loadModule(meta, module) : Promise.resolve(),
+			enabled && allowLoad ? this.loadModule(meta, { module }) : Promise.resolve(),
 		]);
 		this.modules.set(id, meta);
 	};
@@ -280,8 +284,7 @@ export default class Extensibility {
 
 	private readonly downloadModule = async (
 		meta: AugmentedModuleMeta,
-		waitIdle = true,
-		load = true,
+		{ waitIdle = true, allowLoad = true, throwError = false } = {},
 	) => {
 		const { id, version, main, name } = meta;
 		const { dispatch, translate, isIdle } = this.ctx;
@@ -296,7 +299,7 @@ export default class Extensibility {
 				setBusy = true;
 				isIdle(false);
 			}
-			await this.installModule(meta, module, load);
+			await this.installModule(meta, module, { allowLoad });
 		} catch (error) {
 			const parsedError = toError(error);
 			new Notice(`${translate('failedToDownloadModule', name)}: ${parsedError.message}`);
@@ -304,8 +307,10 @@ export default class Extensibility {
 				'errorGeneral',
 				describeError(parsedError, `Failed to download module \`${id}\``),
 			);
+			if (throwError) throw parsedError;
+		} finally {
+			if (setBusy) isIdle(true);
 		}
-		if (setBusy) isIdle(true);
 	};
 
 	private readonly deleteModule = async (id: string) => {
@@ -389,7 +394,7 @@ export default class Extensibility {
 		return modules;
 	};
 
-	private readonly updateModules = async (load = true) => {
+	private readonly updateModules = async (allowLoad = true) => {
 		if (!this.modules.size() || !navigator.onLine) return;
 		const { execute, factory, operations } = this.createOperationFactory();
 		const { isIdle, dispatch } = this.ctx;
@@ -397,7 +402,7 @@ export default class Extensibility {
 			const { id, source, version } = meta;
 			const existing = this.modules.get(id);
 			if (!existing || source !== existing.source) return;
-			if (compare(version, existing.version) === 1) factory.download(meta, load);
+			if (compare(version, existing.version) === 1) factory.download(meta, allowLoad);
 		});
 		const updatedModules = operations.length;
 		if (!updatedModules) return;
@@ -417,11 +422,11 @@ export default class Extensibility {
 		else this.unloadModule(meta.id);
 	};
 
-	private readonly enableModule = async (id: string) => {
+	private readonly enableModule = async (id: string, options?: { throwError?: boolean }) => {
 		const meta = this.modules.get(id);
 		if (!meta || meta.enabled) return;
 		this.modules.set(id, Object.assign(meta, { enabled: true }));
-		await this.loadModule(meta);
+		await this.loadModule(meta, options);
 	};
 
 	private readonly disableModule = (id: string) => {

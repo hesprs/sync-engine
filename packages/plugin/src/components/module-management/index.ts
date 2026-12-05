@@ -44,8 +44,6 @@ export type ModuleManagementContext = {
 	loadedModules: Map<string, unknown>;
 	downloadModule: (meta: AugmentedModuleMeta) => Promise<void>;
 	deleteModule: (id: string) => Promise<void>;
-	loadModule: (meta: AugmentedModuleMeta) => Promise<void>;
-	unloadModule: (id: string) => void;
 	enableModule: (id: string) => Promise<void>;
 	disableModule: (id: string) => void;
 	translate: Translate<ModuleManagementTranslations>;

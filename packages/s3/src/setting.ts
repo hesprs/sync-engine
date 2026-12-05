@@ -1,4 +1,4 @@
-import { reactivelyValidate, settingEntry as s } from '@hesprs/sync-engine-sdk';
+import { settingEntry as s, validateOnType } from '@hesprs/sync-engine-sdk';
 import { formatUrl, normalizeBaseDir, parseUrl } from '@repo/shared/path';
 import { SecretComponent } from 'obsidian';
 import type { UrlStyle } from '@/s3/sigv4';
@@ -84,7 +84,7 @@ export default function s3Setting(
 							text.setPlaceholder(translate('endpointPlaceholder')).setValue(
 								formatUrl(settings.endpoint),
 							);
-							reactivelyValidate<string>({
+							validateOnType<string>({
 								format: formatUrl,
 								onSave: (value) => {
 									settings.endpoint = value;
@@ -220,7 +220,7 @@ export default function s3Setting(
 								text.setPlaceholder(translate('proxyUrlPlaceholder')).setValue(
 									formatUrl(settings.proxyUrl.value),
 								);
-								reactivelyValidate<string>({
+								validateOnType<string>({
 									format: formatUrl,
 									onSave: (value) => {
 										settings.proxyUrl.value = value;

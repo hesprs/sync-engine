@@ -5,7 +5,7 @@ import { collectStreamToBinary } from '@repo/shared/binary';
 import { getStatus } from '@repo/shared/error';
 import normalizeEtag from '@repo/shared/normalize-etag';
 import parseXML from '@repo/shared/parse-xml';
-import { dirname, formatUrl, normalizeKey, parseUrl, stripEndSlash } from '@repo/shared/path';
+import { formatUrl, normalizeKey, parseUrl, recursiveKeys, stripEndSlash } from '@repo/shared/path';
 import createRangeReadStream from '@repo/shared/read-stream';
 import parseTimestamp from '@repo/shared/timestamp';
 import type {
@@ -77,15 +77,6 @@ function isSuccessStatus(status: string | undefined) {
 
 function asArray<T>(value: T | Array<T>) {
 	return Array.isArray(value) ? value : [value];
-}
-
-function getRecursiveKeys(key: string) {
-	const keys: Array<string> = [];
-	while (key !== '/') {
-		keys.push(key);
-		key = dirname(key);
-	}
-	return keys.reverse();
 }
 
 /**
@@ -335,7 +326,7 @@ export default class WebdavFs implements RootFs {
 	}
 
 	async mkdir(key: string, stat: FolderStat, recursive?: boolean) {
-		const directoryKeys = recursive ? getRecursiveKeys(key) : [key];
+		const directoryKeys = recursive ? recursiveKeys(key) : [key];
 		const { meta, headers } = await this.resolveMeta(stat.meta);
 		for (const directoryKey of directoryKeys)
 			try {

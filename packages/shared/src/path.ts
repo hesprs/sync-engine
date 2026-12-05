@@ -41,6 +41,15 @@ export function isSub(parent: string, sub: string, include = false) {
 export function isFolder(key: string) {
 	return key.endsWith('/');
 }
+
+export function recursiveKeys(key: string): Array<string> {
+	const keys: Array<string> = [];
+	while (key !== '/') {
+		keys.push(key);
+		key = dirname(key);
+	}
+	return keys.reverse();
+}
 // #endregion ======================================================================
 
 // #region URL

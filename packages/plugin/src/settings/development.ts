@@ -1,4 +1,4 @@
-import { generateEditableList, reactivelyValidate, settingEntry as s } from './utils';
+import { editableList, settingEntry as s, validateOnType } from './utils';
 import { decodeBase64 } from '@repo/shared/binary';
 import { formatUrl, normalizeBaseDir, parseUrl } from '@repo/shared/path';
 import { Notice } from 'obsidian';
@@ -46,8 +46,8 @@ export default function developmentSettings(ctx: {
 		deleteRecordStore,
 		settings,
 		saveSettings,
-		memoryDB,
 		rerenderSettingTab,
+		memoryDB,
 	} = ctx;
 	return {
 		5000: s(
@@ -108,7 +108,7 @@ export default function developmentSettings(ctx: {
 					}),
 					{
 						1000: s(() =>
-							generateEditableList({
+							editableList({
 								defaultValue: { publicKey: '', url: '' },
 								identifier: 'moduleSources',
 								items: ctx.moduleSources(),
@@ -132,7 +132,7 @@ export default function developmentSettings(ctx: {
 											text.setPlaceholder(
 												translate('moduleSourcePlaceholder'),
 											).setValue(formatUrl(item.value.url));
-											reactivelyValidate<string>({
+											validateOnType<string>({
 												format: formatUrl,
 												immediate: true,
 												onSave: (value) => {
@@ -153,7 +153,7 @@ export default function developmentSettings(ctx: {
 											text.setPlaceholder(
 												translate('moduleSourcePublicKeyPlaceholder'),
 											).setValue(item.value.publicKey);
-											reactivelyValidate<string>({
+											validateOnType<string>({
 												immediate: true,
 												onSave: (value) => {
 													item.value.publicKey = value;

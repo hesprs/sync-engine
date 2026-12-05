@@ -5,10 +5,12 @@ import { defineConfig } from 'tsdown';
 export default defineConfig({
 	clean: process.env.MODE !== 'dev',
 	dts: false,
-	entry: { 'rclone-s3-timestamp': 'src/index.ts' },
+	entry: {
+		'cli-commands': 'src/cli-commands.ts',
+		'rclone-s3-timestamp': 'src/rclone-s3-timestamp.ts',
+	},
 	minify: true,
 	outExtensions: () => ({ js: '.js' }),
-	outputOptions: { codeSplitting: false },
 	platform: 'browser',
 	plugins: [syncEngineModule(moduleCatalog)],
 });

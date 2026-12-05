@@ -1,5 +1,5 @@
 import ModuleManagement from './module-management';
-import { generateEditableList, reactivelyValidate, settingEntry as s } from './utils';
+import { editableList, settingEntry as s, validateOnType } from './utils';
 import { normalizeGlob } from '@/utils/glob-match';
 import { describeError, toError } from '@repo/shared/error';
 import { ExtraButtonComponent, Notice, PluginSettingTab, setTooltip } from 'obsidian';
@@ -65,13 +65,13 @@ export default function headSettings(
 		settings,
 		remoteFsRegistry,
 		deciderRegistry,
-		rerenderSettingTab,
 		getCheckConnection,
 		memoryDB,
 		conflictResolverRegistry,
 		matchLabel,
 		speedLabel,
 		dispatch,
+		rerenderSettingTab,
 	} = ctx;
 	return {
 		10: s(() => ({
@@ -174,7 +174,7 @@ export default function headSettings(
 						const name = prettyName?.();
 						if (name) options[key] = name;
 					});
-					return generateEditableList<GlobStrategy>({
+					return editableList<GlobStrategy>({
 						defaultValue: { expr: '', strategy: 'bidirectional' },
 						identifier: 'syncStrategy',
 						items: settings.syncStrategy,
@@ -185,7 +185,7 @@ export default function headSettings(
 									text.setPlaceholder(translate('globPlaceholder')).setValue(
 										item.value.expr,
 									);
-									reactivelyValidate<string>({
+									validateOnType<string>({
 										immediate: true,
 										onSave: (value) => {
 											item.value.expr = value;

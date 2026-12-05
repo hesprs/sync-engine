@@ -87,11 +87,8 @@ input[type='text'].se-invalid-input {
 }
 
 /* ======== Settings ======== */
-.se-setting input[type='text'] {
-	width: 175px;
-}
 .is-mobile .se-setting input[type='text'] {
-	width: 150px;
+	min-width: 150px;
 }
 
 /* Artificial high specificity to override Obsidian styles */
@@ -119,20 +116,23 @@ div.se-setting .setting-group .setting-items {
 	}
 }
 
-.setting-item.se-editable-list {
-	.setting-item-info,
-	.setting-item-icon {
-		display: none;
-	}
-	.setting-item-control {
-		width: 100%;
-		> input[type='text'],
-		> .dropdown {
-			flex: 1;
-			min-width: 0;
+.setting-group.mod-list .setting-items,
+.drag-reorder-ghost {
+	.setting-item.se-editable-list {
+		.setting-item-info,
+		.setting-item-icon {
+			display: none;
 		}
-		> button {
-			width: unset;
+		.setting-item-control {
+			width: 100%;
+			> input[type='text'],
+			> .dropdown {
+				flex: 1;
+				min-width: 0;
+			}
+			> button {
+				width: unset;
+			}
 		}
 	}
 }

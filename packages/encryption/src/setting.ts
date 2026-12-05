@@ -54,7 +54,7 @@ export default function encryptionSetting(
 				name: translate('encryption'),
 				render: (setting) => {
 					setting
-						.setClass('sync-engine-column')
+						.setClass('se-column')
 						.addComponent((element) =>
 							new SecretComponent(app, element)
 								.setValue(settings.password)

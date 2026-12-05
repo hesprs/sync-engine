@@ -8,7 +8,7 @@ import type { Translate } from './I18n';
 import type { SyncTerminateReason, TaskInfo } from './Sync';
 import type { Events, Translations } from '@';
 import type { Progress } from '@/types';
-import type { App, Command, DataAdapter, Plugin } from 'obsidian';
+import type { App, Command, Plugin } from 'obsidian';
 import type { Ref } from 'synthkernel';
 
 export type SyncStage =
@@ -278,13 +278,15 @@ export default class Observability {
 
 	private readonly exportLogs = async () => {
 		const { getLogs, app, dispatch, translate } = this.ctx;
+		const { adapter } = app.vault;
 		const log = getLogs();
 		const timestamp = new Date().toISOString().replaceAll(/[:.]/gu, '-');
 		const fileName = `${timestamp}.md`;
 		const { exportLogsDirectory } = this.settings;
 		const filePath = `${exportLogsDirectory === '/' ? '' : exportLogsDirectory}${fileName}`;
 		try {
-			await mkdirRecursive(app.vault.adapter, exportLogsDirectory);
+			if (!(await adapter.exists(exportLogsDirectory)))
+				await adapter.mkdir(exportLogsDirectory); // DataAdapter.mkdir is recursive
 			const file = await app.vault.create(filePath, log);
 			await app.workspace.getLeaf().openFile(file);
 		} catch (error) {
@@ -305,14 +307,4 @@ export default class Observability {
 		syncStage: this.syncStage,
 		walkProgress: this.walkProgress,
 	};
-}
-
-async function mkdirRecursive(adapter: DataAdapter, path: string): Promise<void> {
-	const parts = path.split('/');
-	let currentPath = '';
-	for (const part of parts) {
-		if (!part) return;
-		currentPath = currentPath ? `${currentPath}/${part}` : part;
-		if (!(await adapter.exists(currentPath))) await adapter.mkdir(currentPath);
-	}
 }

@@ -18,7 +18,7 @@ export {
 	REGRET_ERROR_MESSAGE,
 } from '@/utils/pipe';
 export { request, OS } from '@/utils/native';
-export { settingEntry, reactivelyValidate, generateEditableList } from '@/settings/utils';
+export { settingEntry, validateOnType, editableList } from '@/settings/utils';
 
 export type {
 	Translate,
@@ -87,8 +87,15 @@ export type {
 	AugmentedModuleMeta,
 	ModuleSource,
 	ModuleSourceConfig,
+	ModuleCtor,
 } from '@/modules/Extensibility';
-export type { SyncTerminateReason, SyncOptions, RemoteLister } from '@/modules/Sync';
+export type {
+	SyncTerminateReason,
+	SyncOptions,
+	RemoteLister,
+	TaskInfo,
+	FailedTaskInfo,
+} from '@/modules/Sync';
 export type { LabelDefinition } from '@/settings/utils';
 export type * from '@/fs/interface';
 export type { VaultRequest } from '@/fs';
