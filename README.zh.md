@@ -57,7 +57,8 @@ Sync Engine 是一款用于**多设备间同步 Vault 笔记文件**的插件，
 - 支持启动时同步、定时同步、焦点同步以及变更时同步。
 - 灵活的冲突解决方案（[智能合并](https://sync.consensia.cc/zh-Hans/deep-dive/modules/smart-merge) / 保留两者 / 保留最新版 / 覆盖为远端 / 覆盖为本地 / 直接跳过）。
 - 同步文件创建 / 修改时间。
-- 速率与内存占用调优选项。
+- 请求速率与内存占用调优选项。
+- [CLI 命令](https://sync.consensia.cc/zh-Hans/deep-dive/modules/cli-commands)
 - 自定义请求头设置。
 
 Sync Engine 还是一个**模块化扩展平台**。得益于[便捷的 SDK 支持](https://sync.consensia.cc/zh-Hans/development/develop-a-module)，无需修改任何插件源码，任何人都能自主[构建专属模块](https://sync.consensia.cc/zh-Hans/development/develop-a-module)来扩展功能，或[为社区贡献新特性](https://sync.consensia.cc/zh-Hans/usage/contributing)。

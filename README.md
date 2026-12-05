@@ -57,7 +57,8 @@ Sync Engine is a vault syncing plugin to **synchronize vault files in multiple d
 - Startup / periodic / sync-on-focus / save-on-change syncing.
 - Conflict resolve strategies ([smart merge](https://sync.consensia.cc/deep-dive/modules/smart-merge) / keep both / latest survive / keep remote / keep local / skip).
 - Syncing file creation / modification time.
-- Rate / memory control options.
+- Request rate / memory control options.
+- [CLI commands](https://sync.consensia.cc/deep-dive/modules/cli-commands)
 - Custom headers.
 
 Sync Engine is also **a modular platform** that everyone can build upon. You can achieve customized experience by [building your own modules via the convenient SDK](https://sync.consensia.cc/development/develop-a-module), extending the plugin, [contributing to the community](ttps://sync.consensia.cc/usage/contributing), all without modifying the source code.

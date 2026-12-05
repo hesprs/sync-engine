@@ -61,7 +61,8 @@ Sync Engine core offers necessary features to ensure the extensibility and perfo
 **Features**:
 
 - [Encryption](../deep-dive/modules/encryption): meticulously designed encryption with specially enhanced safety for cross-backend syncs.
-- [Smart Merge](../deep-dive/modules/smart-merge): conflict resolve strategy powered by recursive three-way merge.
+- [Smart merge](../deep-dive/modules/smart-merge): conflict resolve strategy powered by recursive three-way merge.
+- [CLI commands](../deep-dive/modules/cli-commands): registers Sync Engine commands on Obsidian CLI
 
 **Translations**:
 
