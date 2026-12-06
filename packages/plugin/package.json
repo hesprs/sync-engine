@@ -47,8 +47,8 @@
 	"scripts": {
 		"dev:plugin": "MODE=dev BUILD=plugin tsdown",
 		"build:plugin": "BUILD=plugin tsdown",
-		"dev": "MODE=dev PASS=dts tsdown && MODE=dev tsdown",
-		"compile": "PASS=dts tsdown && tsdown",
+		"dev": "MODE=dev tsdown",
+		"compile": "tsdown",
 		"fix": "oxlint --silent --fix && bun fmt",
 		"check": "oxlint && bun fmt --check",
 		"tests": "bun test --parallel"
@@ -59,12 +59,12 @@
 	},
 	"devDependencies": {
 		"@repo/shared": "workspace:*",
-		"@unocss/postcss": "^66.13.0",
+		"@unocss/postcss": "^66.13.1",
 		"postcss-merge-rules": "^9.1.5",
 		"solid-js": "1.9.20",
 		"synthkernel": "catalog:",
 		"uni-kv": "catalog:",
-		"unocss": "^66.13.0",
+		"unocss": "^66.13.1",
 		"unplugin-solid": "2.0.0",
 		"verkit": "^0.5.0"
 	}

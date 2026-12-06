@@ -22,21 +22,20 @@
 	},
 	"devDependencies": {
 		"@obsidian-typings/obsidian-public-latest": "catalog:",
-		"@tsdown/css": "^0.23.7",
+		"@tsdown/css": "^0.23.8",
 		"@types/bun": "^1.4.5",
 		"obsidian": "catalog:",
-		"oxlint": "^1.95.0",
-		"oxlint-tsgolint": "^7.0.2009",
-		"tsdown": "^0.23.7",
-		"turbo": "^2.11.13",
-		"typescript": "^6.0.3"
+		"oxlint": "^1.96.0",
+		"tsdown": "^0.23.8",
+		"tsrs": "^7.1.0-rc.1",
+		"turbo": "^2.11.13"
 	},
 	"packageManager": "bun@1.4.4",
 	"catalog": {
 		"hash-wasm": "^4.13.0",
 		"uni-kv": "./uni-kv.tgz",
 		"synthkernel": "./synthkernel.tgz",
-		"@obsidian-typings/obsidian-public-latest": "^6.64.0",
-		"obsidian": "^1.14.4"
+		"@obsidian-typings/obsidian-public-latest": "^6.65.0",
+		"obsidian": "^1.16.0"
 	}
 }
