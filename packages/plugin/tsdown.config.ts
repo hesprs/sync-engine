@@ -45,9 +45,6 @@ const sdkEntry = {
 	'tsdown-plugin': 'src/sdk/tsdown-plugin.ts',
 };
 
-// One invocation, two parallel builds: a declaration-only bundled pass (clean dist)
-// and an unbundled JS pass. `dtsOnly` keeps the builds' file sets disjoint, so the
-// parallel writes do not race on entry JS files.
 const sdkConfig = defineConfig([
 	{ ...sharedConfig, clean: true, dts: { dtsOnly: true, generator: 'tsrs' }, entry: sdkEntry },
 	{ ...sharedConfig, clean: false, dts: false, entry: sdkEntry, unbundle: true },
