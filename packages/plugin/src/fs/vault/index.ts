@@ -146,7 +146,7 @@ export default class VaultFs implements RootFs {
 						isDir: true,
 						key: p,
 						meta: () =>
-							this.request(key, { method: 'STAT' }).then(({ mtime, ctime }) => ({
+							this.request(p, { method: 'STAT' }).then(({ mtime, ctime }) => ({
 								ctime: String(ctime),
 								mtime: String(mtime),
 							})),

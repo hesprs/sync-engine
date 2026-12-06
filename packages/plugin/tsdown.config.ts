@@ -36,7 +36,7 @@ const pluginConfig = defineConfig({
 	outputOptions: { codeSplitting: false },
 	// Fixes SolidJS cannot attach eventListeners to elements existing on another window
 	plugins: [solid({ solid: { delegateEvents: false } })],
-	target: 'es2024',
+	target: ['es2022', 'chrome98'],
 });
 
 const sdkEntry = {

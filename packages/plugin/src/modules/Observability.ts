@@ -1,6 +1,7 @@
 import roundPercent from '@/utils/round-percent';
 import { formatTime } from '@/utils/unit-converter';
 import { describeError, toError } from '@repo/shared/error';
+import { stripEndSlash } from '@repo/shared/path';
 import { Notice, Platform, setIcon } from 'obsidian';
 import { computed, ref } from 'synthkernel';
 import type { Dispatch, On } from './EventBus';
@@ -284,9 +285,9 @@ export default class Observability {
 		const fileName = `${timestamp}.md`;
 		const { exportLogsDirectory } = this.settings;
 		const filePath = `${exportLogsDirectory === '/' ? '' : exportLogsDirectory}${fileName}`;
+		const nativePath = stripEndSlash(exportLogsDirectory);
 		try {
-			if (!(await adapter.exists(exportLogsDirectory)))
-				await adapter.mkdir(exportLogsDirectory); // DataAdapter.mkdir is recursive
+			if (!(await adapter.exists(nativePath))) await adapter.mkdir(nativePath); // DataAdapter.mkdir is recursive
 			const file = await app.vault.create(filePath, log);
 			await app.workspace.getLeaf().openFile(file);
 		} catch (error) {
