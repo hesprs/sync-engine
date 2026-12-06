@@ -261,7 +261,7 @@ function setupCheckConnection({
 	const possibleClasses = [
 		'se-color-[--color-green]',
 		'se-color-[--color-red]',
-		'se-color-[-text-faint]',
+		'se-color-[--text-faint]',
 		'se-animate-spin',
 	];
 	const setChecking = () => {
@@ -269,7 +269,7 @@ function setupCheckConnection({
 			.extraSettingsEl.firstElementChild;
 		if (!ele) return;
 		ele.removeClasses(possibleClasses);
-		ele.addClass('se-animate-spin', 'se-color-[-text-faint]');
+		ele.addClass('se-animate-spin', 'se-color-[--text-faint]');
 	};
 	const setSuccess = () => {
 		const ele = button.setIcon('check').setDisabled(false).extraSettingsEl.firstElementChild;

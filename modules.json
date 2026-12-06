@@ -33,7 +33,7 @@
 		{
 			"id": "dropbox",
 			"name": "Dropbox",
-			"version": "1.0.0",
+			"version": "1.0.1",
 			"description": "Dropbox backend support.",
 			"icon": "server",
 			"main": "https://sync.consensia.cc/modules/dropbox.js",

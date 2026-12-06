@@ -50,10 +50,15 @@ export default class Storage {
 
 	private readonly deleteRecordStore = (namespace?: string): MaybePromise<void> => {
 		const ns = namespace ?? this.ctx.getNamespace();
-		if (!(ns instanceof Error)) return this.indexedDB.deleteStore(ns);
+		if (ns instanceof Error) return;
+		if (ns === this.wrappedStore?.ns) this.wrappedStore = undefined;
+		return this.indexedDB.deleteStore(ns);
 	};
 
-	private readonly clearRecordStores = () => this.indexedDB.clearStores();
+	private readonly clearRecordStores = () => {
+		this.wrappedStore = undefined;
+		return this.indexedDB.clearStores();
+	};
 
 	private readonly recordStoreExists = (namespace?: string): MaybePromise<boolean> => {
 		const ns = namespace ?? this.ctx.getNamespace();

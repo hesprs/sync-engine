@@ -1,7 +1,7 @@
 import DropboxFs from '@/dropbox/fs';
 import { digOriginal } from '@hesprs/sync-engine-sdk';
 import { toError } from '@repo/shared/error';
-import { dirname, isSub } from '@repo/shared/path';
+import { isSub } from '@repo/shared/path';
 import type {
 	CustomAtom,
 	DeleteAtom,
@@ -101,13 +101,12 @@ function setupUploadSessions(
 }
 
 /**
- * Replaces the hierarchical optimizer for Dropbox batches: keeps its umbrella subsumption and
- * dependency semantics while collapsing non-subsumed deletes, moves, and folder creations into
- * batch API calls. Returns `undefined` for other file systems.
+ * Dropbox batch optimizer: keeps the hierarchical optimizer's subsumption and move/delete ordering,
+ * batching non-subsumed deletes and moves. Dropbox auto-creates parents on upload and move, so a
+ * mkdir with a descendant write/move makes no call.
  *
- * Batch groups never wait on themselves: the decider emits at most one task per key, so a group
- * member can only depend on atoms outside its group, or on its own group's mkdir ancestors (which
- * the group's server-side batch calls create together).
+ * Batch groups never wait on themselves: colliding moves stay out of the group, so members only
+ * depend on atoms outside it.
  */
 export default function dropboxOptimizer({
 	atoms,
@@ -149,22 +148,6 @@ export default function dropboxOptimizer({
 			if (umbrella) umbrellas.set(atom, umbrella);
 		}
 
-	const creators = new Map<string, InputAtom>();
-	for (const atom of atoms) {
-		const { write } = pathsOf(atom);
-		if (write) creators.set(write, atom);
-	}
-	for (const atom of atoms) {
-		const { write } = pathsOf(atom);
-		if (!write) continue;
-		for (let parent = dirname(write); parent !== '/'; parent = dirname(parent)) {
-			const creator = creators.get(parent);
-			if (!creator || creator === atom) continue;
-			dependencies.get(atom)?.add(creator);
-			break;
-		}
-	}
-
 	for (const move of atoms) {
 		if (move.type !== 'move' || umbrellas.has(move)) continue;
 		for (const atom of atoms) {
@@ -189,6 +172,7 @@ export default function dropboxOptimizer({
 	const subsumed = new Set<Subsumable>(umbrellas.keys());
 	const groups: Array<BatchGroup> = [];
 	const memberToBatch = new Map<OutputAtom, CustomAtom>();
+	const moveOutcomes = new Map<OutputAtom, Promise<void>>();
 	const collect = (members: Array<BatchMember>, run: () => Promise<Record<string, Error>>) => {
 		if (members.length <= 1) return;
 		const atom: CustomAtom = { execute: () => Promise.resolve(), type: 'custom' };
@@ -209,8 +193,26 @@ export default function dropboxOptimizer({
 	}
 	collect(moveGroup, () => original.batchMove(moveGroup));
 
-	const mkdirs = atoms.filter((atom): atom is MkdirAtom => atom.type === 'mkdir');
-	collect(mkdirs, () => original.batchMkdir(mkdirs.map(({ key }) => key)));
+	const explicitMkdirs: Array<MkdirAtom> = [];
+	for (const mkdir of atoms) {
+		if (mkdir.type !== 'mkdir') continue;
+		const descendants = atoms.filter((atom) => {
+			const { write } = pathsOf(atom);
+			return (
+				write && (atom.type === 'write' || atom.type === 'move') && isSub(mkdir.key, write)
+			);
+		});
+		if (descendants.length)
+			mkdir.execute = async () => {
+				await Promise.any(
+					descendants.map((atom) => moveOutcomes.get(atom) ?? executeAtom(atom)),
+				);
+				// This execute replaces the cached one, so settle the atom explicitly.
+				mkdir.resolve();
+			};
+		else explicitMkdirs.push(mkdir);
+	}
+	collect(explicitMkdirs, () => original.batchMkdir(explicitMkdirs.map(({ key }) => key)));
 
 	const translate = (atom: OutputAtom): OutputAtom => memberToBatch.get(atom) ?? atom;
 
@@ -220,6 +222,24 @@ export default function dropboxOptimizer({
 		for (const member of members)
 			for (const dependency of dependencies.get(member) ?? [])
 				if (!groupSet.has(dependency)) batchDeps.add(dependency);
+		// A batched move settles through the group call; expose its own outcome for implicit mkdirs.
+		for (const member of members) {
+			if (member.type !== 'move') continue;
+			const { resolve: succeed, reject: fail } = member;
+			moveOutcomes.set(
+				member,
+				new Promise<void>((resolve, reject) => {
+					member.resolve = () => {
+						succeed();
+						resolve();
+					};
+					member.reject = (error) => {
+						fail(error);
+						reject(error);
+					};
+				}),
+			);
+		}
 		atom.execute = async () => {
 			try {
 				await Promise.all(

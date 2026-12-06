@@ -13,4 +13,5 @@ export default defineConfig({
 	outExtensions: () => ({ js: '.js' }),
 	platform: 'browser',
 	plugins: [syncEngineModule(moduleCatalog)],
+	target: ['es2022', 'chrome98'],
 });
