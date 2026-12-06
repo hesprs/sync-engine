@@ -1,5 +1,5 @@
 import { DataWriteOptions, ListedFiles, PluginManifest, RequestUrlParam, Stat as Stat$1 } from "obsidian";
-type General = any;
+type General$1 = any;
 type Binary = Uint8Array<ArrayBuffer>;
 type MaybePromise<T> = Promise<T> | T;
 type TogglableValue<T = number> = {
@@ -765,6 +765,43 @@ declare class MemoryDBDatabase<D extends Record<string, unknown> = Record<string
   getMeta<T extends keyof M>(key: T): M[T] | undefined;
   setMeta<T extends keyof M>(key: T, value: M[T]): void;
 }
+//#region src/context.d.ts
+type General = any;
+type GeneralConstructor = new (...args: Array<General>) => General;
+type ModuleConstructor<C extends object> = new (context: C) => General;
+type GeneralModuleInput = ReadonlyArray<GeneralConstructor> | ReadonlyArray<object>;
+type IsPlainObject<T> = T extends object ? T extends Function | Date | RegExp | Array<any> | Map<any, any> | Set<any> ? false : true : false;
+type ShallowMerge<A, B> = IsPlainObject<A> extends true ? (IsPlainObject<B> extends true ? Omit<A, keyof B> & B : B) : B;
+type Keys<T> = T extends General ? keyof T : never;
+type InstanceEach<T extends GeneralModuleInput> = T extends ReadonlyArray<GeneralConstructor> ? { [K in keyof T]: InstanceType<T[K]>; } : T;
+type PickEach<T extends ReadonlyArray<object>, K extends PropertyKey> = { [I in keyof T]: Pick<T[I], Extract<K, keyof T[I]>>; };
+type RootValue<T extends object> = RootKey extends keyof T ? Extract<T[RootKey], object> : {};
+type MergeRootEach<T extends ReadonlyArray<object>> = { [I in keyof T]: ShallowMerge<Omit<T[I], RootKey>, RootValue<T[I]>>; };
+type ExtractKeyEach<T extends ReadonlyArray<object>, K extends Keys<T>> = { [I in keyof T]: K extends keyof T[I] ? T[I][K] : never; };
+type MergeObjects<T extends ReadonlyArray<object>, O extends ReadonlyArray<object> = MergeRootEach<T>> = { [P in Keys<O[number]>]: MergeValues<ExtractKeyEach<O, P>>; };
+type MergeSingleKey<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>> = MergeValues<ExtractKeyEach<InstanceEach<M>, K>>;
+type MergePair<A, B> = [A] extends [never] ? B : [B] extends [never] ? A : ShallowMerge<A, B>;
+type MergeValues<T extends ReadonlyArray<unknown>> = T extends readonly [infer First, ...infer Rest] ? [First] extends [never] ? MergeValues<Rest> : Rest extends ReadonlyArray<unknown> ? Rest['length'] extends 0 ? First : MergePair<First, MergeValues<Rest>> : never : never;
+type MergeResult<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>, Pr extends object, Po extends object> = MergeObjects<[Pr, ...PickEach<InstanceEach<M>, K>, Po]>;
+type Context<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>, Pr extends object = {}, Po extends object = {}> = MergeResult<M, K, Pr, Po> & {
+  __modules__: WeakMap<M[number], InstanceEach<M>[number]>;
+  __getModule__: <C extends new (ctx: General) => InstanceEach<M>[number]>(ctor: C) => InstanceType<C>;
+  __addModule__: <N extends ModuleConstructor<Context<[...M, N], K, Pr, Po>>>(newModule: N) => Context<[...M, N], K, Pr, Po>;
+  __assign__: (obj: Partial<MergeResult<M, K, Pr, Po>>) => Context<M, K, Pr, Po>;
+};
+declare const ROOT_KEY = "root";
+type RootKey = typeof ROOT_KEY;
+//#region src/reactive.d.ts
+type RefMatchingFunc<T> = (newValue: T, oldValue: T) => unknown;
+type Ref<T> = {
+  (): T;
+  (newValue: T): void;
+  subscribe(func: RefMatchingFunc<T>, options?: {
+    immediate?: boolean;
+  }): () => void;
+  unsubscribe(func: RefMatchingFunc<T>): void;
+  clear(): void;
+};
 declare const OS: {
   'Android Tablet': boolean;
   iPadOS: boolean;
@@ -856,8 +893,8 @@ declare class Storage {
     clearRecordStores: () => Promise<void>;
     deleteRecordStore: (namespace?: string) => MaybePromise<void>;
     getRecordStore: <N extends string | undefined>(namespace?: N) => Promise<N extends string ? RecordStore : RecordStore | Error>;
-    indexedDB: IndexedDBDatabase<General, General>;
-    memoryDB: MemoryDBDatabase<General, General>;
+    indexedDB: IndexedDBDatabase<General$1, General$1>;
+    memoryDB: MemoryDBDatabase<General$1, General$1>;
     recordStoreExists: (namespace?: string) => MaybePromise<boolean>;
   };
   constructor(ctx: {
@@ -1000,4 +1037,4 @@ type DeciderInput = {
   records: RecordStatsMap;
   taskFactory: TaskFactory;
 };
-export { Progress as $, IndexedDBStore as A, ListReporter as B, Request as C, MemoryDBDatabase as D, request as E, CustomAtom as F, OutputAtom as G, MoveAtom as H, DeleteAtom as I, WriteAtom as J, RootFs as K, Fs as L, StoreOperation as M, StoreSync as N, MemoryDBStore as O, BatchOptimizer as P, MaybePromise as Q, InputAtom as R, OS as S, RequestResponse as T, OptimizerInput as U, MkdirAtom as V, OptimizerOutput as W, FolderStat as X, FileStat as Y, GlobStrategy as Z, Storage as _, ConflictResolver as a, TogglableValue as at, CreateLocalDir as b, TaskNames as c, RemoveRemote as d, RecordStat as et, RemoveRecord as f, RecordStore as g, MoveLocal as h, AddRecord as i, StringKV as it, FnVar as j, IndexedDBDatabase as k, Upload as l, MoveRemote as m, DeciderInput as n, Stat as nt, ConflictResolverPayload as o, Binary as ot, RemoveLocal as p, WrappedFs as q, TaskFactory as r, StatsMap as rt, Task as s, General as st, Decider as t, RecordStatsMap as tt, ResolveConflict as u, Download as v, RequestParam as w, VaultRequest as x, CreateRemoteDir as y, ListOptions as z };
+export { FolderStat as $, MemoryDBDatabase as A, Fs as B, Request as C, Ref as D, request as E, StoreOperation as F, MoveAtom as G, ListOptions as H, StoreSync as I, OutputAtom as J, OptimizerInput as K, BatchOptimizer as L, IndexedDBDatabase as M, IndexedDBStore as N, Context as O, FnVar as P, FileStat as Q, CustomAtom as R, OS as S, RequestResponse as T, ListReporter as U, InputAtom as V, MkdirAtom as W, WrappedFs as X, RootFs as Y, WriteAtom as Z, Storage as _, ConflictResolver as a, Stat as at, CreateLocalDir as b, TaskNames as c, TogglableValue as ct, RemoveRemote as d, GlobStrategy as et, RemoveRecord as f, RecordStore as g, MoveLocal as h, AddRecord as i, RecordStatsMap as it, MemoryDBStore as j, MergeSingleKey as k, Upload as l, Binary as lt, MoveRemote as m, DeciderInput as n, Progress as nt, ConflictResolverPayload as o, StatsMap as ot, RemoveLocal as p, OptimizerOutput as q, TaskFactory as r, RecordStat as rt, Task as s, StringKV as st, Decider as t, MaybePromise as tt, ResolveConflict as u, General$1 as ut, Download as v, RequestParam as w, VaultRequest as x, CreateRemoteDir as y, DeleteAtom as z };

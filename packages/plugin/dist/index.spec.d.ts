@@ -1,42 +1,5 @@
-import { $ as Progress, A as IndexedDBStore, B as ListReporter, C as Request, D as MemoryDBDatabase, E as request, F as CustomAtom, G as OutputAtom, H as MoveAtom, I as DeleteAtom, J as WriteAtom, K as RootFs, L as Fs, M as StoreOperation, N as StoreSync, O as MemoryDBStore, P as BatchOptimizer, Q as MaybePromise, R as InputAtom, S as OS, T as RequestResponse, U as OptimizerInput, V as MkdirAtom, W as OptimizerOutput, X as FolderStat, Y as FileStat, Z as GlobStrategy, _ as Storage, a as ConflictResolver, at as TogglableValue, b as CreateLocalDir, c as TaskNames, d as RemoveRemote, et as RecordStat, f as RemoveRecord, g as RecordStore, h as MoveLocal, i as AddRecord, it as StringKV, j as FnVar, k as IndexedDBDatabase, l as Upload, m as MoveRemote, n as DeciderInput, nt as Stat, o as ConflictResolverPayload, ot as Binary, p as RemoveLocal, q as WrappedFs, r as TaskFactory, rt as StatsMap, s as Task, st as General$1, t as Decider, tt as RecordStatsMap, u as ResolveConflict, v as Download, w as RequestParam, x as VaultRequest, y as CreateRemoteDir, z as ListOptions } from "./index-D9-HSMTR.spec.js";
+import { $ as FolderStat, A as MemoryDBDatabase, B as Fs, C as Request, D as Ref, E as request, F as StoreOperation, G as MoveAtom, H as ListOptions, I as StoreSync, J as OutputAtom, K as OptimizerInput, L as BatchOptimizer, M as IndexedDBDatabase, N as IndexedDBStore, O as Context$1, P as FnVar, Q as FileStat, R as CustomAtom, S as OS, T as RequestResponse, U as ListReporter, V as InputAtom, W as MkdirAtom, X as WrappedFs, Y as RootFs, Z as WriteAtom, _ as Storage, a as ConflictResolver, at as Stat, b as CreateLocalDir, c as TaskNames, ct as TogglableValue, d as RemoveRemote, et as GlobStrategy, f as RemoveRecord, g as RecordStore, h as MoveLocal, i as AddRecord, it as RecordStatsMap, j as MemoryDBStore, k as MergeSingleKey, l as Upload, lt as Binary, m as MoveRemote, n as DeciderInput, nt as Progress, o as ConflictResolverPayload, ot as StatsMap, p as RemoveLocal, q as OptimizerOutput, r as TaskFactory, rt as RecordStat, s as Task, st as StringKV, t as Decider, tt as MaybePromise, u as ResolveConflict, ut as General, v as Download, w as RequestParam, x as VaultRequest, y as CreateRemoteDir, z as DeleteAtom } from "./index-D5V41qzq.spec.js";
 import { App, Command, EventRef, ExtraButtonComponent, Modal, ObsidianProtocolHandler, Plugin, PluginManifest, Setting as Setting$1, SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionList, SettingDefinitionPage, TextComponent, ToggleComponent } from "obsidian";
-//#region src/context.d.ts
-type General = any;
-type GeneralConstructor = new (...args: Array<General>) => General;
-type ModuleConstructor<C extends object> = new (context: C) => General;
-type GeneralModuleInput = ReadonlyArray<GeneralConstructor> | ReadonlyArray<object>;
-type IsPlainObject<T> = T extends object ? T extends Function | Date | RegExp | Array<any> | Map<any, any> | Set<any> ? false : true : false;
-type ShallowMerge<A, B> = IsPlainObject<A> extends true ? (IsPlainObject<B> extends true ? Omit<A, keyof B> & B : B) : B;
-type Keys<T> = T extends General ? keyof T : never;
-type InstanceEach<T extends GeneralModuleInput> = T extends ReadonlyArray<GeneralConstructor> ? { [K in keyof T]: InstanceType<T[K]>; } : T;
-type PickEach<T extends ReadonlyArray<object>, K extends PropertyKey> = { [I in keyof T]: Pick<T[I], Extract<K, keyof T[I]>>; };
-type RootValue<T extends object> = RootKey extends keyof T ? Extract<T[RootKey], object> : {};
-type MergeRootEach<T extends ReadonlyArray<object>> = { [I in keyof T]: ShallowMerge<Omit<T[I], RootKey>, RootValue<T[I]>>; };
-type ExtractKeyEach<T extends ReadonlyArray<object>, K extends Keys<T>> = { [I in keyof T]: K extends keyof T[I] ? T[I][K] : never; };
-type MergeObjects<T extends ReadonlyArray<object>, O extends ReadonlyArray<object> = MergeRootEach<T>> = { [P in Keys<O[number]>]: MergeValues<ExtractKeyEach<O, P>>; };
-type MergeSingleKey<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>> = MergeValues<ExtractKeyEach<InstanceEach<M>, K>>;
-type MergePair<A, B> = [A] extends [never] ? B : [B] extends [never] ? A : ShallowMerge<A, B>;
-type MergeValues<T extends ReadonlyArray<unknown>> = T extends readonly [infer First, ...infer Rest] ? [First] extends [never] ? MergeValues<Rest> : Rest extends ReadonlyArray<unknown> ? Rest['length'] extends 0 ? First : MergePair<First, MergeValues<Rest>> : never : never;
-type MergeResult<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>, Pr extends object, Po extends object> = MergeObjects<[Pr, ...PickEach<InstanceEach<M>, K>, Po]>;
-type Context$1<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>, Pr extends object = {}, Po extends object = {}> = MergeResult<M, K, Pr, Po> & {
-  __modules__: WeakMap<M[number], InstanceEach<M>[number]>;
-  __getModule__: <C extends new (ctx: General) => InstanceEach<M>[number]>(ctor: C) => InstanceType<C>;
-  __addModule__: <N extends ModuleConstructor<Context$1<[...M, N], K, Pr, Po>>>(newModule: N) => Context$1<[...M, N], K, Pr, Po>;
-  __assign__: (obj: Partial<MergeResult<M, K, Pr, Po>>) => Context$1<M, K, Pr, Po>;
-};
-declare const ROOT_KEY = "root";
-type RootKey = typeof ROOT_KEY;
-//#region src/reactive.d.ts
-type RefMatchingFunc<T> = (newValue: T, oldValue: T) => unknown;
-type Ref<T> = {
-  (): T;
-  (newValue: T): void;
-  subscribe(func: RefMatchingFunc<T>, options?: {
-    immediate?: boolean;
-  }): () => void;
-  unsubscribe(func: RefMatchingFunc<T>): void;
-  clear(): void;
-};
 type Dispatch<O extends object> = <K extends keyof O>(...[key, payload]: O[K] extends undefined ? [K] : [K, O[K]]) => void;
 type On<O extends object> = <K extends keyof O>(key: K, callback: (payload: O[K]) => void) => () => void;
 declare class EventBus {
@@ -65,20 +28,20 @@ declare class EventBus {
   private readonly getLogs;
   readonly dispose: () => void;
   readonly root: {
-    dispatch: Dispatch<General$1>;
+    dispatch: Dispatch<General>;
     getLogs: () => string;
     isIdle: Ref<boolean>;
-    on: On<General$1>;
+    on: On<General>;
   };
 }
 type ObsidianLanguageCode = 'en' | 'af' | 'am' | 'ar' | 'az' | 'be' | 'bg' | 'bn' | 'ca' | 'cs' | 'da' | 'de' | 'dv' | 'el' | 'en-GB' | 'eo' | 'es' | 'eu' | 'fa' | 'fi' | 'fr' | 'ga' | 'gl' | 'he' | 'hi' | 'hr' | 'hu' | 'id' | 'it' | 'ja' | 'ka' | 'kh' | 'kn' | 'ko' | 'ky' | 'la' | 'lt' | 'lv' | 'ml' | 'ms' | 'nan-TW' | 'ne' | 'nl' | 'nn' | 'no' | 'oc' | 'or' | 'pl' | 'pt' | 'pt-BR' | 'ro' | 'ru' | 'sa' | 'si' | 'sk' | 'sl' | 'sq' | 'sr' | 'sv' | 'sw' | 'ta' | 'te' | 'th' | 'tl' | 'tr' | 'tt' | 'uk' | 'ur' | 'uz' | 'vi' | 'zh' | 'zh-TW';
 type Factory<A = undefined> = (args: A) => DocumentFragment | string;
 type Fragment<A = undefined> = (...args: A extends undefined ? [] : [A]) => DocumentFragment;
 type Snippet<A = undefined> = (...args: A extends undefined ? [] : [A]) => string;
-type TranslationTypes = string | Factory<General$1>;
+type TranslationTypes = string | Factory<General>;
 type TranslationResource = Record<string, TranslationTypes>;
 type TranslateParams<R extends TranslationTypes> = R extends Factory<infer A> ? ([undefined] extends [A] ? [] : [A]) : [];
-type Translate<O extends TranslationResource> = <K extends keyof O>(key: K, ...arg: TranslateParams<O[K]>) => O[K] extends string | Snippet<General$1> ? string : DocumentFragment;
+type Translate<O extends TranslationResource> = <K extends keyof O>(key: K, ...arg: TranslateParams<O[K]>) => O[K] extends string | Snippet<General> ? string : DocumentFragment;
 declare class I18n {
   private readonly targetLangs;
   readonly i18n: TranslationResource;
@@ -191,7 +154,7 @@ type ConflictResolverEntry = {
   prettyName: () => string;
   resolver: ConflictResolver;
 };
-type GeneralFn = (...args: ReadonlyArray<General$1>) => unknown;
+type GeneralFn = (...args: ReadonlyArray<General>) => unknown;
 type RejectableApply<F extends GeneralFn> = (...input: Parameters<F>) => ReturnType<F> | undefined;
 type OrderedApplyEntry<F extends GeneralFn> = {
   apply: RejectableApply<F>;
@@ -227,7 +190,7 @@ declare class Registrar {
       trigger: string;
       options?: SyncOptions;
     };
-    registerCliHandler: (command: string, description: string, flags: import("obsidian").CliFlags | null, handler: import("obsidian").CliHandler) => () => void;
+    registerCliHandler: (...args: Parameters<Plugin['registerCliHandler']>) => () => void;
     registerConflictResolver: (key: string, entry: ConflictResolverEntry) => () => boolean;
     registerCss: (css: string) => () => void;
     registerDecider: (key: string, entry: DeciderEntry) => () => boolean;
@@ -371,7 +334,7 @@ export declare function validateOnType<T>({ text, parse, onSave, format, immedia
   immediate?: boolean;
 }): void;
 export declare function editableList<T>({ memoryDB, items, identifier, saveSettings, defaultValue, render, translations: { add, empty, heading }, rerenderSettingTab, extraButtons, reorder }: {
-  memoryDB: MemoryDBDatabase<General$1>;
+  memoryDB: MemoryDBDatabase<General>;
   items: Array<T>;
   identifier: string;
   saveSettings: (items: Array<T>) => MaybePromise<void>;
@@ -464,7 +427,7 @@ declare class Extensibility {
     __getModule__: Context['__getModule__'];
     dispatch: Dispatch<Events>;
     translate: Translate<Translations>;
-    allModules: Set<General$1>;
+    allModules: Set<General>;
     isIdle: Ref<boolean>;
     saveSettings: () => Promise<void>;
     indexedDB: IndexedDBDatabase<Record<string, AugmentedModuleMeta>, Record<string, Array<ModuleSourceConfig>>>;
@@ -498,9 +461,9 @@ declare class Extensibility {
     deleteModule: (id: string) => Promise<void>;
     disableModule: (id: string) => void;
     downloadModule: (meta: AugmentedModuleMeta, { waitIdle, allowLoad, throwError }?: {
-      waitIdle?: boolean | undefined;
       allowLoad?: boolean | undefined;
       throwError?: boolean | undefined;
+      waitIdle?: boolean | undefined;
     }) => Promise<void>;
     enableModule: (id: string, options?: {
       throwError?: boolean;
@@ -937,7 +900,11 @@ type Settings = MergeSingleKey<InternalModules, 'settings'>;
 type Translations = MergeSingleKey<InternalModules, 'i18n'>;
 declare function prefixWrapper(original: Fs, prefix: string): WrappedFs;
 export declare const REGRET_ERROR_MESSAGE = "=== Sync Engine Operation Regretted ===";
-declare const chunkSize: number, concurrency: number, streamThreshold: number;
+declare const { chunkSize, concurrency, streamThreshold }: {
+  streamThreshold: number;
+  chunkSize: number;
+  concurrency: number;
+};
 export declare function pipe({ from, to, stat, key }: {
   from: Fs;
   to: Fs;

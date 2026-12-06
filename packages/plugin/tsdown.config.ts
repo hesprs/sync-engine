@@ -4,7 +4,6 @@ import { defineConfig } from 'tsdown';
 import solid from 'unplugin-solid/rolldown';
 
 const buildingPlugin = process.env.BUILD === 'plugin';
-const dtsPass = process.env.PASS === 'dts';
 
 const sharedConfig = defineConfig({
 	deps: { neverBundle: ['obsidian'], onlyBundle: false },
@@ -40,16 +39,18 @@ const pluginConfig = defineConfig({
 	target: 'es2024',
 });
 
-const sdkConfig = defineConfig({
-	...sharedConfig,
-	clean: dtsPass,
-	dts: dtsPass ? { tsc: { eager: true } } : false,
-	entry: {
-		dev: 'src/sdk/dev.ts',
-		index: 'src/sdk/index.ts',
-		'tsdown-plugin': 'src/sdk/tsdown-plugin.ts',
-	},
-	unbundle: !dtsPass,
-});
+const sdkEntry = {
+	dev: 'src/sdk/dev.ts',
+	index: 'src/sdk/index.ts',
+	'tsdown-plugin': 'src/sdk/tsdown-plugin.ts',
+};
+
+// One invocation, two parallel builds: a declaration-only bundled pass (clean dist)
+// and an unbundled JS pass. `dtsOnly` keeps the builds' file sets disjoint, so the
+// parallel writes do not race on entry JS files.
+const sdkConfig = defineConfig([
+	{ ...sharedConfig, clean: true, dts: { dtsOnly: true, generator: 'tsrs' }, entry: sdkEntry },
+	{ ...sharedConfig, clean: false, dts: false, entry: sdkEntry, unbundle: true },
+]);
 
 export default buildingPlugin ? pluginConfig : sdkConfig;
