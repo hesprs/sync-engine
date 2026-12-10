@@ -15,7 +15,7 @@ There are several ways to sync an Obsidian vault:
 - **[Self-hosted LiveSync](https://github.com/vrtmrz/obsidian-livesync)** and **[Fast Note Sync](https://github.com/haierkeys/obsidian-fast-note-sync)** offer real-time, server-based sync. They work well if you are comfortable setting up your own server.
 - **[Relay](https://github.com/No-Instructions/Relay)** is a managed relay service. Convenient, but your notes pass through infrastructure you don't control.
 
-Sync Engine fits the gap: you want to choose your own storage, you want the plugin to stay small because unused features aren't bundled in, and you want a highly optimized syncing that is no slower than a custom server.
+Sync Engine is for you if you want to choose your own storage, want the plugin to stay small because unused features aren't bundled in, and want a highly optimized syncing that is no slower than a custom server.
 
 ## Features
 

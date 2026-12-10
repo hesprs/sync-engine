@@ -72,14 +72,14 @@ export function proseSplitter(text: string): MergeSegment {
 	if (text.length === 0) return { joints: [], splitters: [undefined], tokens: [''] };
 	const { locale, noSpace } = detectScript(text);
 	const { tokens, joints } = noSpace ? tokenizeSegmented(text, locale) : tokenizeSpaced(text);
-	return { joints, splitters: Array.from<undefined>({ length: tokens.length }), tokens };
+	return { joints, splitters: new Array<undefined>(tokens.length), tokens };
 }
 
 export function codeSplitter(text: string): MergeSegment {
 	const tokens: Array<string> = text.split(/\n+/u);
 	return {
 		joints: text.match(/\n+/gu) ?? [],
-		splitters: Array.from<undefined>({ length: tokens.length }),
+		splitters: new Array<undefined>(tokens.length),
 		tokens,
 	};
 }

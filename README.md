@@ -71,7 +71,7 @@ There's already a lot of plugins to sync your notes between devices:
 - [Self-hosted LiveSync](https://github.com/vrtmrz/obsidian-livesync) and [Fast Note Sync](https://github.com/haierkeys/obsidian-fast-note-sync) offer real-time, server-based sync. They work well if you are comfortable setting up your own server.
 - [Relay](https://github.com/No-Instructions/Relay) is a managed relay service. Convenient, but your notes pass through infrastructure you don't control.
 
-Sync Engine fits the gap: you want to choose your own storage, you want the plugin to stay small because unused features aren't bundled in, and you want a highly optimized syncing that is no slower than a self-hosted server.
+Sync Engine is for you if you want to choose your own storage, want the plugin to stay small because unused features aren't bundled in, and want a highly optimized syncing that is no slower than a self-hosted server.
 
 ## Our Claims
 
@@ -88,10 +88,10 @@ Sync Engine fits the gap: you want to choose your own storage, you want the plug
 ### Free and Reliable
 
 - The plugin is completely open-source, free to use and distribute ([MIT License](https://mit-license.org/))
-- All source code, including plugin core, all modules, and the documentation website are publicly accessible in this repo; and thus they are all scanned by Obsidian's automated scan. There's no hidden telemetry or third-party server.
+- All source code, including plugin core, all modules, and the documentation website are publicly accessible in this repo; and thus they are all scanned by Obsidian's automated review. There's no hidden telemetry or third-party server.
 - The [documentation](https://sync.consensia.cc) documents everything in detail, including [permission](https://sync.consensia.cc/usage/permissions) and [security](https://sync.consensia.cc/usage/security) claims.
 - The plugin protects you from attacks: [encryption](https://sync.consensia.cc/deep-dive/modules/encryption), [module verification](https://sync.consensia.cc/deep-dive/extensibility).
-- The [sync algorithm](https://sync.consensia.cc/deep-dive/sync) is battle-tested and has evolved over thousands of usage.
+- The [sync algorithm](https://sync.consensia.cc/deep-dive/sync) is battle-tested.
 
 ### Extensible
 
@@ -135,8 +135,8 @@ According to this plugin's [file handling strategy](https://hesprs.github.io/pro
 
 If you installed Sync Engine but its "Module management" page shows no available modules / is always loading. Please check the following:
 
-1. Are Obsidian and Sync Engine updated to the latest available versions? You can find the latest version of obsidian [here](https://github.com/obsidianmd/obsidian-releases/releases) and Sync Engine's version in the GitHub repository.
-2. If you can ensure Obsidian and Sync Engine have been updated to the latest version. Please try to access `https://sync.consensia.cc` in your browser; if you cannot, please go to Sync Engine's settings in Obsidian, find Development → Module sources, clear existing sources and add source `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`; then see whether the modules can load now.
+1. Are Obsidian and Sync Engine updated to the latest available versions? You can find the latest version of Obsidian [here](https://github.com/obsidianmd/obsidian-releases/releases) and Sync Engine's version in the GitHub repository.
+2. If you can ensure Obsidian and Sync Engine have been updated to the latest version. Please try to access `https://sync.consensia.cc` in your browser; if you cannot, please go to Sync Engine's settings in Obsidian, find Development → Module sources, clear existing sources and add source `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json` with the same public key as `https://sync.consensia.cc`; then see whether the modules can load now.
 3. If there's still no modules shown, please test by varying your network setup. E.g. home WiFi, mobile network, with / without proxy.
 4. If none of the steps above can help you, please open a new issue in Sync Engine GitHub repository with the symptom and troubleshooting you've already tried.
 
