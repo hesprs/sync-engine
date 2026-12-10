@@ -103,13 +103,13 @@ test('never enqueues a chunk above chunkSize and uploads every byte', async () =
 			uploads.push({ isLast, size: chunk.byteLength });
 			return Promise.resolve(chunk.byteLength);
 		},
-		value: streamOf(
-			Array.from({ length: streamChunks }, () => new Uint8Array(streamChunkSize)),
-		),
+		// oxlint-disable-next-line unicorn/no-array-fill-with-reference-type PartBuffer only reads the chunks, never mutates them
+		value: streamOf(new Array<Binary>(streamChunks).fill(new Uint8Array(streamChunkSize))),
 	});
 
 	expect(uploads).toStrictEqual([
-		...Array.from({ length: 7 }, () => ({ isLast: false, size: chunkSize })),
+		// oxlint-disable-next-line unicorn/no-array-fill-with-reference-type toStrictEqual compares deeply, so shared references are invisible
+		...new Array<{ isLast: boolean; size: number }>(7).fill({ isLast: false, size: chunkSize }),
 		{ isLast: true, size: 2 },
 	]);
 	expect(uploaded.reduce((sum, size) => sum + size, 0)).toBe(streamChunks * streamChunkSize);

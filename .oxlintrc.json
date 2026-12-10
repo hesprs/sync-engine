@@ -129,6 +129,7 @@
 		"unicorn/prefer-code-point": "off",
 		"eslint/no-promise-executor-return": "off",
 		"no-unsafe-class-instance-assignment":"off", // https://github.com/oxc-project/oxc/issues/30457
+		"no-new-array": "off", // Dumb rule, new Array(size) is much faster
 	},
 	"env": { "builtin": true, "browser": true, "vue": true, "node": true },
 	"globals": {

@@ -71,7 +71,7 @@ Sync Engine 还是一个**模块化扩展平台**。得益于[便捷的 SDK 支�
 - [Self-hosted LiveSync](https://github.com/vrtmrz/obsidian-livesync) 与 [Fast Note Sync](https://github.com/haierkeys/obsidian-fast-note-sync) 提供了基于自建服务器的实时同步体验。如果您擅长搭建与维护服务器，它们会是不错的选择。
 - [Relay](https://github.com/No-Instructions/Relay) 是一种托管中继服务。虽然开箱即用，但笔记数据会经过不受您掌控的第三方设施。
 
-Sync Engine 正好填补了这一空白：让您自由选择存储服务；插件本体轻巧精干、绝不动辄打包无用功能；同时具备深度优化的同步性能，传输速度媲美自建服务器。
+如果您希望自由选择存储服务，希望插件本体轻巧精干、不捆绑无用功能，并追求深度优化、不亚于自建服务器的同步性能，那么 Sync Engine 就是为您打造的。
 
 ## 特色
 
@@ -88,10 +88,10 @@ Sync Engine 正好填补了这一空白：让您自由选择存储服务；插�
 ### 免费且可靠
 
 - 完全开源，遵循 [MIT 开源协议](https://mit-license.org/)，可免费使用及分发。
-- 包括插件核心、全部模块及文档网站在内的所有源码均在开源仓库中公开呈现，并通过了 Obsidian 官方的自动化安全扫描。无任何隐蔽的数据埋点或第三方服务器依赖。
+- 包括插件核心、全部模块及文档网站在内的所有源码均在开源仓库中公开呈现，并通过了 Obsidian 官方的自动化审核。无任何隐蔽的数据埋点或第三方服务器依赖。
 - [官方文档](https://sync.consensia.cc/zh-Hans)对所有细节做了透明交代，包含详细的[权限调阅](https://sync.consensia.cc/zh-Hans/usage/permissions)与[安全说明](https://sync.consensia.cc/zh-Hans/usage/security)。
 - 内置多重防护机制保障安全：[数据加密](https://sync.consensia.cc/zh-Hans/deep-dive/modules/encryption)、[模块签名验证](https://sync.consensia.cc/zh-Hans/deep-dive/extensibility)。
-- [同步算法](https://sync.consensia.cc/zh-Hans/deep-dive/sync)经过海量实际使用场景的考验与演进打磨，稳定可靠。
+- [同步算法](https://sync.consensia.cc/zh-Hans/deep-dive/sync)经过海量实际使用场景的考验与演进打磨。
 
 ### 高度可扩展
 
@@ -140,14 +140,12 @@ Sync Engine 设立了[功能需求清单](https://github.com/hesprs/sync-engine/
 
 </details>
 
-</details>
-
 <details><summary>为什么“模块管理”为空或一直在加载？</summary>
 
 如果您安装了 Sync Engine，但其“模块管理”选项未显示任何可用模块或一直在加载中，请检查以下几点：
 
 1. Obsidian 和 Sync Engine 是否已更新至最新可用版本？您可以在 [这里](https://github.com/obsidianmd/obsidian-releases/releases) 查看 Obsidian 的最新版本，并在 GitHub 仓库中查看 Sync Engine 的版本。
-2. 如果您已确认 Obsidian 和 Sync Engine 均已更新至最新版本，请尝试在浏览器中访问 `https://sync.consensia.cc`；如果无法访问，请前往 Obsidian 中 Sync Engine 的设置页面，找到“开发者选项（Development）” → “模块源（Module sources）”，清除现有源并添加新源 `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`；然后查看现在是否可以正常加载模块。
+2. 如果您已确认 Obsidian 和 Sync Engine 均已更新至最新版本，请尝试在浏览器中访问 `https://sync.consensia.cc`；如果无法访问，请前往 Obsidian 中 Sync Engine 的设置页面，找到“开发者选项（Development）” → “模块源（Module sources）”，清除现有源并添加新源 `https://raw.githubusercontent.com/hesprs/sync-engine/refs/heads/gh-pages/modules-alternative.json`，使用与 `https://sync.consensia.cc` 相同的公钥；然后查看现在是否可以正常加载模块。
 3. 如果依然没有显示任何模块，请尝试切换不同的网络环境进行测试。例如：家用 WiFi、移动网络、开启或关闭代理。
 4. 如果上述所有步骤都无法解决问题，请在 Sync Engine 的 GitHub 仓库中提交一个新的 Issue，并说明具体现象以及您已经尝试过的排查步骤。
 
