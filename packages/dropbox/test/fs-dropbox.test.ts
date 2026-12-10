@@ -622,7 +622,6 @@ test('batchDelete fires 1000-entry chunks concurrently and maps results across c
 	first.resolve(
 		json({
 			'.tag': 'complete',
-			// oxlint-disable-next-line unicorn/no-array-fill-with-reference-type the fs only reads batch entries, never mutates them
 			entries: new Array<{ '.tag': string }>(1000).fill({ '.tag': 'success' }),
 		}),
 	);
@@ -761,7 +760,6 @@ test('batchMkdir fires 10000-path chunks concurrently and maps results across ch
 	first.resolve(
 		json({
 			'.tag': 'complete',
-			// oxlint-disable-next-line unicorn/no-array-fill-with-reference-type the fs only reads batch entries, never mutates them
 			entries: new Array<{ '.tag': string }>(10_000).fill({ '.tag': 'success' }),
 		}),
 	);
