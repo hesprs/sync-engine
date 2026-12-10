@@ -1,3 +1,4 @@
+import { STOP_PROPAGATION } from 'synthkernel';
 import type { Ref } from 'synthkernel';
 
 export default function untilTrue(ref: Ref<boolean>, stop = false) {
@@ -7,7 +8,7 @@ export default function untilTrue(ref: Ref<boolean>, stop = false) {
 			if (!isTrue) return;
 			unsub();
 			resolve();
-			if (stop) return 'stop';
+			if (stop) return STOP_PROPAGATION;
 		});
 	});
 }

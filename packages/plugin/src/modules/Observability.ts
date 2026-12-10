@@ -33,33 +33,22 @@ export default class Observability {
 	private readonly executionProgress = ref<Progress<TaskInfo>>({ completed: 0, total: 0 });
 	private readonly cleanupCallbacks: Array<() => void> = [];
 	private readonly t: Translate<Translations>;
-	private readonly progressText = computed(
-		() => {
-			const stage = this.syncStage();
-			if (stage === 'walkingRemote') {
-				const { completed, total } = this.walkProgress();
-				return `${this.t('walkingRemote')} ${completed}/${total}`;
-			} else if (stage === 'awaitingConfirmation') return this.t('awaitingConfirmation');
-			else if (stage === 'executing') {
-				const { completed, total } = this.executionProgress();
-				return `${this.t('executing')} ${roundPercent(completed, total)}%`;
-			} else if (stage === 'cancelled') return this.t('cancelled');
-			else if (stage === 'completed')
-				return `${this.t('completed')}${this.sinceLastSyncText()}`;
-			else if (stage === 'completedNoop')
-				return `${this.t('completedNoop')}${this.sinceLastSyncText()}`;
-			else if (stage === 'failed') return `${this.t('failed')}: ${this.lastFailure}`;
-			return '';
-		},
-		{
-			deps: [
-				this.syncStage,
-				this.walkProgress,
-				this.executionProgress,
-				this.sinceLastSyncText,
-			],
-		},
-	);
+	private readonly progressText = computed(() => {
+		const stage = this.syncStage();
+		if (stage === 'walkingRemote') {
+			const { completed, total } = this.walkProgress();
+			return `${this.t('walkingRemote')} ${completed}/${total}`;
+		} else if (stage === 'awaitingConfirmation') return this.t('awaitingConfirmation');
+		else if (stage === 'executing') {
+			const { completed, total } = this.executionProgress();
+			return `${this.t('executing')} ${roundPercent(completed, total)}%`;
+		} else if (stage === 'cancelled') return this.t('cancelled');
+		else if (stage === 'completed') return `${this.t('completed')}${this.sinceLastSyncText()}`;
+		else if (stage === 'completedNoop')
+			return `${this.t('completedNoop')}${this.sinceLastSyncText()}`;
+		else if (stage === 'failed') return `${this.t('failed')}: ${this.lastFailure}`;
+		return '';
+	});
 
 	declare readonly settings: { noticeStatusOnMobile: boolean; exportLogsDirectory: string };
 	declare readonly i18n: {

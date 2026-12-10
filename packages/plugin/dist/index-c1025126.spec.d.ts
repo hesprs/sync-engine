@@ -765,7 +765,6 @@ declare class MemoryDBDatabase<D extends Record<string, unknown> = Record<string
   getMeta<T extends keyof M>(key: T): M[T] | undefined;
   setMeta<T extends keyof M>(key: T, value: M[T]): void;
 }
-//#region src/context.d.ts
 type General = any;
 type GeneralConstructor = new (...args: Array<General>) => General;
 type ModuleConstructor<C extends object> = new (context: C) => General;
@@ -791,16 +790,15 @@ type Context<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number
 };
 declare const ROOT_KEY = "root";
 type RootKey = typeof ROOT_KEY;
-//#region src/reactive.d.ts
 type RefMatchingFunc<T> = (newValue: T, oldValue: T) => unknown;
 type Ref<T> = {
   (): T;
   (newValue: T): void;
-  subscribe(func: RefMatchingFunc<T>, options?: {
+  subscribe: (func: RefMatchingFunc<T>, options?: {
     immediate?: boolean;
-  }): () => void;
-  unsubscribe(func: RefMatchingFunc<T>): void;
-  clear(): void;
+  }) => () => void;
+  unsubscribe: (func: RefMatchingFunc<T>) => void;
+  clear: () => void;
 };
 declare const OS: {
   'Android Tablet': boolean;

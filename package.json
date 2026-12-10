@@ -34,7 +34,6 @@
 	"catalog": {
 		"hash-wasm": "^4.13.0",
 		"uni-kv": "./uni-kv.tgz",
-		"synthkernel": "./synthkernel.tgz",
 		"@obsidian-typings/obsidian-public-latest": "^6.65.0",
 		"obsidian": "^1.16.0"
 	}
