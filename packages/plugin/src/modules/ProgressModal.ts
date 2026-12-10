@@ -211,50 +211,47 @@ export default class ProgressModal extends Modal {
 			total?: number;
 			percent?: number;
 			current?: string;
-		}>(
-			() => {
-				const stage = syncStage();
-				if (stage === 'walkingRemote') {
-					const { completed, current, total } = walkProgress();
-					return {
-						completed,
-						current: current
-							? `${translate('walkingRemote')} ${current}`
-							: translate('walkingRemote'),
-						percent: roundPercent(completed, total),
-						total,
-					};
-				} else if (stage === 'executing') {
-					const { completed, current, total } = executionProgress();
-					return {
-						completed,
-						current: current
-							? `${translate(current.name)} ${current.key}`
-							: translate('executing'),
-						percent: roundPercent(completed, total),
-						total,
-					};
-				} else if (stage === 'awaitingConfirmation')
-					return {
-						completed: 0,
-						current: translate('awaitingConfirmation'),
-						percent: 0,
-						total: 1,
-					};
-				else if (stage === 'none') return {};
-				else if (stage === 'cancelled') return { current: translate('cancelled') };
-				else if (stage === 'completed') return { current: translate('completed') };
-				else if (stage === 'completedNoop')
-					return {
-						completed: 0,
-						current: translate('completedNoop'),
-						percent: 100,
-						total: 0,
-					};
-				return { current: translate('failed') };
-			},
-			{ deps: [walkProgress, syncStage, executionProgress] },
-		);
+		}>(() => {
+			const stage = syncStage();
+			if (stage === 'walkingRemote') {
+				const { completed, current, total } = walkProgress();
+				return {
+					completed,
+					current: current
+						? `${translate('walkingRemote')} ${current}`
+						: translate('walkingRemote'),
+					percent: roundPercent(completed, total),
+					total,
+				};
+			} else if (stage === 'executing') {
+				const { completed, current, total } = executionProgress();
+				return {
+					completed,
+					current: current
+						? `${translate(current.name)} ${current.key}`
+						: translate('executing'),
+					percent: roundPercent(completed, total),
+					total,
+				};
+			} else if (stage === 'awaitingConfirmation')
+				return {
+					completed: 0,
+					current: translate('awaitingConfirmation'),
+					percent: 0,
+					total: 1,
+				};
+			else if (stage === 'none') return {};
+			else if (stage === 'cancelled') return { current: translate('cancelled') };
+			else if (stage === 'completed') return { current: translate('completed') };
+			else if (stage === 'completedNoop')
+				return {
+					completed: 0,
+					current: translate('completedNoop'),
+					percent: 100,
+					total: 0,
+				};
+			return { current: translate('failed') };
+		});
 
 		const container = contentEl.createDiv('se-flex se-flex-col se-gap-4 se-max-h-75vh se-py-3');
 		const { bar, left, right } = renderProgress(container);

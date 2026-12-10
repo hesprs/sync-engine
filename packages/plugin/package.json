@@ -62,7 +62,7 @@
 		"@unocss/postcss": "^66.13.1",
 		"postcss-merge-rules": "^9.1.5",
 		"solid-js": "1.9.20",
-		"synthkernel": "catalog:",
+		"synthkernel": "^0.1.1",
 		"uni-kv": "catalog:",
 		"unocss": "^66.13.1",
 		"unplugin-solid": "2.0.0",
