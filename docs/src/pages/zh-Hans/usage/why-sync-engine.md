@@ -15,7 +15,7 @@
 - **[Self-hosted LiveSync](https://github.com/vrtmrz/obsidian-livesync)** 和 **[Fast Note Sync](https://github.com/haierkeys/obsidian-fast-note-sync)** 提供基于服务器的实时同步。如果你愿意搭建自己的服务器，它们工作得很好。
 - **[Relay](https://github.com/No-Instructions/Relay)** 是托管的中继服务。方便，但你的笔记要经过你无法控制的基础设施。
 
-如果你想要自己选择存储，希望插件保持轻量（用不到的功能不被打包进来），想要高度优化的同步（不比自建服务器慢），那么 Sync Engine 适合你。
+如果你想要自己选择存储，希望插件不打包用不到的功能、保持轻量，想要高度优化、不比自建服务器慢的同步，那么 Sync Engine 适合你。
 
 ## 功能
 
