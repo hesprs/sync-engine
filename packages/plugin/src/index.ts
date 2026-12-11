@@ -46,7 +46,7 @@ export type Context = KernelContext<
 	{
 		app: App;
 		addCommand: Plugin['addCommand'];
-		removeCommand: Plugin['removeChild'];
+		removeCommand: Plugin['removeCommand'];
 		registerEvent: Plugin['registerEvent'];
 		addRibbonIcon: Plugin['addRibbonIcon'];
 		manifest: PluginManifest;
@@ -63,6 +63,7 @@ export type Context = KernelContext<
 		registerCliHandler: Plugin['registerCliHandler'];
 		registerDomEvent: Plugin['registerDomEvent'];
 		saveSettings: () => Promise<void>;
+		disposed: boolean;
 	}
 >;
 export type Events = MergeSingleKey<InternalModules, 'events'>;
@@ -102,7 +103,7 @@ export default class SyncEngine extends Plugin {
 		removeCommand: this.removeCommand.bind(this),
 		saveSettings: this.saveSettings.bind(this),
 	};
-	readonly context = createContext(internalModules, {
+	readonly context: Context = createContext(internalModules, {
 		injectKeys: ['settings', 'i18n', 'root'],
 		mergeKeys: ['settings', 'root', 'events', 'i18n'],
 		preMerge: this.preMerge,

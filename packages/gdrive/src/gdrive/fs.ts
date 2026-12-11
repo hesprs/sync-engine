@@ -336,7 +336,8 @@ export default class GdriveFs implements RootFs {
 			pageToken = parsed.nextPageToken;
 		} while (pageToken);
 
-		this.ids.clear();
+		if (key === '/') this.ids.clear();
+		else this.dropCache(key);
 		this.ids.set(key, startId);
 		const childrenByParent = new Map<string, Array<DriveFile>>();
 		for (const file of all) {
