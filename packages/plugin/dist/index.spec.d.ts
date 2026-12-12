@@ -877,7 +877,7 @@ type MergeKeys = 'settings' | 'root' | 'events' | 'i18n';
 type Context = Context$1<InternalModules, MergeKeys, {
   app: App;
   addCommand: Plugin['addCommand'];
-  removeCommand: Plugin['removeChild'];
+  removeCommand: Plugin['removeCommand'];
   registerEvent: Plugin['registerEvent'];
   addRibbonIcon: Plugin['addRibbonIcon'];
   manifest: PluginManifest;
@@ -894,6 +894,7 @@ type Context = Context$1<InternalModules, MergeKeys, {
   registerCliHandler: Plugin['registerCliHandler'];
   registerDomEvent: Plugin['registerDomEvent'];
   saveSettings: () => Promise<void>;
+  disposed: boolean;
 }>;
 type Events = MergeSingleKey<InternalModules, 'events'>;
 type Settings = MergeSingleKey<InternalModules, 'settings'>;

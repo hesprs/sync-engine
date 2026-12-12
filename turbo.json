@@ -18,8 +18,8 @@
 			"cache": true,
 			"env": ["GDRIVE_CLIENT_ID", "GDRIVE_CLIENT_SECRET", "DROPBOX_APP_KEY"]
 		},
-		"fix": { "dependsOn": ["^fix"], "cache": true },
-		"check": { "cache": true, "dependsOn": ["^dev"] },
+		"fix": { "dependsOn": ["^dev"], "cache": true },
+		"check": { "dependsOn": ["^dev"], "cache": true },
 		"tests": { "dependsOn": ["^dev"], "cache": true }
 	}
 }
