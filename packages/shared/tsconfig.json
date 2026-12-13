@@ -1,5 +1,10 @@
 {
 	"extends": "../../tsconfig.json",
-	"compilerOptions": { "paths": { "@/*": ["./src/*"] } },
+	"compilerOptions": {
+		"paths": { "@/*": ["./src/*"] },
+		"composite": true,
+		"noEmit": false,
+		"emitDeclarationOnly": true
+	},
 	"include": ["src/**/*.ts", "test/**/*.ts"]
 }

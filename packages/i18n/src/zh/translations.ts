@@ -196,6 +196,7 @@ const zh: Translations = {
 	moduleManagementDescription:
 		'在专用面板中管理模块。您可以安装、卸载、更新、启用、禁用、编辑模块，或编辑模块源。',
 	moduleSourcePlaceholder: 'https://example.com/modules.json',
+	moduleSourcePublicKeyPlaceholder: '输入源的公钥',
 	moduleSources: '模块源',
 	moduleSourcesDescription: '编辑获取模块目录的模块源，以便安装第三方 Sync Engine 模块。',
 	moduleXInstalled: (x) => `模块 “${x}” 已安装。`,

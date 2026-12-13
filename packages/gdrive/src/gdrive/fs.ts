@@ -19,11 +19,11 @@ import parseTimestamp from '@repo/shared/timestamp';
 import type { DriveFile, DriveFileList } from './api';
 import type {
 	Binary,
-	DatabaseSync,
 	FileStat,
 	FolderStat,
 	ListReporter,
 	MaybePromise,
+	MemoryDBDatabase,
 	Request,
 	RequestParam,
 	RequestResponse,
@@ -35,7 +35,7 @@ import type {
 
 export type GdriveFsOptions = { userId: string; useTrash: boolean };
 
-export type GdriveDB = DatabaseSync<{ gdriveIds: string }, { gdriveIdsMarker?: string }>;
+export type GdriveDB = MemoryDBDatabase<{ gdriveIds: string }, { gdriveIdsMarker?: string }>;
 
 const PAGE_SIZE = 1000;
 const WRITE_FIELDS = 'id,md5Checksum';
@@ -336,7 +336,8 @@ export default class GdriveFs implements RootFs {
 			pageToken = parsed.nextPageToken;
 		} while (pageToken);
 
-		this.ids.clear();
+		if (key === '/') this.ids.clear();
+		else this.dropCache(key);
 		this.ids.set(key, startId);
 		const childrenByParent = new Map<string, Array<DriveFile>>();
 		for (const file of all) {

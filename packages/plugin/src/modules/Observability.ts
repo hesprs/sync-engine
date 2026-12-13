@@ -3,14 +3,15 @@ import renderSyncIcon, { setAttrIfChanged } from '@/components/render-sync-icon'
 import roundPercent from '@/utils/round-percent';
 import { formatTime } from '@/utils/unit-converter';
 import { describeError, toError } from '@repo/shared/error';
-import { Notice, Platform } from 'obsidian';
+import { stripEndSlash } from '@repo/shared/path';
+import { Notice, Platform, setIcon } from 'obsidian';
 import { computed, ref } from 'synthkernel';
 import type { Dispatch, On } from './EventBus';
 import type { Translate } from './I18n';
 import type { SyncTerminateReason, TaskInfo } from './Sync';
 import type { Events, Translations } from '@';
 import type { Progress } from '@/types';
-import type { App, Command, DataAdapter, Plugin } from 'obsidian';
+import type { App, Command, Plugin } from 'obsidian';
 import type { Ref } from 'synthkernel';
 
 export type SyncStage =
@@ -43,33 +44,22 @@ export default class Observability {
 	private statusIconEl?: HTMLElement;
 	private statusEl?: HTMLElement;
 	private readonly t: Translate<Translations>;
-	private readonly progressText = computed(
-		() => {
-			const stage = this.syncStage();
-			if (stage === 'walkingRemote') {
-				const { completed, total } = this.walkProgress();
-				return `${this.t('walkingRemote')} ${completed}/${total}`;
-			} else if (stage === 'awaitingConfirmation') return this.t('awaitingConfirmation');
-			else if (stage === 'executing') {
-				const { completed, total } = this.executionProgress();
-				return `${this.t('executing')} ${roundPercent(completed, total)}%`;
-			} else if (stage === 'cancelled') return this.t('cancelled');
-			else if (stage === 'completed')
-				return `${this.t('completed')}${this.sinceLastSyncText()}`;
-			else if (stage === 'completedNoop')
-				return `${this.t('completedNoop')}${this.sinceLastSyncText()}`;
-			else if (stage === 'failed') return `${this.t('failed')}: ${this.lastFailure}`;
-			return '';
-		},
-		{
-			deps: [
-				this.syncStage,
-				this.walkProgress,
-				this.executionProgress,
-				this.sinceLastSyncText,
-			],
-		},
-	);
+	private readonly progressText = computed(() => {
+		const stage = this.syncStage();
+		if (stage === 'walkingRemote') {
+			const { completed, total } = this.walkProgress();
+			return `${this.t('walkingRemote')} ${completed}/${total}`;
+		} else if (stage === 'awaitingConfirmation') return this.t('awaitingConfirmation');
+		else if (stage === 'executing') {
+			const { completed, total } = this.executionProgress();
+			return `${this.t('executing')} ${roundPercent(completed, total)}%`;
+		} else if (stage === 'cancelled') return this.t('cancelled');
+		else if (stage === 'completed') return `${this.t('completed')}${this.sinceLastSyncText()}`;
+		else if (stage === 'completedNoop')
+			return `${this.t('completedNoop')}${this.sinceLastSyncText()}`;
+		else if (stage === 'failed') return `${this.t('failed')}: ${this.lastFailure}`;
+		return '';
+	});
 
 	declare readonly settings: { noticeStatusOnMobile: boolean; exportLogsDirectory: string };
 	declare readonly i18n: {
@@ -388,13 +378,15 @@ export default class Observability {
 
 	private readonly exportLogs = async () => {
 		const { getLogs, app, dispatch, translate } = this.ctx;
+		const { adapter } = app.vault;
 		const log = getLogs();
 		const timestamp = new Date().toISOString().replaceAll(/[:.]/gu, '-');
 		const fileName = `${timestamp}.md`;
 		const { exportLogsDirectory } = this.settings;
 		const filePath = `${exportLogsDirectory === '/' ? '' : exportLogsDirectory}${fileName}`;
+		const nativePath = stripEndSlash(exportLogsDirectory);
 		try {
-			await mkdirRecursive(app.vault.adapter, exportLogsDirectory);
+			if (!(await adapter.exists(nativePath))) await adapter.mkdir(nativePath); // DataAdapter.mkdir is recursive
 			const file = await app.vault.create(filePath, log);
 			await app.workspace.getLeaf().openFile(file);
 		} catch (error) {
@@ -409,7 +401,7 @@ export default class Observability {
 		this.progressText.dispose();
 	};
 
-	root = {
+	readonly root = {
 		executionProgress: this.executionProgress,
 		exportLogs: this.exportLogs,
 		getModuleStatus: this.getModuleStatus,
@@ -417,14 +409,4 @@ export default class Observability {
 		syncStage: this.syncStage,
 		walkProgress: this.walkProgress,
 	};
-}
-
-async function mkdirRecursive(adapter: DataAdapter, path: string): Promise<void> {
-	const parts = path.split('/');
-	let currentPath = '';
-	for (const part of parts) {
-		if (!part) return;
-		currentPath = currentPath ? `${currentPath}/${part}` : part;
-		if (!(await adapter.exists(currentPath))) await adapter.mkdir(currentPath);
-	}
 }

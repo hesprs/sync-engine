@@ -1,13 +1,15 @@
 import 'tsdown/client';
-import { bearerMiddleware, PendingAuthorization, TokenManager } from './dropbox/auth';
-import checkConnection from './dropbox/check-connection';
-import DropboxFs from './dropbox/fs';
-import { en, ru, zh, zhTW } from './i18n';
-import dropboxOptimizer from './optimizer';
-import dropboxSetting from './setting';
-import styles from './styles.css?inline';
+import { bearerMiddleware, PendingAuthorization, TokenManager } from '@/dropbox/auth';
+import checkConnection from '@/dropbox/check-connection';
+import DropboxFs from '@/dropbox/fs';
+import { en, ru, zh, zhTW } from '@/i18n';
+import dropboxOptimizer from '@/optimizer';
+import dropboxSetting from '@/setting';
+import styles from '@/styles.css?inline';
+import { DEFAULT_SETTINGS, validation } from '@/validation';
 import { digOriginal, prefixWrapper } from '@hesprs/sync-engine-sdk';
-import type { DropboxTranslations } from './setting';
+import type { DropboxTranslations } from '@/setting';
+import type { DropboxSettings } from '@/validation';
 import type {
 	Context,
 	FsWrapperEntry,
@@ -24,12 +26,12 @@ import type {
 } from '@hesprs/sync-engine-sdk';
 import type { App, ObsidianProtocolHandler } from 'obsidian';
 
-export type DropboxSettings = { baseDirectory: string; useTrash: boolean; accountId: string };
-
 export default class Dropbox {
 	private readonly cleanup: Array<() => void> = [];
 	private readonly tokenManager: TokenManager;
 	private readonly pending = new PendingAuthorization();
+	readonly moduleSettings = DEFAULT_SETTINGS;
+	declare settings: Settings;
 
 	constructor(
 		private readonly ctx: SelectFromContext<{
@@ -55,13 +57,15 @@ export default class Dropbox {
 		this.tokenManager = new TokenManager(ctx.app.secretStorage);
 	}
 
-	readonly moduleSettings: DropboxSettings = {
-		accountId: '',
-		baseDirectory: '/',
-		useTrash: true,
+	readonly loadSettings = (data: Record<string, unknown>) => {
+		for (const key of Object.keys(this.moduleSettings)) {
+			const inData = data[key];
+			if (inData === undefined) continue;
+			const validated = validation[key as keyof DropboxSettings](inData);
+			if (validated !== undefined)
+				this.moduleSettings[key as keyof DropboxSettings] = validated as never;
+		}
 	};
-
-	declare settings: Settings;
 
 	readonly start = () => {
 		const { ctx, cleanup, tokenManager, pending, moduleSettings, settings } = this;

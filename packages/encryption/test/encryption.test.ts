@@ -3,14 +3,16 @@ import { DECRYPTION_ERROR_MESSAGE } from '@/wrapper/shared';
 import { testKit } from '@hesprs/sync-engine-sdk/dev';
 import { beforeEach, expect, test } from 'bun:test';
 import { openMemoryDB } from 'uni-kv';
-import type { EncryptionDBMeta, EncryptionDBSchema } from '@/wrapper';
+import type { EncryptionDB, EncryptionDBMeta, EncryptionDBSchema } from '@/wrapper';
 import type { Binary, FileStat, Fs, StringKV } from '@hesprs/sync-engine-sdk';
 
 const { bytes, file, folder, fs: testFs, stream } = testKit;
 const PASSWORD = 'password';
 const WRONG_PASSWORD = 'wrong-password';
 
-const memoryDB = openMemoryDB<EncryptionDBSchema, EncryptionDBMeta>('encryption-wrapper-test');
+const memoryDB: EncryptionDB = openMemoryDB<EncryptionDBSchema, EncryptionDBMeta>(
+	'encryption-wrapper-test',
+) as never;
 
 beforeEach(() => {
 	memoryDB.clearStores();

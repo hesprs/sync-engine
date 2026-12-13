@@ -1,6 +1,6 @@
 import { setNeedMigration, settingEntry as s } from '@hesprs/sync-engine-sdk';
 import { ConfirmationModal, SecretComponent } from 'obsidian';
-import type { EncryptionSettings } from '@';
+import type { EncryptionSettings } from '@/validation';
 import type {
 	CallableOrObjectTree,
 	Fragment,
@@ -54,7 +54,7 @@ export default function encryptionSetting(
 				name: translate('encryption'),
 				render: (setting) => {
 					setting
-						.setClass('sync-engine-column')
+						.setClass('se-column')
 						.addComponent((element) =>
 							new SecretComponent(app, element)
 								.setValue(settings.password)

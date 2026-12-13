@@ -59,17 +59,24 @@ export default class Registrar {
 		syncStrategyNotInstalled: Snippet<string>;
 		conflictResolveStrategyNotInstalled: Snippet<string>;
 	};
+	private localFs?: Fs;
+	private remoteFs?: Fs;
 
 	constructor(
 		private readonly ctx: {
 			app: App;
-			getRecordStore: (namespace: string) => RecordStore;
+			getRecordStore: (namespace: string) => Promise<RecordStore>;
 			translate: Translate<Translations>;
 			dispatch: Dispatch<Events>;
 			registerObsidianProtocolHandler: Plugin['registerObsidianProtocolHandler'];
+			registerCliHandler: Plugin['registerCliHandler'];
 		},
 	) {
-		const originalRgProtocol = ctx.registerObsidianProtocolHandler;
+		const {
+			registerObsidianProtocolHandler: originalRgProtocol,
+			registerCliHandler: originalRgCli,
+			app,
+		} = ctx;
 		this.root = {
 			conflictResolverRegistry: this.conflictResolverRegistry,
 			createLocalFs: this.createLocalFs,
@@ -85,6 +92,10 @@ export default class Registrar {
 			optimizeLocal: this.optimizeLocal,
 			optimizeRemote: this.optimizeRemote,
 			reduceTriggers: this.reduceTriggers,
+			registerCliHandler: (...args: Parameters<Plugin['registerCliHandler']>) => {
+				originalRgCli(...args);
+				return () => app.cli.unregisterHandler(args[0]);
+			},
 			registerConflictResolver: mapRegister(this.conflictResolverRegistry),
 			registerCss: (css: string) => {
 				const style = createEl('style', { text: css, type: 'text/css' });
@@ -97,7 +108,7 @@ export default class Registrar {
 			registerLocalRequestMiddleware: setRegister(this.localRequestMiddlewareRegistry),
 			registerObsidianProtocolHandler: (action: string, handler: ObsidianProtocolHandler) => {
 				const registry = this.protocolHandlerRegistry;
-				if (!registry.get(action))
+				if (!registry.has(action))
 					originalRgProtocol(action, (...args) => {
 						registry.get(action)?.(...args);
 					});
@@ -116,24 +127,30 @@ export default class Registrar {
 	private readonly getVaultRequest = () =>
 		wrapInOrder(createVaultRequest(this.ctx.app), this.localRequestMiddlewareRegistry);
 
-	private readonly createLocalFs = () => {
+	private readonly createLocalFs = (newInstance = false) => {
+		if (!newInstance && this.localFs) return this.localFs;
 		const { vault } = this.ctx.app;
-		return wrapInOrder(
+		return (this.localFs = wrapInOrder(
 			new VaultFs(this.getVaultRequest(), vault.getName().normalize('NFC')),
 			this.localFsWrapperRegistry,
-		);
+		));
 	};
 
 	// Returns the instantiated Fs or error
-	private readonly createRemoteFs = (remoteFs = this.settings.remoteFs): Fs | Error => {
+	private readonly createRemoteFs = (
+		newInstance = false,
+		remoteFs = this.settings.remoteFs,
+	): Fs | Error => {
+		if (!newInstance && this.remoteFs) return this.remoteFs; // Ignore remoteFs
+		const { translate } = this.ctx;
+		if (!remoteFs) return new Error(translate('pleaseSetBackend'));
 		const entry = this.remoteFsRegistry.get(remoteFs);
-		if (!entry) {
-			const { translate } = this.ctx;
-			if (!remoteFs) return new Error(translate('pleaseSetBackend'));
-			return new Error(translate('backendNotInstalled', remoteFs));
-		}
+		if (!entry) return new Error(translate('backendNotInstalled', remoteFs));
 		try {
-			return wrapInOrder(entry.instantiate(this.getRequest()), this.remoteFsWrapperRegistry);
+			return (this.remoteFs = wrapInOrder(
+				entry.instantiate(this.getRequest()),
+				this.remoteFsWrapperRegistry,
+			));
 		} catch (error) {
 			return toError(error);
 		}
@@ -142,12 +159,10 @@ export default class Registrar {
 	private readonly getRequest = () => wrapInOrder(request, this.remoteRequestMiddlewareRegistry);
 
 	private readonly getCheckConnection = (remoteFs = this.settings.remoteFs) => {
+		const { translate } = this.ctx;
+		if (!remoteFs) throw new Error(translate('pleaseSetBackend'));
 		const entry = this.remoteFsRegistry.get(remoteFs);
-		if (!entry) {
-			const { translate } = this.ctx;
-			if (!remoteFs) throw new Error(translate('pleaseSetBackend'));
-			throw new Error(translate('backendNotInstalled', remoteFs));
-		}
+		if (!entry) throw new Error(translate('backendNotInstalled', remoteFs));
 		return () => entry.checkConnection(this.getRequest());
 	};
 
@@ -161,7 +176,9 @@ export default class Registrar {
 				'logSync',
 				`Strategy \`${key}\` in scope: local ${localStats.size} item(s), remote ${remoteStats.size} item(s), record ${records.size} item(s).`,
 			);
-			tasks.push(...entry.decider({ localStats, records, remoteStats, taskFactory }));
+			entry
+				.decider({ localStats, records, remoteStats, taskFactory })
+				.forEach((task) => tasks.push(task));
 		}
 		return tasks;
 	};
@@ -205,12 +222,12 @@ export default class Registrar {
 		return fnv1a(`${localFs.getUid()}~~${remoteFs.getUid()}`);
 	};
 
-	private readonly initializeSync = (): Infras => {
-		const localFs = this.createLocalFs();
-		const remoteFs = this.createRemoteFs();
+	private readonly initializeSync = async (newInstance = true): Promise<Infras> => {
+		const localFs = this.createLocalFs(newInstance);
+		const remoteFs = this.createRemoteFs(newInstance);
 		if (remoteFs instanceof Error) throw remoteFs;
 		const namespace = this.getNamespace(localFs, remoteFs);
-		const record = this.ctx.getRecordStore(namespace);
+		const record = await this.ctx.getRecordStore(namespace);
 		return { localFs, record, remoteFs };
 	};
 

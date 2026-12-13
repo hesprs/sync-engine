@@ -55,7 +55,7 @@ export default class Sync {
 	constructor(
 		private readonly ctx: {
 			dispatch: Dispatch<Events>;
-			initializeSync: () => Infras;
+			initializeSync: () => Promise<Infras>;
 			on: On<Events>;
 			translate: Translate<Translations>;
 			getConflictResolver: () => ConflictResolver;
@@ -151,18 +151,16 @@ export default class Sync {
 					} catch (error) {
 						if (await remoteFs.exists('/')) throw error;
 						dispatch('logSync', 'Remote root deleted, recreating.');
-						await Promise.all([
-							remoteFs.mkdir(
-								'/',
-								{
-									isDir: true,
-									key: '/',
-									meta: async () => (await localFs.stat('/')).meta(),
-								},
-								true,
-							),
-							record.clear(),
-						]);
+						record.clear();
+						await remoteFs.mkdir(
+							'/',
+							{
+								isDir: true,
+								key: '/',
+								meta: async () => (await localFs.stat('/')).meta(),
+							},
+							true,
+						);
 						return [];
 					}
 				},
@@ -174,7 +172,7 @@ export default class Sync {
 			} = options;
 			if (isCancelled()) throw syncCancelledError;
 
-			const infras = initializeSync();
+			const infras = await initializeSync();
 			const { record: recordStore, localFs } = infras;
 			const match = prepareGlobMatch(syncStrategy);
 			dispatch('syncInitialized', { ...infras, match });
@@ -239,8 +237,9 @@ export default class Sync {
 
 			sortTasks(tasks);
 
-			if (isCancelled()) throw syncCancelledError;
 			dispatch('executionStarted', tasks);
+			if (isCancelled()) throw syncCancelledError;
+
 			// Concurrency control, task ordering, and whatever things are handled by middlewares and optimizers, not here
 			await Promise.all(
 				tasks.map(async (task) => {
@@ -300,7 +299,7 @@ export default class Sync {
 		return final;
 	};
 
-	root = { executeSync: this.executeSync };
+	readonly root = { executeSync: this.executeSync };
 }
 
 function createTaskFactory({

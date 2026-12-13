@@ -191,31 +191,166 @@ test('single operations of each type stay individual', async () => {
 	);
 });
 
-test('mkdir atoms collapse into one batch that gates dependent writes', async () => {
-	const release = deferred<Partial<RequestResponse>>();
-	const { calls, run } = createHarness((url, params) => {
-		expect(url).toBe(URLS.createFolderBatch);
-		expect((bodyOf(params) as { paths: Array<string> }).paths).toStrictEqual(['/a', '/a/b']);
-		return release.promise;
+test('mkdirs with a descendant write skip the folder batch and wait for it to land', async () => {
+	const release = deferred<string>();
+	const { calls, run } = createHarness(() => {
+		throw new Error('No folder batch expected');
 	});
-	const mkdirSpies = [spy(), spy()];
+	const writeStatus = spy();
+	const parent = mkdirAtom('a/', spy(), true);
+	const nested = mkdirAtom('a/b/', spy(), true);
+	const { executeAtom, optimized } = run([
+		parent,
+		nested,
+		{
+			execute: () => {
+				writeStatus.executed = true;
+				return release.promise;
+			},
+			key: 'a/b/x.md',
+			reject: (error) => (writeStatus.rejected = error.message),
+			resolve: () => (writeStatus.resolved = true),
+			type: 'write',
+		},
+	]);
+	let parentSettled = false;
+	const pending = Promise.all(optimized.map(executeAtom));
+	void executeAtom(parent).then(
+		() => (parentSettled = true),
+		() => (parentSettled = true),
+	);
+
+	await flush();
+	expect(writeStatus.executed).toBe(true);
+	expect(parentSettled).toBe(false);
+	expect(calls.length).toBe(0);
+
+	release.resolve('uid');
+	await pending;
+	expect(parentSettled).toBe(true);
+});
+
+test('an implicit mkdir rejects when all its descendant writes fail', async () => {
+	const { run } = createHarness(() => {
+		throw new Error('No request expected');
+	});
+	const mkdirStatus = spy();
 	const writeStatus = spy();
 	const { executeAtom, optimized } = run([
-		mkdirAtom('a/', mkdirSpies[0], true),
-		mkdirAtom('a/b/', mkdirSpies[1], true),
-		writeAtom('a/b/x.md', writeStatus),
+		mkdirAtom('d/', mkdirStatus, true),
+		{
+			execute: () => {
+				throw new Error('upload failed');
+			},
+			key: 'd/x.md',
+			reject: (error) => (writeStatus.rejected = error.message),
+			resolve: () => (writeStatus.resolved = true),
+			type: 'write',
+		},
+	]);
+
+	await Promise.all(optimized.map((atom) => executeAtom(atom).catch(() => {})));
+
+	expect(writeStatus.rejected).toContain('upload failed');
+	expect(mkdirStatus.rejected).toBeDefined();
+});
+
+test('an implicit mkdir resolves when any batched descendant move succeeds', async () => {
+	const { run } = createHarness((url, params) => {
+		expect(url).toBe(URLS.moveBatch);
+		const { entries } = bodyOf(params) as { entries: Array<{ from_path: string }> };
+		return json(
+			batchEntries(
+				entries.map(({ from_path }) => from_path),
+				{ '/src2/b.md': 'too_many_write_operations' },
+			),
+		);
+	});
+	const mkdirStatus = spy();
+	const { executeAtom, optimized } = run([
+		mkdirAtom('dst/', mkdirStatus, true),
+		moveAtom('src1/a.md', 'dst/a.md', spy()),
+		moveAtom('src2/b.md', 'dst/b.md', spy()),
+	]);
+
+	await Promise.all(optimized.map(executeAtom));
+
+	expect(mkdirStatus.rejected).toBeUndefined();
+	expect(mkdirStatus.resolved).toBe(true);
+});
+
+test('an implicit mkdir rejects when every batched descendant move fails', async () => {
+	const { run } = createHarness((url, params) => {
+		expect(url).toBe(URLS.moveBatch);
+		const { entries } = bodyOf(params) as { entries: Array<{ from_path: string }> };
+		return json(
+			batchEntries(
+				entries.map(({ from_path }) => from_path),
+				{
+					'/src1/a.md': 'too_many_write_operations',
+					'/src2/b.md': 'too_many_write_operations',
+				},
+			),
+		);
+	});
+	const mkdirStatus = spy();
+	const { executeAtom, optimized } = run([
+		mkdirAtom('dst/', mkdirStatus, true),
+		moveAtom('src1/a.md', 'dst/a.md', spy()),
+		moveAtom('src2/b.md', 'dst/b.md', spy()),
+	]);
+
+	await Promise.all(optimized.map((atom) => executeAtom(atom).catch(() => {})));
+
+	expect(mkdirStatus.rejected).toBeDefined();
+});
+
+test('an implicit mkdir resolves its atom when a descendant write lands', async () => {
+	const release = deferred<string>();
+	const { run } = createHarness(() => {
+		throw new Error('No request expected');
+	});
+	const mkdirStatus = spy();
+	const writeStatus = spy();
+	const { executeAtom, optimized } = run([
+		mkdirAtom('a/', mkdirStatus, true),
+		{
+			execute: () => release.promise,
+			key: 'a/x.md',
+			reject: (error) => (writeStatus.rejected = error.message),
+			resolve: () => (writeStatus.resolved = true),
+			type: 'write',
+		},
 	]);
 	const pending = Promise.all(optimized.map(executeAtom));
 
 	await flush();
-	expect(mkdirSpies.every(({ executed }) => !executed)).toBe(true);
-	expect(writeStatus.executed).toBe(false);
-	expect(calls.length).toBe(1);
+	expect(mkdirStatus.resolved).toBe(false);
 
-	release.resolve(json(batchEntries(['/a', '/a/b'])));
+	release.resolve('uid');
 	await pending;
-	expect(writeStatus.executed).toBe(true);
-	expect(optimized.filter((atom) => atom.type === 'custom').length).toBe(1);
+	expect(mkdirStatus.resolved).toBe(true);
+});
+
+test('only mkdirs without descendants enter the folder batch', async () => {
+	const { calls, run } = createHarness((url, params) => {
+		expect(url).toBe(URLS.createFolderBatch);
+		expect((bodyOf(params) as { paths: Array<string> }).paths).toStrictEqual([
+			'/empty1',
+			'/empty2',
+		]);
+		return json(batchEntries(['/empty1', '/empty2']));
+	});
+	const { executeAtom, optimized } = run([
+		mkdirAtom('empty1/', spy(), true),
+		mkdirAtom('empty2/', spy(), true),
+		mkdirAtom('full/', spy(), true),
+		writeAtom('full/x.md', spy()),
+	]);
+
+	await Promise.all(optimized.map(executeAtom));
+
+	expect(calls.length).toBe(1);
 });
 
 test('delete umbrellas subsume descendants before batching', async () => {
@@ -493,20 +628,19 @@ test('a failed append rejects only its write and the commit covers the rest', as
 	).toStrictEqual(['s0', 's1', 's3']);
 });
 
-test('a write gated by a failed folder creation never uploads and still counts', async () => {
+test('a write that fails before upload still counts toward the session commit', async () => {
 	const { calls, fs, run } = createHarness(sessionRoutes());
-	const gated = spy();
+	const failed = spy();
 	const { executeAtom, optimized } = run([
 		{
 			execute: () => {
-				throw new Error('folder creation failed');
+				throw new Error('local read failed');
 			},
-			key: 'd/',
-			reject: (error) => (gated.rejected = error.message),
-			resolve: () => (gated.resolved = true),
-			type: 'mkdir',
+			key: 'd/x.md',
+			reject: (error) => (failed.rejected = error.message),
+			resolve: () => (failed.resolved = true),
+			type: 'write',
 		},
-		fsWriteAtom('d/x.md', fs, gated),
 		fsWriteAtom('a.md', fs, spy()),
 		fsWriteAtom('b.md', fs, spy()),
 		fsWriteAtom('c.md', fs, spy()),
@@ -516,7 +650,7 @@ test('a write gated by a failed folder creation never uploads and still counts',
 		writes.map((atom) => executeAtom(atom).then(String, String)),
 	);
 
-	expect(outcomes[0]).toContain('folder creation failed');
+	expect(outcomes[0]).toContain('local read failed');
 	expect(calls.filter(({ url }) => url === URLS.append).length).toBe(3);
 	expect(
 		(

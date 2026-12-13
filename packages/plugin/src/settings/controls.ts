@@ -1,4 +1,4 @@
-import { renderTogglableValue, settingEntry as s } from './utils';
+import { settingEntry as s, togglableValue } from './utils';
 import type { LabelDefinition } from './utils';
 import type { Settings } from '@';
 import type { Translate } from '@/modules/I18n';
@@ -43,7 +43,7 @@ export default function controlsSettings({
 				1000: s(() => ({
 					desc: translate('maxFileSizeDescription'),
 					name: translate('maxFileSize'),
-					render: renderTogglableValue({
+					render: togglableValue({
 						field: settings.maxFileSize,
 						placeholder: translate('maxFileSizePlaceholder'),
 						rejectZero: true,
@@ -55,7 +55,7 @@ export default function controlsSettings({
 					desc: translate('maxRequestConcurrencyDescription'),
 					labels: [speedLabel()],
 					name: translate('maxRequestConcurrency'),
-					render: renderTogglableValue({
+					render: togglableValue({
 						field: settings.maxRequestConcurrency,
 						placeholder: translate('maxRequestConcurrencyPlaceholder'),
 						rejectZero: true,
@@ -67,7 +67,7 @@ export default function controlsSettings({
 					desc: translate('minRequestIntervalDescription'),
 					labels: [speedLabel()],
 					name: translate('minRequestInterval'),
-					render: renderTogglableValue({
+					render: togglableValue({
 						field: settings.minRequestInterval,
 						placeholder: translate('minRequestIntervalPlaceholder'),
 						saveSettings,
@@ -79,7 +79,7 @@ export default function controlsSettings({
 				// 	desc: translate('maxMemoryConsumptionDescription'),
 				// 	labels: [speedLabel()],
 				// 	name: translate('maxMemoryConsumption'),
-				// 	render: renderTogglableValue({
+				// 	render: togglableValue({
 				// 		field: settings.maxMemoryConsumption,
 				// 		placeholder: translate('maxMemoryConsumptionPlaceholder'),
 				// 		rejectZero: true,

@@ -4,7 +4,7 @@ import { describeError, toError } from '@repo/shared/error';
 import { normalizeBaseDir } from '@repo/shared/path';
 import { Modal, Notice, Setting } from 'obsidian';
 import type { PendingAuthorization, TokenManager } from './dropbox/auth';
-import type { DropboxSettings } from '@';
+import type { DropboxSettings } from '@/validation';
 import type {
 	CallableOrObjectTree,
 	Dispatch,

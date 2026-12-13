@@ -53,7 +53,7 @@ SynthKernel 还提供跨模块边界使用的响应式原语。`Ref` 值携带�
 
 1. **`EventBus`** 提供带类型的 `on`/`dispatch` 边界。它持有同步与一般日志，跟踪空闲状态，并记录任务结果。每个订阅返回一个取消订阅回调。
 2. **`I18n`** 为当前 Obsidian 语言选择翻译，注册核心和外部模块的资源，并提供带类型的字符串或 `DocumentFragment` 翻译函数。
-3. **`Storage`** 持有 Uni-KV 内存数据库和 IndexedDB 数据库。它暴露持久的记录存储、模块元数据存储和每个本地 / 远端配对的命名空间。
+3. **`Storage`** 持有 Uni-KV 内存数据库和 IndexedDB 数据库。它暴露持久的记录存储和每个本地 / 远端配对的命名空间。
 4. **`Extensibility`** 发现模块元数据、验证来源与完整性、加载启用的 JavaScript 模块、持久化元数据，并管理启用、禁用、更新和卸载操作。它的安全与信任规则记录在[扩展性契约](./extensibility)中。
 5. **`Setting`** 持有原生 Obsidian 设置页、嵌套的设置定义树、模块设置注册、标签和设置页刷新。
 6. **`Registrar`** 是能力与注册表层。它创建本地和远端文件系统、应用请求中间件和包装器、选择优化器和冲突解决器、按策略给状态分桶并分发给决策器、归约触发器条目，并向模块暴露注册函数。
@@ -67,7 +67,7 @@ SynthKernel 还提供跨模块边界使用的响应式原语。`Ref` 值携带�
 
 ## 扩展性框架
 
-外部模块在运行时扩展同一个 context。`Extensibility` 验证并导入一个已批准的构造器，把它加入 SynthKernel，合并它的 `moduleSettings`，并把它加入 `allModules` 使其参与启动与卸载。卸载时调用 `dispose()`、移除构造器并发布 `moduleUnloaded`。
+外部模块在运行时扩展同一个 context。`Extensibility` 验证并导入一个已批准的构造器，把它加入 SynthKernel，通过 `loadSettings()` 或合并进 `moduleSettings` 来应用持久化设置，并把它加入 `allModules` 使其参与启动与卸载。卸载时调用 `dispose()`、移除构造器并发布 `moduleUnloaded`。
 
 模块加载器同时是安全边界，因为模块是可执行代码。信任、完整性验证、启用、存储和运行时权限在[扩展性契约](./extensibility)中规定；模块管理界面的行为见[模块管理界面](./module-management-page)。
 

@@ -4,20 +4,25 @@
 
 ## 模块源模式
 
-一个 JSON 数组，每个条目描述一个模块：
+一个带签名的 JSON 对象：
 
 ```json
-[
-  {
-    "id": "webdav",
-    "name": "WebDAV",
-    "version": "0.0.2",
-    "description": "WebDAV backend support.",
-    "main": "https://sync.consensia.cc/modules/webdav.js",
-    "integrity": "abc123..."
-  }
-]
+{
+  "modules": [
+    {
+      "id": "webdav",
+      "name": "WebDAV",
+      "version": "0.0.2",
+      "description": "WebDAV backend support.",
+      "main": "https://sync.consensia.cc/modules/webdav.js",
+      "integrity": "abc123..."
+    }
+  ],
+  "signature": "base64-encoded signature"
+}
 ```
+
+`signature` 是去掉 `signature` 字段后对象 JSON 序列化结果的 base64 ECDSA P-256 / SHA-256 签名。签名与该模块源配置的公钥不符时，插件会拒绝整个源。
 
 ### `ModuleMeta`
 
@@ -54,13 +59,7 @@ type ModuleMeta = {
 
 ## 模块源
 
-插件从设置中存储的 URL 读取模块源：
-
-```ts
-moduleSources: ['https://sync.consensia.cc/modules.json'];
-```
-
-用户可以在["模块源"设置](../usage/settings#模块源)中增删源 URL。任何提供合法 JSON 源的 HTTP(S) URL 都可以使用。
+插件从按仓库存储在 IndexedDB 中的模块源列表读取配置。每条源是一个目录 URL 加上验证其签名的 ECDSA 公钥。用户可以在["模块源"设置](../usage/settings#模块源)中增删模块源。任何提供合法已签名源的 HTTP(S) URL 都可以使用。
 
 ## 本地存储
 
@@ -70,15 +69,14 @@ moduleSources: ['https://sync.consensia.cc/modules.json'];
 
 ## 自动更新
 
-启用 `Auto update modules` 后，插件在加载时：
+启用 `Auto update modules` 后，插件在 `pluginInitialized`（所有启用模块加载完成）之后 10 秒检查更新，前提是已安装至少一个模块：
 
-1. 等待 500 毫秒。
-2. 获取所有配置的模块源 URL。
-3. 对每个已安装模块，比较远端版本与本地版本。
-4. 远端版本更新时，排队一个下载。
-5. 等待 sync engine 空闲，然后下载并替换模块文件。
+1. 获取所有配置的模块源 URL。
+2. 对每个已安装模块，比较远端版本与本地版本。
+3. 远端版本更新时，排队一个下载。
+4. 等待 sync engine 空闲，然后下载并替换模块文件。
 
-设备报告离线时跳过更新检查。
+设备报告离线时跳过更新检查；插件更新后的首次加载会完全跳过该检查，并在模块加载前下载模块更新。
 
 只有已安装的模块会被自动更新。新模块必须通过模块管理界面手动安装。
 
@@ -87,12 +85,37 @@ moduleSources: ['https://sync.consensia.cc/modules.json'];
 对不属于官方 monorepo 的模块：
 
 1. 把模块构建为单个带 `integrity`（SHA-256 哈希）的 `.js` 文件。
-2. 在稳定的 URL 托管模块源 JSON 文件（例如 `https://my-modules.example.com/modules.json`）。
-3. 在每个模块 `main` 字段指定的 URL 托管它的 `.js` 文件。
-4. 任何静态托管都可以：JsDelivr、GitHub Releases、Cloudflare Pages 等。
-5. 用户在 **设置 > Sync Engine > 开发 > 模块源** 添加你的模块源 URL。
+2. 生成一对 ECDSA P-256 密钥，把公钥发布给你的用户。
+3. 在稳定的 URL 托管签名后的模块源 JSON 文件（例如 `https://my-modules.example.com/modules.json`）。
+4. 在每个模块 `main` 字段指定的 URL 托管它的 `.js` 文件。
+5. 任何静态托管都可以：JsDelivr、GitHub Releases、Cloudflare Pages 等。
+6. 用户在[模块源](../usage/settings#模块源)添加你的模块源 URL 和公钥。
 
 如果你认为你的模块能让更多人受益，强烈建议把它贡献到 Sync Engine monorepo，见[贡献指南](../usage/contributing#模块贡献)。
+
+### 为模块源签名
+
+用你发布的公钥对应的私钥给目录签名。被签名的载荷是 `{ modules }` 的 JSON 序列化结果，插件验证前重建的正是它：
+
+```ts
+const { privateKey, publicKey } = await crypto.subtle.generateKey(
+  { name: 'ECDSA', namedCurve: 'P-256' },
+  true,
+  ['sign', 'verify'],
+);
+
+const source = { modules };
+const signature = await crypto.subtle.sign(
+  { hash: 'SHA-256', name: 'ECDSA' },
+  privateKey,
+  new TextEncoder().encode(JSON.stringify(source)),
+);
+const signed = { ...source, signature: new Uint8Array(signature).toBase64() };
+
+await Bun.write('modules.json', JSON.stringify(signed, null, 2));
+```
+
+把导出的 `publicKey` 交给你的用户；他们添加源时把它填在源 URL 旁边。
 
 ### 用 `sha256Text` 计算 `integrity`
 

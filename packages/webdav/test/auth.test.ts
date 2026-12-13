@@ -3,6 +3,7 @@ import { testKit } from '@hesprs/sync-engine-sdk/dev';
 import { beforeEach, expect, test } from 'bun:test';
 import { md5 } from 'hash-wasm';
 import { openMemoryDB } from 'uni-kv';
+import type { WebdavDB } from '@';
 import type { DigestInfo } from '@/webdav/auth';
 import type {
 	MaybePromise,
@@ -24,10 +25,10 @@ const CHALLENGE =
 	`Digest realm="${realm}", nonce="abc123", qop="auth,auth-int", ` +
 	'opaque="opaque-token", algorithm=MD5';
 
-const memoryDB = openMemoryDB<
+const memoryDB: WebdavDB = openMemoryDB<
 	Record<string, unknown>,
 	{ authMarker?: string; digest?: DigestInfo }
->('webdav-test');
+>('webdav-test') as never;
 
 type Control = (url: string, params: RequestParam) => MaybePromise<Partial<RequestResponse>>;
 

@@ -2,13 +2,24 @@ import smartMergeBaseTextWrapper from '@/wrapper';
 import { testKit } from '@hesprs/sync-engine-sdk/dev';
 import { beforeEach, expect, test } from 'bun:test';
 import { openMemoryDB } from 'uni-kv';
-import type { StoreAsync } from '@hesprs/sync-engine-sdk';
+import type { IndexedDBStore } from '@hesprs/sync-engine-sdk';
 
 const { bytes, file, fs } = testKit;
 const db = openMemoryDB<{ baseText: string }>('smart-merge-wrapper-test');
 
-function store(): StoreAsync<string> {
-	return db.getStore('baseText') as never;
+function store(): IndexedDBStore<string> {
+	const memoryStore = db.getStore('baseText');
+	const batch: IndexedDBStore<string>['batch'] = (operations) => {
+		const results = operations.flatMap((operation) => {
+			const { key } = operation;
+			if (operation.type === 'get') return [{ key, value: memoryStore.get(key) }];
+			if (operation.type === 'set') memoryStore.set(key, operation.value);
+			else memoryStore.delete(key);
+			return [];
+		});
+		return Promise.resolve(results);
+	};
+	return Object.assign(memoryStore, { batch }) as never;
 }
 
 beforeEach(() => {
@@ -49,9 +60,7 @@ test('delete should remove stored base text', async () => {
 	const remote = fs();
 	const wrapper = smartMergeBaseTextWrapper(remote.fs, store());
 	await store().set('deleted.md', 'base text');
-
 	await wrapper.delete('deleted.md');
-
 	expect(await store().get('deleted.md')).toBeUndefined();
 });
 

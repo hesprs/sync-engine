@@ -4,7 +4,6 @@ import { defineConfig } from 'tsdown';
 import solid from 'unplugin-solid/rolldown';
 
 const buildingPlugin = process.env.BUILD === 'plugin';
-const dtsPass = process.env.PASS === 'dts';
 
 const sharedConfig = defineConfig({
 	deps: { neverBundle: ['obsidian'], onlyBundle: false },
@@ -37,19 +36,18 @@ const pluginConfig = defineConfig({
 	outputOptions: { codeSplitting: false },
 	// Fixes SolidJS cannot attach eventListeners to elements existing on another window
 	plugins: [solid({ solid: { delegateEvents: false } })],
-	target: 'es2024',
+	target: ['es2022', 'chrome98'],
 });
 
-const sdkConfig = defineConfig({
-	...sharedConfig,
-	clean: dtsPass,
-	dts: dtsPass ? { tsc: { eager: true } } : false,
-	entry: {
-		dev: 'src/sdk/dev.ts',
-		index: 'src/sdk/index.ts',
-		'tsdown-plugin': 'src/sdk/tsdown-plugin.ts',
-	},
-	unbundle: !dtsPass,
-});
+const sdkEntry = {
+	dev: 'src/sdk/dev.ts',
+	index: 'src/sdk/index.ts',
+	'tsdown-plugin': 'src/sdk/tsdown-plugin.ts',
+};
+
+const sdkConfig = defineConfig([
+	{ ...sharedConfig, clean: true, dts: { dtsOnly: true, generator: 'tsrs' }, entry: sdkEntry },
+	{ ...sharedConfig, clean: false, dts: false, entry: sdkEntry, unbundle: true },
+]);
 
 export default buildingPlugin ? pluginConfig : sdkConfig;

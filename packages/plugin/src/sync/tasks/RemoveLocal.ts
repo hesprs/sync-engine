@@ -5,7 +5,7 @@ export default class RemoveLocal extends BaseTask<WithLocalStat> {
 	async exec() {
 		const { key, localFs, record } = this;
 		await localFs.delete(key);
-		await record.delete(key);
+		record.delete(key);
 	}
 	readonly name = 'removeLocal';
 }

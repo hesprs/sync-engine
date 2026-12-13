@@ -10,7 +10,7 @@ Sync Engine uses a native Obsidian settings page to manage executable modules fr
 - an icon button that opens a menu with the **Show installed only** toggle, **Install module from file**, **Install module from code**, and **Refresh sources**;
 - a Solid.js module-card grid.
 
-Module source URLs are edited separately on **Settings > Sync Engine > Development > Module sources**. Returning to Module management creates a new source snapshot and refreshes the catalog.
+Module sources (URL and public key) are edited separately in [Module sources](../usage/settings#module-sources). Returning to Module management creates a new source snapshot and refreshes the catalog.
 
 The search field uses Obsidian's `SearchComponent`. An empty query sorts modules alphabetically by module ID. A non-empty query uses `prepareFuzzySearch()` against module names and descriptions, then sorts by match score and module ID.
 

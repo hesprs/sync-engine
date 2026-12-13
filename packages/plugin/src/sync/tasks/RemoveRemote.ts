@@ -5,7 +5,7 @@ export default class RemoveRemote extends BaseTask<WithRemoteStat> {
 	async exec() {
 		const { remoteFs, record, key } = this;
 		await remoteFs.delete(key);
-		await record.delete(key);
+		record.delete(key);
 	}
 	readonly name = 'removeRemote';
 }

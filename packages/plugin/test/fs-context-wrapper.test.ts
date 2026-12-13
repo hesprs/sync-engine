@@ -4,10 +4,10 @@ import { beforeEach, expect, test } from 'bun:test';
 import { openMemoryDB } from 'uni-kv';
 import type { Fs } from '@/fs';
 import type { FileStat, Stat } from '@/types';
-import type { DatabaseSync, StoreSync } from 'uni-kv';
+import type { MemoryDBDatabase, StoreSync } from 'uni-kv';
 
 const { bytes, file, folder, fs, stream } = testKit;
-type ContextMemoryDB = DatabaseSync<
+type ContextMemoryDB = MemoryDBDatabase<
 	{ localStatContext: Stat; remoteStatContext: Stat },
 	{ lastLocalContextUid: string; lastRemoteContextUid: string }
 >;

@@ -113,7 +113,7 @@ export default class VaultFs implements RootFs {
 	}
 
 	mkdir(key: string): Promise<void> {
-		return this.request(key, { method: 'MKDIR' });
+		return this.request(key, { method: 'MKDIR' }); // DataAdapter.mkdir is recursive
 	}
 
 	exists(key: string) {
@@ -146,7 +146,7 @@ export default class VaultFs implements RootFs {
 						isDir: true,
 						key: p,
 						meta: () =>
-							this.request(key, { method: 'STAT' }).then(({ mtime, ctime }) => ({
+							this.request(p, { method: 'STAT' }).then(({ mtime, ctime }) => ({
 								ctime: String(ctime),
 								mtime: String(mtime),
 							})),

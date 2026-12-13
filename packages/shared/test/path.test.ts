@@ -49,12 +49,10 @@ test('parses urls', () => {
 	expect(parseUrl('https://example.com/a b?x=a b#frag ment')).toBe(
 		'https://example.com/a%20b?x=a%20b#frag%20ment',
 	);
-	expect(() => parseUrl('Notes/a b.md')).toThrow('Invalid URL Notes/a b.md');
+	expect(parseUrl('Notes/a b.md')).toBeUndefined();
 	expect(parseUrl('Notes/a b.md', true)).toBe('Notes/a%20b.md');
 	expect(parseUrl('/remote.php/dav/a?b.md', true)).toBe('/remote.php/dav/a%3Fb.md');
-	expect(() => parseUrl('https://example.com/%E3%83')).toThrow(
-		'Invalid URL https://example.com/%E3%83',
-	);
+	expect(parseUrl('https://example.com/%E3%83')).toBe('https://example.com/%E3%83');
 });
 
 test('formats urls', () => {

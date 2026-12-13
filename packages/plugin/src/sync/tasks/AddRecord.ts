@@ -3,9 +3,9 @@ import type { WithBothStats } from './interface';
 import type { RecordStat, Stat } from '@/types';
 
 export default class AddRecord extends BaseTask<WithBothStats> {
-	async exec() {
+	exec() {
 		const { record, key, local, remote } = this;
-		await record.set(key, toRecordStat(local, remote));
+		record.set(key, toRecordStat(local, remote));
 	}
 	readonly name = 'addRecord';
 }

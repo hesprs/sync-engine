@@ -1,4 +1,4 @@
-import { reactivelyValidate } from '@/settings/utils';
+import { validateOnType } from '@/settings/utils';
 import { sha256Text } from '@repo/shared/crypto';
 import { formatUrl, parseUrl } from '@repo/shared/path';
 import { App, Modal, Setting, TextAreaComponent, TextComponent } from 'obsidian';
@@ -71,16 +71,12 @@ export default class ModuleEditorModal extends Modal {
 				updated[key] = trimmed;
 			});
 		const validateUrl = (text: TextComponent, key: 'readme' | 'source') =>
-			reactivelyValidate<string>({
+			validateOnType<string>({
 				format: formatUrl,
 				onSave: (value) => (updated[key] = value),
 				parse: (value) => {
 					if (!value.trim()) return '';
-					try {
-						return parseUrl(value);
-					} catch {
-						// Return undefined
-					}
+					return parseUrl(value);
 				},
 				text,
 			});

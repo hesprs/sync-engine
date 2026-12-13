@@ -1,4 +1,4 @@
-import rcloneS3Timestamp from '@';
+import rcloneS3Timestamp from '@/rclone-s3-timestamp';
 import { testKit } from '@hesprs/sync-engine-sdk/dev';
 import { expect, test } from 'bun:test';
 import type { RemoteRequestMiddlewareEntry, Request } from '@hesprs/sync-engine-sdk';

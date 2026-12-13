@@ -4,14 +4,15 @@ import { checkConnection } from '@/s3/check-connection';
 import S3Fs from '@/s3/fs';
 import { sigv4Middleware } from '@/s3/sigv4';
 import s3Setting from '@/setting';
+import { DEFAULT_SETTINGS, validation } from '@/validation';
 import { digOriginal, prefixWrapper } from '@hesprs/sync-engine-sdk';
-import type { UrlStyle } from '@/s3/sigv4';
 import type { S3Translations } from '@/setting';
+import type { S3Settings } from '@/validation';
 import type {
 	Binary,
 	Context,
-	DatabaseSync,
 	FsWrapperEntry,
+	MemoryDBDatabase,
 	ObsidianLanguageCode,
 	OptimizerEntry,
 	RemoteFsEntry,
@@ -25,22 +26,15 @@ import type {
 } from '@hesprs/sync-engine-sdk';
 import type { App } from 'obsidian';
 
-export type S3Settings = {
-	endpoint: string;
-	region: string;
-	accessKeyId: string;
-	secretAccessKey: string;
-	sessionToken: { enabled: boolean; value: string };
-	bucket: string;
-	urlStyle: UrlStyle;
-	prefix: string;
-	proxyUrl: { enabled: boolean; value: string };
-};
-
-export type S3DB = DatabaseSync<Record<string, unknown>, { s3Key?: Binary; s3KeyMarker?: string }>;
+export type S3DB = MemoryDBDatabase<
+	Record<string, unknown>,
+	{ s3Key?: Binary; s3KeyMarker?: string }
+>;
 
 export default class S3 {
 	private readonly cleanup: Array<() => void> = [];
+	readonly moduleSettings = DEFAULT_SETTINGS;
+	declare settings: Settings;
 
 	constructor(
 		private readonly ctx: SelectFromContext<{
@@ -61,19 +55,15 @@ export default class S3 {
 		ctx.registerI18n('ru', ru);
 	}
 
-	readonly moduleSettings: S3Settings = {
-		accessKeyId: '',
-		bucket: '',
-		endpoint: '',
-		prefix: '/',
-		proxyUrl: { enabled: false, value: '' },
-		region: 'us-east-1',
-		secretAccessKey: '',
-		sessionToken: { enabled: false, value: '' },
-		urlStyle: 'virtualHosted',
+	readonly loadSettings = (data: Record<string, unknown>) => {
+		for (const key of Object.keys(this.moduleSettings)) {
+			const inData = data[key];
+			if (inData === undefined) continue;
+			const validated = validation[key as keyof S3Settings](inData);
+			if (validated !== undefined)
+				this.moduleSettings[key as keyof S3Settings] = validated as never;
+		}
 	};
-
-	declare settings: Settings;
 
 	readonly start = () => {
 		const {

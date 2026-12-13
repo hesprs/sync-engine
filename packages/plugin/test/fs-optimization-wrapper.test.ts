@@ -9,9 +9,7 @@ const { bytes, deferred, file, flush, folder, fs, stream } = testKit;
 
 async function flushOptimization() {
 	await flush();
-	await new Promise<void>((resolve) => {
-		window.setTimeout(resolve, 0);
-	});
+	await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
 	await flush();
 }
 

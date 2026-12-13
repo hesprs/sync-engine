@@ -13,7 +13,7 @@ export function normalizeBaseDir(path: string): string {
 }
 // #endregion ======================================================================
 
-// #region File key potations
+// #region File key operations
 export function dirname(key: string) {
 	if (key === '/') return '/';
 	if (key.endsWith('/')) key = key.slice(0, -1);
@@ -41,6 +41,15 @@ export function isSub(parent: string, sub: string, include = false) {
 export function isFolder(key: string) {
 	return key.endsWith('/');
 }
+
+export function recursiveKeys(key: string): Array<string> {
+	const keys: Array<string> = [];
+	while (key !== '/') {
+		keys.push(key);
+		key = dirname(key);
+	}
+	return keys.reverse();
+}
 // #endregion ======================================================================
 
 // #region URL
@@ -61,12 +70,14 @@ export function encodeUrlPart(part: string) {
 function encodePath(value: string, delimiter = '/') {
 	return value.split(delimiter).map(encodeUrlPart).join(delimiter);
 }
-export function parseUrl(value: string, tolerateNonUrl = false): string {
+export function parseUrl(value: string): string | undefined;
+export function parseUrl(value: string, tolerateNonUrl: true): string;
+export function parseUrl(value: string, tolerateNonUrl = false): string | undefined {
 	let url: URL;
 	try {
 		url = new URL(value);
 	} catch {
-		if (!tolerateNonUrl) throw new Error(`Invalid URL ${value}`);
+		if (!tolerateNonUrl) return;
 		return encodePath(value);
 	}
 	const { pathname, search, hash, protocol } = url;
@@ -79,11 +90,6 @@ export function parseUrl(value: string, tolerateNonUrl = false): string {
 					.join('&')}`
 			: ''
 	}${hash ? `#${encodeUrlPart(hash.slice(1))}` : ''}`;
-	try {
-		decodeURIComponent(encodedRest);
-	} catch {
-		throw new Error(`Invalid URL ${value}`);
-	}
 	// URL makes the hostname punycode, so take it raw.
 	const hostname = /^[^:]+:\/\/(?<hostname>[^/?#]*)/u.exec(value)?.groups?.hostname ?? '';
 	return `${protocol}//${hostname.toLowerCase()}${encodedRest}`;

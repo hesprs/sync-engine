@@ -1,10 +1,11 @@
 import { openMemoryDB } from 'uni-kv';
+import type { S3DB } from '@';
 import type { Binary, StringKV } from '@hesprs/sync-engine-sdk';
 
-export const memoryDB = openMemoryDB<
+export const memoryDB: S3DB = openMemoryDB<
 	Record<string, unknown>,
 	{ s3Key?: Binary; s3KeyMarker?: string }
->('s3-test');
+>('s3-test') as never;
 
 export const emptyBinary: Binary = new Uint8Array(0);
 

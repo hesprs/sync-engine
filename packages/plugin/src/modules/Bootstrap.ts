@@ -33,7 +33,7 @@ import type {
 	RemoteRequestMiddlewareEntry,
 	TriggerEntry,
 } from './Registrar';
-import type { Events, Translations } from '@';
+import type { Events, Settings, Translations } from '@';
 import type { FileTreeTranslations } from '@/components/file-tree';
 import type { BatchOptimizer } from '@/fs';
 import type { ControlsSettingTranslations } from '@/settings/controls';
@@ -43,16 +43,16 @@ import type { HeadSettingTranslations } from '@/settings/head';
 import type { MiscellaneousSettingTranslations } from '@/settings/miscellaneous';
 import type { ModulesTranslations } from '@/settings/module-management';
 import type { Stat, StringKV, TogglableValue } from '@/types';
-import type { App, SecretStorage } from 'obsidian';
+import type { App, Plugin, SecretStorage } from 'obsidian';
 import type { Ref } from 'synthkernel';
-import type { DatabaseSync } from 'uni-kv';
+import type { MemoryDBDatabase } from 'uni-kv';
 
-export type CustomHeaders = Array<{ type: 'plaintext' | 'secret'; value: string; key: string }>;
-export type ExistingMemoryDB = DatabaseSync<
+export type CustomHeader = Array<{ type: 'plaintext' | 'secret'; value: string; key: string }>;
+type ExistingMemoryDB = MemoryDBDatabase<
 	{ localContext20000: Stat; remoteContext10000: Stat; remoteContext20000: Stat },
 	{
 		localContext20000Marker: string;
-		remoteContext10000Marker?: string;
+		remoteContext10000Marker: string;
 		remoteContext20000Marker: string;
 	}
 >;
@@ -88,13 +88,18 @@ export default class Bootstrap {
 	declare readonly settings: {
 		// See below
 		// maxMemoryConsumption: TogglableValue;
+		stateVersion: string;
 		maxRequestConcurrency: TogglableValue;
 		minRequestInterval: TogglableValue;
 		realtimeSyncFastMode: boolean;
 		asymmetricStorage: boolean;
-		customHeaders: CustomHeaders;
+		customHeaders: CustomHeader;
 		confirmDeleteInAutoSync: boolean;
 		confirmTasksInSync: boolean;
+	};
+	declare readonly events: {
+		pluginInitialized: { plugin: Plugin; isUpdated: boolean };
+		settingsLoaded: Settings;
 	};
 
 	constructor(
@@ -353,7 +358,7 @@ export default class Bootstrap {
 	readonly dispose = () => this.cleanupCallbacks.splice(0).forEach((cb) => cb());
 }
 
-function synthesizeHeaders(headers: CustomHeaders, secret: SecretStorage): StringKV {
+function synthesizeHeaders(headers: CustomHeader, secret: SecretStorage): StringKV {
 	return Object.fromEntries(
 		headers.map(({ key, type, value }) => {
 			if (type === 'plaintext') return [key, value];

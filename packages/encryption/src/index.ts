@@ -1,7 +1,9 @@
 import { en, ru, zh, zhTW } from '@/i18n';
 import encryptionSetting from '@/setting';
+import { DEFAULT_SETTINGS, validation } from '@/validation';
 import encryptionWrapper from '@/wrapper';
 import type { EncryptionTranslations } from '@/setting';
+import type { EncryptionSettings } from '@/validation';
 import type { EncryptionDB } from '@/wrapper';
 import type {
 	Context,
@@ -14,15 +16,9 @@ import type {
 } from '@hesprs/sync-engine-sdk';
 import type { App } from 'obsidian';
 
-export type EncryptionSettings = {
-	enabled: boolean;
-	password: string;
-	// TODO: remove after April 17, 2027
-	legacyEndpoint?: string;
-};
-
 export default class Encryption {
 	private readonly cleanup: Array<() => void> = [];
+	readonly moduleSettings = DEFAULT_SETTINGS;
 
 	constructor(
 		private readonly ctx: SelectFromContext<{
@@ -40,7 +36,15 @@ export default class Encryption {
 		ctx.registerI18n('zh-TW', zhTW);
 	}
 
-	moduleSettings: EncryptionSettings = { enabled: false, password: '' };
+	readonly loadSettings = (data: Record<string, unknown>) => {
+		for (const key of Object.keys(this.moduleSettings)) {
+			const inData = data[key];
+			if (inData === undefined) continue;
+			const validated = validation[key as keyof EncryptionSettings](inData);
+			if (validated !== undefined)
+				this.moduleSettings[key as keyof EncryptionSettings] = validated as never;
+		}
+	};
 
 	readonly start = () => {
 		const { app, memoryDB, registerRemoteFsWrapper, registerSetting, translate } = this.ctx;

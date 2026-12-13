@@ -11,5 +11,6 @@ export default defineConfig({
 	outputOptions: { codeSplitting: false },
 	platform: 'browser',
 	plugins: [syncEngineModule(moduleCatalog)],
+	target: ['es2022', 'chrome98'],
 	treeshake: { manualPureFunctions: ['Mutex'] }, // Removes the dead Mutexes in hash-wasm
 });

@@ -13,9 +13,9 @@ import type { MergeOptions } from '@/utils/merge';
 import type {
 	Binary,
 	ConflictResolver,
-	DatabaseAsync,
 	FileStat,
 	Fs,
+	IndexedDBDatabase,
 	StringKV,
 } from '@hesprs/sync-engine-sdk';
 
@@ -26,7 +26,7 @@ const REGRET_ERROR = new Error(REGRET_ERROR_MESSAGE);
 
 export default function smartMergeResolver(
 	mergeOptions: MergeOptions,
-	db: DatabaseAsync<SmartMergeStoreSchema, SmartMergeStoreMeta>,
+	db: IndexedDBDatabase<SmartMergeStoreSchema, SmartMergeStoreMeta>,
 	getNamespace: (localFs?: Fs, remoteFs?: Fs) => string,
 ): ConflictResolver {
 	return async ({ local, remote, key, localFs, remoteFs, record }) => {
@@ -80,7 +80,7 @@ export default function smartMergeResolver(
 				store.get(key),
 			]);
 			if (binaryEquals(localBuffer, remoteBuffer)) {
-				await record.set(key, { isDir: false, local: local.uid, remote: remote.uid });
+				record.set(key, { isDir: false, local: local.uid, remote: remote.uid });
 				throw REGRET_ERROR;
 			}
 
@@ -123,7 +123,7 @@ export default function smartMergeResolver(
 			});
 
 		const [localUid, remoteUid] = await Promise.all([write('local'), write('remote')]);
-		await record.set(key, { isDir: false, local: localUid, remote: remoteUid });
+		record.set(key, { isDir: false, local: localUid, remote: remoteUid });
 	};
 }
 

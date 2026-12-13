@@ -23,7 +23,7 @@ export default async function renameAndKeepBothResolver({
 			remoteValue instanceof Uint8Array &&
 			binaryEquals(localValue, remoteValue)
 		) {
-			await record.set(key, { isDir: false, local: local.uid, remote: remote.uid });
+			record.set(key, { isDir: false, local: local.uid, remote: remote.uid });
 			throw REGRET_ERROR;
 		}
 		await (localCanonical ? remoteFs : localFs).move(key, conflictKey);
@@ -49,26 +49,16 @@ export default async function renameAndKeepBothResolver({
 			remote,
 		),
 	]);
-	await record.batch([
-		{
-			key,
-			type: 'set',
-			value: {
-				isDir: false,
-				local: localCanonical ? local.uid : canonicalUid,
-				remote: localCanonical ? canonicalUid : remote.uid,
-			},
-		},
-		{
-			key: conflictKey,
-			type: 'set',
-			value: {
-				isDir: false,
-				local: localCanonical ? conflictUid : local.uid,
-				remote: localCanonical ? remote.uid : conflictUid,
-			},
-		},
-	]);
+	record.set(key, {
+		isDir: false,
+		local: localCanonical ? local.uid : canonicalUid,
+		remote: localCanonical ? canonicalUid : remote.uid,
+	});
+	record.set(conflictKey, {
+		isDir: false,
+		local: localCanonical ? conflictUid : local.uid,
+		remote: localCanonical ? remote.uid : conflictUid,
+	});
 }
 
 function appendConflict(f: string) {

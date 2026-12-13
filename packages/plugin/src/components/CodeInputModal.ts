@@ -21,7 +21,7 @@ export default class CodeInputModal extends Modal {
 	onOpen() {
 		const { translate } = this.ctx;
 		const area = this.contentEl.createEl('textarea', {
-			attr: { placeholder: translate('writeCodeDescription') },
+			attr: { placeholder: translate('writeCodeDescription'), spellcheck: 'false' },
 			cls: 'se-min-h-25vh se-w-100% se-mb-3 se-resize-y',
 		});
 		new Setting(this.contentEl)

@@ -75,7 +75,7 @@ function cacheSegmentPair(stores: EncryptionStores, decrypted: string, encrypted
 }
 
 function cacheLimitedSet(store: StoreSync<string>, key: string, value: string) {
-	if (store.get(key) !== undefined) return;
+	if (store.has(key)) return;
 	const keys = store.keys();
 	if (keys.length >= BASENAME_CACHE_LIMIT) {
 		const oldestKey = keys[0];

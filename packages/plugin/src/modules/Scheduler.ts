@@ -1,6 +1,6 @@
 import { NONE_STRATEGY, prepareGlobMatch } from '@/utils/glob-match';
 import untilTrue from '@/utils/until-true';
-import type { Dispatch } from './EventBus';
+import type { Dispatch, On } from './EventBus';
 import type { SyncStage } from './Observability';
 import type { SyncOptions, SyncTerminateReason } from './Sync';
 import type { Events } from '@';
@@ -14,6 +14,7 @@ const OFFLINE_ERROR = new Error('Device is offline.');
 
 export default class Scheduler {
 	private readonly pendingRequests: Array<SyncRequest> = [];
+	private readonly cleanupCallbacks: Array<() => void> = [];
 	private isScheduling = false;
 	private lastSyncAt = 0;
 	private realtimeSyncTimer?: number;
@@ -29,8 +30,46 @@ export default class Scheduler {
 			app: App;
 			isIdle: Ref<boolean>;
 			dispatch: Dispatch<Events>;
+			on: On<Events>;
 		},
-	) {}
+	) {
+		this.cleanupCallbacks.push(
+			ctx.on('pluginInitialized', () => {
+				const { app, registerEvent } = ctx;
+				const { workspace, vault } = app;
+				const { scheduledSync, startupSync } = this.settings;
+				workspace.onLayoutReady(() => {
+					registerEvent(vault.on('create', this.onChange));
+					registerEvent(vault.on('delete', this.onChange));
+					registerEvent(vault.on('modify', this.onChange));
+					registerEvent(vault.on('rename', this.onChange));
+				});
+				window.addEventListener('focus', this.onFocus);
+				document.addEventListener('visibilitychange', this.onFocus);
+				const schedule = () => {
+					if (scheduledSync.enabled) this.startScheduledSync();
+				};
+				if (startupSync.enabled)
+					this.startupSyncTimer = window.setTimeout(() => {
+						void this.requestSync('startup').finally(schedule);
+					}, startupSync.value);
+				else schedule();
+				this.cleanupCallbacks.push(() => {
+					window.removeEventListener('focus', this.onFocus);
+					document.removeEventListener('visibilitychange', this.onFocus);
+					if (this.realtimeSyncTimer) {
+						window.clearTimeout(this.realtimeSyncTimer);
+						this.realtimeSyncTimer = undefined;
+					}
+					if (this.startupSyncTimer) {
+						window.clearTimeout(this.startupSyncTimer);
+						this.startupSyncTimer = undefined;
+					}
+					this.stopScheduledSync();
+				});
+			}),
+		);
+	}
 
 	declare settings: {
 		startupSync: TogglableValue;
@@ -58,45 +97,6 @@ export default class Scheduler {
 			this.pendingRequests.push({ resolve, trigger });
 			void this.scheduleFlush();
 		});
-	};
-
-	start = () => {
-		const { workspace, vault } = this.ctx.app;
-		workspace.onLayoutReady(() => {
-			this.ctx.registerEvent(vault.on('create', this.onChange));
-			this.ctx.registerEvent(vault.on('delete', this.onChange));
-			this.ctx.registerEvent(vault.on('modify', this.onChange));
-			this.ctx.registerEvent(vault.on('rename', this.onChange));
-		});
-		window.addEventListener('focus', this.onFocus);
-		document.addEventListener('visibilitychange', this.onFocus);
-		const { scheduledSync, startupSync } = this.settings;
-		const schedule = () => {
-			if (scheduledSync.enabled) this.startScheduledSync();
-		};
-		if (startupSync.enabled)
-			this.startupSyncTimer = window.setTimeout(() => {
-				void this.requestSync('startup').finally(schedule);
-			}, startupSync.value);
-		else schedule();
-	};
-
-	dispose = () => {
-		window.removeEventListener('focus', this.onFocus);
-		document.removeEventListener('visibilitychange', this.onFocus);
-		while (this.pendingRequests.length > 0) {
-			const request = this.pendingRequests.shift();
-			request?.resolve({ result: 'cancelled' });
-		}
-		if (this.realtimeSyncTimer) {
-			window.clearTimeout(this.realtimeSyncTimer);
-			this.realtimeSyncTimer = undefined;
-		}
-		if (this.startupSyncTimer) {
-			window.clearTimeout(this.startupSyncTimer);
-			this.startupSyncTimer = undefined;
-		}
-		this.stopScheduledSync();
 	};
 
 	private readonly startScheduledSync = () => {
@@ -145,7 +145,7 @@ export default class Scheduler {
 	private readonly scheduleFlush = async () => {
 		if (this.pendingRequests.length === 0 || this.isScheduling) return;
 		this.isScheduling = true;
-		await untilTrue(this.ctx.isIdle, 'stop');
+		await untilTrue(this.ctx.isIdle, true);
 		this.ctx.isIdle(false);
 		void this.flush();
 		this.isScheduling = false;
@@ -162,9 +162,17 @@ export default class Scheduler {
 		for (const request of batch) request.resolve(result);
 	};
 
-	root = {
+	readonly root = {
 		requestSync: this.requestSync,
 		startScheduledSync: this.startScheduledSync,
 		stopScheduledSync: this.stopScheduledSync,
+	};
+
+	readonly dispose = () => {
+		this.cleanupCallbacks.splice(0).forEach((fn) => fn());
+		while (this.pendingRequests.length > 0) {
+			const request = this.pendingRequests.shift();
+			request?.resolve({ result: 'cancelled' });
+		}
 	};
 }

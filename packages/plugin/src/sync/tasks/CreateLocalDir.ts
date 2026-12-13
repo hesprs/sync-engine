@@ -5,7 +5,7 @@ export default class CreateLocalDir extends BaseTask<WithRemoteFolderStat> {
 	async exec() {
 		const { localFs, key, remote, record } = this;
 		await localFs.mkdir(key, remote);
-		await record.set(key, { isDir: true });
+		record.set(key, { isDir: true });
 	}
 	readonly name = 'createLocalDir';
 }

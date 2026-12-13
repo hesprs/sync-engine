@@ -1,8 +1,8 @@
-import { reactivelyValidate, settingEntry as s } from '@hesprs/sync-engine-sdk';
+import { settingEntry as s, validateOnType } from '@hesprs/sync-engine-sdk';
 import { formatUrl, normalizeBaseDir, parseUrl } from '@repo/shared/path';
 import { SecretComponent } from 'obsidian';
-import type { S3Settings } from '@';
 import type { UrlStyle } from '@/s3/sigv4';
+import type { S3Settings } from '@/validation';
 import type {
 	CallableOrObjectTree,
 	Fragment,
@@ -84,19 +84,13 @@ export default function s3Setting(
 							text.setPlaceholder(translate('endpointPlaceholder')).setValue(
 								formatUrl(settings.endpoint),
 							);
-							reactivelyValidate<string>({
+							validateOnType<string>({
 								format: formatUrl,
 								onSave: (value) => {
 									settings.endpoint = value;
 									void saveSettings();
 								},
-								parse: (value) => {
-									try {
-										return parseUrl(value);
-									} catch {
-										// Return undefined
-									}
-								},
+								parse: parseUrl,
 								text,
 							});
 						});
@@ -226,7 +220,7 @@ export default function s3Setting(
 								text.setPlaceholder(translate('proxyUrlPlaceholder')).setValue(
 									formatUrl(settings.proxyUrl.value),
 								);
-								reactivelyValidate<string>({
+								validateOnType<string>({
 									format: formatUrl,
 									onSave: (value) => {
 										settings.proxyUrl.value = value;
@@ -234,11 +228,7 @@ export default function s3Setting(
 									},
 									parse: (value) => {
 										if (!value.trim()) return '';
-										try {
-											return parseUrl(value);
-										} catch {
-											// Return undefined
-										}
+										return parseUrl(value);
 									},
 									text,
 								});

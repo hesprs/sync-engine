@@ -1,13 +1,15 @@
 import 'tsdown/client';
-import { bearerMiddleware, TokenManager } from './gdrive/auth';
-import checkConnection from './gdrive/check-connection';
-import GdriveFs from './gdrive/fs';
-import { en, ru, zh, zhTW } from './i18n';
-import gdriveSetting from './setting';
-import styles from './styles.css?inline';
+import { bearerMiddleware, TokenManager } from '@/gdrive/auth';
+import checkConnection from '@/gdrive/check-connection';
+import GdriveFs from '@/gdrive/fs';
+import { en, ru, zh, zhTW } from '@/i18n';
+import gdriveSetting from '@/setting';
+import styles from '@/styles.css?inline';
+import { DEFAULT_SETTINGS, validation } from '@/validation';
 import { digOriginal, prefixWrapper } from '@hesprs/sync-engine-sdk';
-import type { GdriveDB } from './gdrive/fs';
-import type { GdriveTranslations } from './setting';
+import type { GdriveDB } from '@/gdrive/fs';
+import type { GdriveTranslations } from '@/setting';
+import type { GdriveSettings } from '@/validation';
 import type {
 	Context,
 	FsWrapperEntry,
@@ -23,11 +25,11 @@ import type {
 } from '@hesprs/sync-engine-sdk';
 import type { App } from 'obsidian';
 
-export type GdriveSettings = { baseDirectory: string; useTrash: boolean; userId: string };
-
 export default class Gdrive {
 	private readonly cleanup: Array<() => void> = [];
 	private readonly tokenManager: TokenManager;
+	readonly moduleSettings = DEFAULT_SETTINGS;
+	declare settings: Settings;
 
 	constructor(
 		private readonly ctx: SelectFromContext<{
@@ -50,9 +52,15 @@ export default class Gdrive {
 		this.tokenManager = new TokenManager(ctx.app.secretStorage);
 	}
 
-	readonly moduleSettings: GdriveSettings = { baseDirectory: '', useTrash: true, userId: '' };
-
-	declare settings: Settings;
+	readonly loadSettings = (data: Record<string, unknown>) => {
+		for (const key of Object.keys(this.moduleSettings)) {
+			const inData = data[key];
+			if (inData === undefined) continue;
+			const validated = validation[key as keyof GdriveSettings](inData);
+			if (validated !== undefined)
+				this.moduleSettings[key as keyof GdriveSettings] = validated as never;
+		}
+	};
 
 	readonly start = () => {
 		const { moduleSettings, ctx, cleanup, settings, tokenManager } = this;

@@ -209,9 +209,7 @@ export class PendingAuthorization {
 	};
 
 	waitFor = (state: string): Promise<{ code: string }> =>
-		new Promise((resolve, reject) => {
-			this.waiters.set(state, { reject, resolve });
-		});
+		new Promise((resolve, reject) => this.waiters.set(state, { reject, resolve }));
 
 	cancel = (state: string): void => {
 		const waiter = this.waiters.get(state);

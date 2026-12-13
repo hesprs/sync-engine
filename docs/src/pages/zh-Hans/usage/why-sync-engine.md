@@ -15,7 +15,7 @@
 - **[Self-hosted LiveSync](https://github.com/vrtmrz/obsidian-livesync)** 和 **[Fast Note Sync](https://github.com/haierkeys/obsidian-fast-note-sync)** 提供基于服务器的实时同步。如果你愿意搭建自己的服务器，它们工作得很好。
 - **[Relay](https://github.com/No-Instructions/Relay)** 是托管的中继服务。方便，但你的笔记要经过你无法控制的基础设施。
 
-Sync Engine 填补的空档是：你想自己选择存储；你希望插件保持轻量，用不到的功能不被打包进来；你想要高度优化的同步，不比自建服务器慢。
+如果你想要自己选择存储，希望插件不打包用不到的功能、保持轻量，想要高度优化、不比自建服务器慢的同步，那么 Sync Engine 适合你。
 
 ## 功能
 
@@ -62,6 +62,7 @@ Sync Engine 核心提供保证扩展性和性能所需的必要功能：
 
 - [加密](../deep-dive/modules/encryption)：精心设计的加密，为跨后端同步特别强化了安全性。
 - [智能合并](../deep-dive/modules/smart-merge)：由递归三方合并驱动的冲突解决策略。
+- [CLI 命令](../deep-dive/modules/cli-commands)：在 Obsidian CLI 上注册 Sync Engine 命令。
 
 **翻译**：
 

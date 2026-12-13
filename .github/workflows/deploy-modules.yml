@@ -41,3 +41,5 @@ jobs:
 
       - name: Deploy modules
         run: bun scripts/deploy-modules.ts
+        env:
+          MODULES_SIGNING_KEY: ${{ secrets.MODULES_SIGNING_KEY }}

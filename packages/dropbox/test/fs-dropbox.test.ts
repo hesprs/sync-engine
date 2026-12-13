@@ -27,10 +27,7 @@ function binary(value: Binary, status = 200): Partial<RequestResponse> {
 }
 
 async function until(condition: () => boolean) {
-	while (!condition())
-		await new Promise<undefined>((resolve) => {
-			setTimeout(resolve, 0);
-		});
+	while (!condition()) await new Promise<undefined>((resolve) => setTimeout(resolve, 0));
 }
 
 /** Answers a finish_batch_v2 request with per-entry flat success metadata named by session id. */
@@ -244,10 +241,7 @@ test('holds the closing append until every data append is acknowledged', async (
 		}),
 		file('big.bin', { size: total }),
 	);
-	const settle = () =>
-		new Promise<undefined>((resolve) => {
-			setTimeout(resolve, 0);
-		});
+	const settle = () => new Promise<undefined>((resolve) => setTimeout(resolve, 0));
 	await settle();
 	const appendCalls = () => calls.filter((call) => call.url === APPEND_URL);
 	expect(appendCalls().length).toBe(2);
@@ -628,7 +622,7 @@ test('batchDelete fires 1000-entry chunks concurrently and maps results across c
 	first.resolve(
 		json({
 			'.tag': 'complete',
-			entries: Array.from({ length: 1000 }, () => ({ '.tag': 'success' })),
+			entries: new Array<{ '.tag': string }>(1000).fill({ '.tag': 'success' }),
 		}),
 	);
 	second.resolve(
@@ -766,7 +760,7 @@ test('batchMkdir fires 10000-path chunks concurrently and maps results across ch
 	first.resolve(
 		json({
 			'.tag': 'complete',
-			entries: Array.from({ length: 10_000 }, () => ({ '.tag': 'success' })),
+			entries: new Array<{ '.tag': string }>(10_000).fill({ '.tag': 'success' }),
 		}),
 	);
 	second.resolve(

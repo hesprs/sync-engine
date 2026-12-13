@@ -24,7 +24,7 @@ export default function App(props: {
 }) {
 	const t = props.ctx.translate;
 	const [sourceModules, setSourceModules] = createSignal<Array<AugmentedModuleMeta>>([]);
-	const [installedModules, setInstalledModules] = createSignal(props.ctx.discoveredModules, {
+	const [installedModules, setInstalledModules] = createSignal(props.ctx.modules, {
 		equals: () => false,
 	});
 	const [loadedIds, setLoadedIds] = createSignal(new Set<string>());
@@ -39,7 +39,7 @@ export default function App(props: {
 
 	const syncSnapshots = () => {
 		if (props.isUnmounted()) return;
-		setInstalledModules(props.ctx.discoveredModules);
+		setInstalledModules(props.ctx.modules);
 		setLoadedIds(new Set(props.ctx.loadedModules.keys()));
 	};
 

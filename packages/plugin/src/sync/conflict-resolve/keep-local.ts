@@ -10,5 +10,5 @@ export default async function keepLocalResolver({
 }: ConflictResolverPayload) {
 	const uid = await pipe({ from: localFs, key, stat: local, to: remoteFs });
 	if (!uid) return;
-	await record.set(key, { isDir: false, local: local.uid, remote: uid });
+	record.set(key, { isDir: false, local: local.uid, remote: uid });
 }

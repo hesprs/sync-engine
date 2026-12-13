@@ -55,9 +55,9 @@ function reserveMemory(state: MemoryControlSharedState, stat: FileStat) {
 		return Promise.resolve();
 	}
 
-	return new Promise<void>((resolve) => {
-		insertHangingOperation(state, { priority: stat.size, resume: () => resolve(), size });
-	});
+	return new Promise<void>((resolve) =>
+		insertHangingOperation(state, { priority: stat.size, resume: () => resolve(), size }),
+	);
 }
 
 function releaseMemory(state: MemoryControlSharedState, stat: FileStat) {

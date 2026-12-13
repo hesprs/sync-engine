@@ -5,7 +5,7 @@ import { collectStreamToBinary } from '@repo/shared/binary';
 import { getStatus } from '@repo/shared/error';
 import normalizeEtag from '@repo/shared/normalize-etag';
 import parseXML from '@repo/shared/parse-xml';
-import { dirname, formatUrl, normalizeKey, parseUrl, stripEndSlash } from '@repo/shared/path';
+import { formatUrl, normalizeKey, parseUrl, recursiveKeys, stripEndSlash } from '@repo/shared/path';
 import createRangeReadStream from '@repo/shared/read-stream';
 import parseTimestamp from '@repo/shared/timestamp';
 import type {
@@ -77,15 +77,6 @@ function isSuccessStatus(status: string | undefined) {
 
 function asArray<T>(value: T | Array<T>) {
 	return Array.isArray(value) ? value : [value];
-}
-
-function getRecursiveKeys(key: string) {
-	const keys: Array<string> = [];
-	while (key !== '/') {
-		keys.push(key);
-		key = dirname(key);
-	}
-	return keys.reverse();
 }
 
 /**
@@ -160,21 +151,24 @@ export default class WebdavFs implements RootFs {
 	) {
 		const depth = params.depth ?? '0';
 		const url = 'url' in params ? params.url : buildUrl(this.endpoint, params.key);
-		const response = await this.requestOrThrow(url, {
+		const {
+			headers: { link },
+			text,
+		} = await this.requestOrThrow(url, {
 			body: this.propfindBody,
 			contentType: 'application/xml',
 			headers: { Depth: depth },
 			method: 'PROPFIND',
 		});
-		const parsed = parseXML<WebDAVMultistatus>(response.text());
+		const parsed = parseXML<WebDAVMultistatus>(text());
 		const items = asArray(parsed.multistatus.response);
-
 		// Handle pagination
-		const linkHeader = response.headers.link || response.headers.Link;
-		if (!linkHeader) return items;
-		const nextLink = extractNextLink(linkHeader);
+		if (!link) return items;
+		const nextLink = extractNextLink(link);
 		if (!nextLink) return items;
-		items.push(...(await this.propfind({ depth, url: parseUrl(nextLink) })));
+		const parsedUrl = parseUrl(nextLink);
+		if (!parsedUrl) return items;
+		items.push(...(await this.propfind({ depth, url: parsedUrl })));
 		return items;
 	}
 
@@ -332,7 +326,7 @@ export default class WebdavFs implements RootFs {
 	}
 
 	async mkdir(key: string, stat: FolderStat, recursive?: boolean) {
-		const directoryKeys = recursive ? getRecursiveKeys(key) : [key];
+		const directoryKeys = recursive ? recursiveKeys(key) : [key];
 		const { meta, headers } = await this.resolveMeta(stat.meta);
 		for (const directoryKey of directoryKeys)
 			try {

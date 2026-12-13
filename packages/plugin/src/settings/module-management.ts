@@ -24,7 +24,6 @@ export default class ModuleManagement extends SettingPage {
 	}
 
 	hide() {
-		this.cleanup?.();
-		this.containerEl.empty();
+		window.setTimeout(() => this.cleanup?.(), 200); // Obsidian has 200ms animation
 	}
 }

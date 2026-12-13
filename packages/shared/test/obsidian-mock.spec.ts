@@ -3,9 +3,7 @@ import { mock } from 'bun:test';
 
 Object.assign(globalThis, {
 	sleep: (milliseconds: number) =>
-		new Promise<void>((resolve) => {
-			setTimeout(resolve, milliseconds);
-		}),
+		new Promise<void>((resolve) => setTimeout(resolve, milliseconds)),
 	window: globalThis,
 });
 

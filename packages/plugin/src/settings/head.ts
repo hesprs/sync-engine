@@ -1,5 +1,5 @@
 import ModuleManagement from './module-management';
-import { generateEditableList, reactivelyValidate, settingEntry as s } from './utils';
+import { editableList, settingEntry as s, validateOnType } from './utils';
 import { normalizeGlob } from '@/utils/glob-match';
 import { describeError, toError } from '@repo/shared/error';
 import { ExtraButtonComponent, Notice, PluginSettingTab, setTooltip } from 'obsidian';
@@ -11,7 +11,7 @@ import type { ConflictResolverEntry, DeciderEntry, RemoteFsEntry } from '@/modul
 import type { CallableOrObjectTree } from '@/modules/Setting';
 import type { Dispatch } from '@/sdk';
 import type { General, GlobStrategy, MaybePromise, StringKV } from '@/types';
-import type { DatabaseSync } from 'uni-kv';
+import type { MemoryDBDatabase } from 'uni-kv';
 
 const CHECK_CONNECTION_INTERVAL = 10_000;
 
@@ -38,7 +38,7 @@ export type HeadSettingTranslations = {
 	noStrategyConfigured: string;
 };
 
-type CheckConnectionDB = DatabaseSync<General, { lastCheckedFs?: string }>;
+type CheckConnectionDB = MemoryDBDatabase<General, { lastCheckedFs?: string }>;
 
 export default function headSettings(
 	ctx: {
@@ -65,13 +65,13 @@ export default function headSettings(
 		settings,
 		remoteFsRegistry,
 		deciderRegistry,
-		rerenderSettingTab,
 		getCheckConnection,
 		memoryDB,
 		conflictResolverRegistry,
 		matchLabel,
 		speedLabel,
 		dispatch,
+		rerenderSettingTab,
 	} = ctx;
 	return {
 		10: s(() => ({
@@ -174,7 +174,7 @@ export default function headSettings(
 						const name = prettyName?.();
 						if (name) options[key] = name;
 					});
-					return generateEditableList<GlobStrategy>({
+					return editableList<GlobStrategy>({
 						defaultValue: { expr: '', strategy: 'bidirectional' },
 						identifier: 'syncStrategy',
 						items: settings.syncStrategy,
@@ -185,22 +185,20 @@ export default function headSettings(
 									text.setPlaceholder(translate('globPlaceholder')).setValue(
 										item.value.expr,
 									);
-									reactivelyValidate<string>({
+									validateOnType<string>({
 										immediate: true,
 										onSave: (value) => {
 											item.value.expr = value;
+											item.valid = true;
 											save();
 										},
 										parse: (value) => {
 											item.value.expr = value;
 											const normalized = normalizeGlob(value);
-											if (!normalized) {
-												item.valid = false;
-												save();
-												return;
-											}
-											item.valid = true;
-											return normalized;
+											if (normalized) return normalized;
+											if (!item.valid) return;
+											item.valid = false;
+											save();
 										},
 										text,
 									});
@@ -263,7 +261,7 @@ function setupCheckConnection({
 	const possibleClasses = [
 		'se-color-[--color-green]',
 		'se-color-[--color-red]',
-		'se-color-[-text-faint]',
+		'se-color-[--text-faint]',
 		'se-animate-spin',
 	];
 	const setChecking = () => {
@@ -271,7 +269,7 @@ function setupCheckConnection({
 			.extraSettingsEl.firstElementChild;
 		if (!ele) return;
 		ele.removeClasses(possibleClasses);
-		ele.addClass('se-animate-spin', 'se-color-[-text-faint]');
+		ele.addClass('se-animate-spin', 'se-color-[--text-faint]');
 	};
 	const setSuccess = () => {
 		const ele = button.setIcon('check').setDisabled(false).extraSettingsEl.firstElementChild;

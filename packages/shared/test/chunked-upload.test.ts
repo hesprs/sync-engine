@@ -5,9 +5,7 @@ import type { Binary } from '@/binary';
 
 function deferred<T>() {
 	let resolve!: (value: T) => void;
-	const promise = new Promise<T>((res) => {
-		resolve = res;
-	});
+	const promise = new Promise<T>((res) => (resolve = res));
 	return { promise, resolve };
 }
 
@@ -81,16 +79,12 @@ test('limits concurrency to the configured maximum', async () => {
 		value: streamOf([new Uint8Array(8)]),
 	});
 
-	await new Promise<undefined>((resolve) => {
-		setTimeout(resolve, 0);
-	});
+	await new Promise<void>((resolve) => setTimeout(resolve, 0));
 	expect(maxInFlight).toBe(3);
 	expect(resolvers).toHaveLength(3);
 
 	resolvers[0]?.resolve(1);
-	await new Promise<undefined>((resolve) => {
-		setTimeout(resolve, 0);
-	});
+	await new Promise<void>((resolve) => setTimeout(resolve, 0));
 	expect(resolvers).toHaveLength(4);
 
 	for (const [index, resolver] of resolvers.entries()) resolver.resolve(index + 1);
@@ -109,13 +103,11 @@ test('never enqueues a chunk above chunkSize and uploads every byte', async () =
 			uploads.push({ isLast, size: chunk.byteLength });
 			return Promise.resolve(chunk.byteLength);
 		},
-		value: streamOf(
-			Array.from({ length: streamChunks }, () => new Uint8Array(streamChunkSize)),
-		),
+		value: streamOf(new Array<Binary>(streamChunks).fill(new Uint8Array(streamChunkSize))),
 	});
 
 	expect(uploads).toStrictEqual([
-		...Array.from({ length: 7 }, () => ({ isLast: false, size: chunkSize })),
+		...new Array<{ isLast: boolean; size: number }>(7).fill({ isLast: false, size: chunkSize }),
 		{ isLast: true, size: 2 },
 	]);
 	expect(uploaded.reduce((sum, size) => sum + size, 0)).toBe(streamChunks * streamChunkSize);

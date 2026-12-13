@@ -4,7 +4,7 @@ import { describeError, toError } from '@repo/shared/error';
 import { normalizeBaseDir } from '@repo/shared/path';
 import { Modal, Notice, Setting } from 'obsidian';
 import type { TokenManager } from './gdrive/auth';
-import type { GdriveSettings } from '@';
+import type { GdriveSettings } from '@/validation';
 import type {
 	CallableOrObjectTree,
 	Dispatch,
@@ -160,12 +160,7 @@ export default function gdriveSetting(
 							button
 								.setButtonText(translate('connect'))
 								.setCta()
-								.onClick(
-									() =>
-										new Promise<void>((resolve) => {
-											void connectGoogle(resolve);
-										}),
-								),
+								.onClick(() => new Promise<void>((rs) => void connectGoogle(rs))),
 						);
 					},
 					visible: () => !tokenManager.getRefreshToken(),

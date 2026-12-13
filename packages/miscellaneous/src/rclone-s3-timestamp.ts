@@ -21,7 +21,7 @@ import type {
  */
 const MTIME = 'x-amz-meta-mtime';
 
-export default class rcloneS3Timestamp {
+export default class RcloneS3Timestamp {
 	constructor(
 		private readonly ctx: SelectFromContext<{
 			settings: { remoteFs: string };
