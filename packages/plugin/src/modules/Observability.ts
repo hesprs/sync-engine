@@ -339,8 +339,8 @@ export default class Observability {
 
 function translateAction(stage: SyncStage): string {
 	if (stage === 'awaitingConfirmation' || stage === 'walkingRemote' || stage === 'executing')
-		return 'loader-circle';
-	if (stage === 'completed' || stage === 'completedNoop') return 'circle-check';
+		return 'sync-small';
+	if (stage === 'completed' || stage === 'completedNoop') return 'check-small';
 	if (stage === 'failed') return 'x-circle';
 	return 'refresh-cw';
 }
