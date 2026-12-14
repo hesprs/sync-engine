@@ -6,7 +6,7 @@ The Google Drive module registers the `gdrive` remote file system. It stores the
 
 The module adds a **Google Drive** settings group. Configure these settings before selecting Google Drive as the remote file system:
 
-### Connect account / Account connected
+### Connect account
 
 This setting initiates the Google authorization process. Once authorized, the module stores the refresh token securely in Obsidian's secret storage and uses it to obtain short-lived access tokens as needed. The **Disconnect** option revokes the token with Google, removes it from secret storage, clears any cached access tokens, and deletes the stored account identifier.
 

@@ -16,6 +16,11 @@
 | `settingEntry` | Combines a parent setting definition with nested setting definitions. See [Settings and UI](./settings-and-ui#nested-setting-registration). |
 | `validateOnType` | Attaches reactive validation to a setting text input. See [Settings and UI](./settings-and-ui#reactive-input-validation). |
 | `editableList` | Generates an editable list setting definition backed by an ephemeral draft store. See [Settings and UI](./settings-and-ui#editable-lists). |
+| `request` | Base native HTTP request function with a memory-efficient binary body encoder. See [request](./request#request). |
+| `OS` | Platform flags for the current device: `iOS`, `iPadOS`, `Android`, `Android Tablet`, `Linux`, `macOS`, `Windows`. |
+| `chunkSize` | Device-adaptive streaming chunk size in bytes. See [sync](./sync#transfer-utilities). |
+| `concurrency` | Device-adaptive number of concurrent stream chunks. See [sync](./sync#transfer-utilities). |
+| `streamThreshold` | Device-adaptive size threshold in bytes above which transfers stream. See [sync](./sync#transfer-utilities). |
 
 ### `/dev` runtime exports
 
@@ -37,7 +42,7 @@
 | --- | --- |
 | Context | `Context`, `Settings`, `Events`, `Translations`, `SelectFromContext` |
 | Events | `Dispatch`, `On` |
-| Core data | `Binary`, `MaybePromise`, `StringKV`, `Progress`, `FileStat`, `FolderStat`, `Stat`, `StatsMap`, `RecordStat`, `RecordStatsMap` |
+| Core data | `Binary`, `MaybePromise`, `StringKV`, `Progress`, `FileStat`, `FolderStat`, `Stat`, `StatsMap`, `RecordStat`, `RecordStatsMap`, `GlobStrategy` |
 | Filesystem | `RootFs`, `WrappedFs`, `Fs`, `WriteAtom`, `DeleteAtom`, `MoveAtom`, `MkdirAtom`, `InputAtom`, `CustomAtom`, `OutputAtom`, `ListOptions`, `ListReporter`, `OptimizerInput`, `OptimizerOutput`, `BatchOptimizer` |
 | Registration | `FsWrapperEntry`, `RemoteFsEntry`, `RemoteRequestMiddlewareEntry`, `LocalRequestMiddlewareEntry`, `TriggerEntry`, `DeciderEntry`, `OptimizerEntry`, `SettingEntry`, `CallableOrObjectTree`, `LabelDefinition`, `ConflictResolverEntry`, `Request` |
 | Sync | `TaskNames`, `Task`, `AddRecord`, `RemoveRecord`, `Download`, `Upload`, `CreateLocalDir`, `CreateRemoteDir`, `RemoveLocal`, `RemoveRemote`, `MoveLocal`, `MoveRemote`, `ResolveConflict`, `TaskFactory`, `DeciderInput`, `Decider`, `SyncOptions`, `RemoteLister`, `TaskInfo`, `FailedTaskInfo`, `ConflictResolver`, `ConflictResolverPayload`, `SyncTerminateReason` |
@@ -45,9 +50,10 @@
 | Modules | `ModuleMeta`, `AugmentedModuleMeta`, `ModuleSource`, `ModuleSourceConfig`, `ModuleCtor` |
 | Request | `VaultRequest`, `RequestParam`, `RequestResponse` (the response type returned by `Request`) |
 | Internationalization | `ObsidianLanguageCode`, `Fragment`, `Snippet`, `TranslationResource`, `Translate` |
+| Reactivity | `Computed`, `Ref`, `Hook` |
 | Other | `FnVar` |
 
-Internal supporting types can appear in exported signatures but are not standalone root exports. They include `TogglableValue`, `GlobStrategy`, `GlobMatchResult`, `Infras`, `BaseTaskOptions`, `GenericOptions`, `WithRemoteFileStat`, `WithLocalFileStat`, `WithRemoteFolderStat`, `WithLocalFolderStat`, `WithLocalStat`, `WithRemoteStat`, `WithBothStats`, `WithBothFileStats`, `WithNewKey`, `TaskOptionsMap`, `DeleteConfirmReturn`, and `CustomHeader`.
+Internal supporting types can appear in exported signatures but are not standalone root exports. They include `TogglableValue`, `GlobMatchResult`, `Infras`, `BaseTaskOptions`, `GenericOptions`, `WithRemoteFileStat`, `WithLocalFileStat`, `WithRemoteFolderStat`, `WithLocalFolderStat`, `WithLocalStat`, `WithRemoteStat`, `WithBothStats`, `WithBothFileStats`, `WithNewKey`, `TaskOptionsMap`, `DeleteConfirmReturn`, and `CustomHeader`.
 
 ## Settings
 
@@ -124,19 +130,17 @@ These Context members are not commonly used by modules. Explore the source code 
 
 ### UI and Observability
 
-| Member                         | Purpose                                                      |
-| ------------------------------ | ------------------------------------------------------------ |
-| `executionProgress`            | Reactive `Progress` for task execution.                      |
-| `walkProgress`                 | Reactive `Progress` for remote traversal.                    |
-| `syncStage`                    | Reactive current sync stage.                                 |
-| `showProgress()`               | Opens progress UI.                                           |
-| `hideProgress()`               | Hides progress UI.                                           |
-| `getLogs()`                    | Returns formatted current logs.                              |
-| `exportLogs()`                 | Exports logs to vault file.                                  |
-| `setModuleStatus(id, status?)` | Sets the sync icon status badge.                             |
-| `getModuleStatus(id)`          | Returns the current reported `ModuleStatus` for a module ID. |
-| `startScheduledSync()`         | Starts interval sync.                                        |
-| `stopScheduledSync()`          | Stops interval sync.                                         |
+| Member                 | Purpose                                   |
+| ---------------------- | ----------------------------------------- |
+| `executionProgress`    | Reactive `Progress` for task execution.   |
+| `walkProgress`         | Reactive `Progress` for remote traversal. |
+| `syncStage`            | Reactive current sync stage.              |
+| `showProgress()`       | Opens progress UI.                        |
+| `hideProgress()`       | Hides progress UI.                        |
+| `getLogs()`            | Returns formatted current logs.           |
+| `exportLogs()`         | Exports logs to vault file.               |
+| `startScheduledSync()` | Starts interval sync.                     |
+| `stopScheduledSync()`  | Stops interval sync.                      |
 
 ### Core and Host
 
@@ -159,7 +163,9 @@ These Context members are not commonly used by modules. Explore the source code 
 | `saveSettings()` | Persists current `settings`. |
 | `on(key, cb)` | Subscribes to typed SDK event. See [events](./events). |
 | `dispatch(key, payload?)` | Dispatches typed SDK event. See [events](./events). |
-| `isIdle` | SynthKernel `Ref<boolean>` for sync-idle state. |
+| `isSyncing` | SynthKernel `Ref<boolean>`, true while a sync is executing. |
+| `isUpdating` | SynthKernel `Ref<boolean>`, true while modules are installing or updating. |
+| `isBusy` | SynthKernel `Computed<boolean>`, true while syncing or updating. |
 | `translate` | Translates a key from merged resources. See [Settings and UI](./settings-and-ui#internationalization). |
 | `rerenderSettingTab()` | Renders contributed settings again. |
 | `refreshSettingTab()` | Cheap setting page rerender that makes Obsidian reevaluate the visibility of each setting entry. |

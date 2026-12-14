@@ -74,7 +74,7 @@ When `Auto update modules` is enabled, the plugin checks for updates 10 seconds 
 1. Fetches all configured source URLs.
 2. For each installed module, compares the remote version with the local version.
 3. If the remote version is newer, queues a download.
-4. Waits for the sync engine to be idle, then downloads and replaces the module file.
+4. Waits until the sync engine is not busy, then downloads and replaces the module file.
 
 The update check is skipped while the device reports being offline, and it is skipped entirely on the first load after a plugin update. On that load, module updates are downloaded before modules load.
 

@@ -800,6 +800,14 @@ type Ref<T> = {
   unsubscribe: (func: RefMatchingFunc<T>) => void;
   clear: () => void;
 };
+type HookMatchingFunc<Args extends GeneralArray> = (...args: Args) => unknown;
+type GeneralArray = ReadonlyArray<unknown>;
+type Hook<Args extends GeneralArray = []> = {
+  (...args: Args): void;
+  subscribe: (callback: HookMatchingFunc<Args>) => () => void;
+  unsubscribe: (callback: HookMatchingFunc<Args>) => void;
+  clear: () => void;
+};
 type Computed<T> = {
   (): T;
   subscribe: (func: RefMatchingFunc<T>, options?: {
@@ -1044,4 +1052,4 @@ type DeciderInput = {
   records: RecordStatsMap;
   taskFactory: TaskFactory;
 };
-export { FileStat as $, MergeSingleKey as A, DeleteAtom as B, Request as C, Computed as D, request as E, FnVar as F, MkdirAtom as G, InputAtom as H, StoreOperation as I, OptimizerOutput as J, MoveAtom as K, StoreSync as L, MemoryDBStore as M, IndexedDBDatabase as N, Ref as O, IndexedDBStore as P, WriteAtom as Q, BatchOptimizer as R, OS as S, RequestResponse as T, ListOptions as U, Fs as V, ListReporter as W, RootFs as X, OutputAtom as Y, WrappedFs as Z, Storage as _, ConflictResolver as a, RecordStatsMap as at, CreateLocalDir as b, TaskNames as c, StringKV as ct, RemoveRemote as d, General$1 as dt, FolderStat as et, RemoveRecord as f, RecordStore as g, MoveLocal as h, AddRecord as i, RecordStat as it, MemoryDBDatabase as j, Context as k, Upload as l, TogglableValue as lt, MoveRemote as m, DeciderInput as n, MaybePromise as nt, ConflictResolverPayload as o, Stat as ot, RemoveLocal as p, OptimizerInput as q, TaskFactory as r, Progress as rt, Task as s, StatsMap as st, Decider as t, GlobStrategy as tt, ResolveConflict as u, Binary as ut, Download as v, RequestParam as w, VaultRequest as x, CreateRemoteDir as y, CustomAtom as z };
+export { WriteAtom as $, Context as A, CustomAtom as B, Request as C, Computed as D, request as E, IndexedDBStore as F, ListReporter as G, Fs as H, FnVar as I, OptimizerInput as J, MkdirAtom as K, StoreOperation as L, MemoryDBDatabase as M, MemoryDBStore as N, Hook as O, IndexedDBDatabase as P, WrappedFs as Q, StoreSync as R, OS as S, RequestResponse as T, InputAtom as U, DeleteAtom as V, ListOptions as W, OutputAtom as X, OptimizerOutput as Y, RootFs as Z, Storage as _, ConflictResolver as a, RecordStat as at, CreateLocalDir as b, TaskNames as c, StatsMap as ct, RemoveRemote as d, Binary as dt, FileStat as et, RemoveRecord as f, General$1 as ft, RecordStore as g, MoveLocal as h, AddRecord as i, Progress as it, MergeSingleKey as j, Ref as k, Upload as l, StringKV as lt, MoveRemote as m, DeciderInput as n, GlobStrategy as nt, ConflictResolverPayload as o, RecordStatsMap as ot, RemoveLocal as p, MoveAtom as q, TaskFactory as r, MaybePromise as rt, Task as s, Stat as st, Decider as t, FolderStat as tt, ResolveConflict as u, TogglableValue as ut, Download as v, RequestParam as w, VaultRequest as x, CreateRemoteDir as y, BatchOptimizer as z };

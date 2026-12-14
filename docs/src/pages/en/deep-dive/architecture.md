@@ -45,13 +45,13 @@ The declarations make the final `Context`, `Events`, `Settings`, and `Translatio
 
 The context supports dynamic composition as well. `Extensibility` verifies and imports an external constructor, calls SynthKernel's `__addModule__`, retrieves its instance with `__getModule__`, and adds the constructor to the plugin's lifecycle set. A loaded module receives the same merged context as core modules.
 
-SynthKernel also supplies reactive primitives used across module boundaries. `Ref` values carry live state such as idle status, cancellation, and progress; `computed()` derives display state; and `hook()` owns scoped subscriptions in modal UI. For example, `Sync` creates one cancellation `Ref` per run and publishes it through the event bus, while file-system and request layers observe that same reference.
+SynthKernel also supplies reactive primitives used across module boundaries. `Ref` values carry live state such as busy status, cancellation, and progress; `computed()` derives display state; and `hook()` owns scoped subscriptions in modal UI. For example, `Sync` creates one cancellation `Ref` per run and publishes it through the event bus, while file-system and request layers observe that same reference.
 
 ## Internal Modules
 
 `internalModules` is an ordered tuple in `packages/plugin/src/index.ts`. Order matters for construction, startup, and disposal.
 
-1. **`EventBus`** provides the typed `on`/`dispatch` boundary. It owns sync and general logs, tracks idle state, and records task outcomes. Every subscription returns an unsubscribe callback.
+1. **`EventBus`** provides the typed `on`/`dispatch` boundary. It owns sync and general logs and records task outcomes. Every subscription returns an unsubscribe callback.
 2. **`I18n`** selects translations for the current Obsidian language, registers resources from core and external modules, and provides typed string or `DocumentFragment` translation functions.
 3. **`Storage`** owns the Uni-KV memory database and IndexedDB database. It exposes persistent record stores and per-local/remote-pair namespaces.
 4. **`Extensibility`** discovers module metadata, validates sources and integrity, loads enabled JavaScript modules, persists metadata, and manages enable, disable, update, and unload operations. Its security and trust rules are documented in the [Extensibility Contract](./extensibility).
@@ -59,7 +59,7 @@ SynthKernel also supplies reactive primitives used across module boundaries. `Re
 6. **`Registrar`** is the capability and registry layer. It creates local and remote file systems, applies request middleware and wrappers, selects optimizers and conflict resolvers, buckets stats by strategy and dispatches them to deciders, reduces trigger entries, and exposes registration functions to modules.
 7. **`Sync`** executes one sync run: initialize infrastructure, traverse both sides, filter stats, create and transform tasks, request confirmations, execute tasks, and publish lifecycle events. See [Core Sync Routine](./sync).
 8. **`Observability`** converts events into user-visible status, progress, notices, commands, ribbon controls, and exported logs. Its reactive values are consumed by the progress modal.
-9. **`Scheduler`** turns manual, startup, scheduled, focus, realtime, and vault-change triggers into queued sync requests. It waits for idle state, batches pending requests, reduces the batch's triggers to the highest-priority registered entry, and resolves every request in a batch with the same result.
+9. **`Scheduler`** turns manual, startup, scheduled, focus, realtime, and vault-change triggers into queued sync requests. It waits until the engine is not busy, batches pending requests, reduces the batch's triggers to the highest-priority registered entry, and resolves every request in a batch with the same result.
 10. **`ProgressModal`** handles progress display, task confirmation, deletion confirmation, cancellation, and failed-task details. SynthKernel `computed()` values and `hook()` cleanup keep modal state scoped to the modal lifecycle.
 11. **`Bootstrap`** installs built-in sync capabilities through `Registrar` and supplies core translations. Settings are registered by `Setting`, which starts before `Bootstrap` completes the plugin lifecycle.
 

@@ -65,7 +65,7 @@ type VaultRequest = <T extends VaultRequestParam = { method: 'GET' }>(
 ### 操作映射
 
 - `GET`：`adapter.readBinary()`，转换为 `Binary`。
-- `GET_STREAM`：需要文件 `size`。在 iOS/iPadOS 上，文件通过多个 range 的 `fetch` `GET` 请求流式读取，因为 Capacitor 5 只对媒体扩展名支持 ranged 本地文件请求。非媒体文件先复制为 `.trash/<random-UUID>.mov` 伪装成媒体文件，需要时创建 `.trash`；流完成、出错或取消后删除副本。其他平台获取 `adapter.getResourcePath(path)` 并返回 `response.body`；没有 body 时抛出异常。
+- `GET_STREAM`：需要文件 `size`。在 iOS/iPadOS 上，本地文件 fetch 流式读取不可用，因此文件通过多个 range 的 `fetch` `GET` 请求对 `adapter.getResourcePath(path)` 流式读取。其他平台获取 `adapter.getResourcePath(path)` 并返回 `response.body`；没有 body 时抛出异常。
 - `PUT`：`adapter.writeBinary()`，把 `Binary` 转换为 `ArrayBuffer` 并转发可选的 `mtime`/`ctime` 头。
 - `APPEND`：`adapter.appendBinary()`，使用相同的转换和头。
 - `DELETE`：按用户垃圾桶选项调用 `adapter.remove()`、`adapter.trashLocal()`、`adapter.trashSystem()`。

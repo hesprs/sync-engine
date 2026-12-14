@@ -38,6 +38,7 @@ export type {
 	IndexedDBStore,
 	MemoryDBStore,
 } from 'uni-kv';
+export type { Computed, Ref, Hook } from 'synthkernel';
 export type {
 	RecordStat,
 	RecordStatsMap,
