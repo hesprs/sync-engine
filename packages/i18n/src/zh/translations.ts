@@ -265,11 +265,11 @@ const zh: Translations = {
 	speed: '速度',
 	speedLabelDescription: '正确配置此设置可能会提高同步速度。',
 	startNonInteractiveSync: '开始静默同步',
-	startSync: '开始同步',
 	startupSync: '启动同步',
 	startupSyncDescription: '在插件启动后的指定延迟时间后自动触发同步。在输入框中修改延迟时间。',
 	startupSyncPlaceholder: '输入延迟（例如 5s, 1min）',
 	stopSync: '停止同步',
+	sync: '同步',
 	syncProgress: '同步进度',
 	syncStrategy: '同步策略',
 	syncStrategyDescription:

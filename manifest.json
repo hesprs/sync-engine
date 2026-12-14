@@ -2,7 +2,7 @@
 	"id": "sync-engine",
 	"name": "Sync Engine",
 	"version": "3.5.1",
-	"minAppVersion": "1.13.0",
+	"minAppVersion": "1.15.0",
 	"authorUrl": "https://hesprs.github.io",
 	"fundingUrl": "https://hesprs.github.io/support",
 	"description": "The extensible vault synchronization engine: Fast · Free · Reliable. Supports WebDAV, S3, Google Drive, and Dropbox.",

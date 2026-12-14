@@ -1,12 +1,13 @@
 // oxlint-disable max-lines
 import { request } from '@/utils/native';
-import untilTrue from '@/utils/until-true';
+import untilFalse from '@/utils/until-false';
 import { decodeBase64, toBinary } from '@repo/shared/binary';
 import { fnv1a, sha256Text } from '@repo/shared/crypto';
 import { importCode } from '@repo/shared/e2e-utils.spec';
 import { describeError, toError } from '@repo/shared/error';
 import { parseUrl } from '@repo/shared/path';
 import obsidian, { Notice } from 'obsidian';
+import { ref } from 'synthkernel';
 import { wrapIndexedDBStore, wrapMetaEntry } from 'uni-kv';
 import { compare } from 'verkit';
 import type { Dispatch, On } from './EventBus';
@@ -14,7 +15,7 @@ import type { Snippet, Translate } from './I18n';
 import type { Context, Events, Translations } from '@';
 import type { General, MaybePromise, StringKV } from '@/types';
 import type { App, ListedFiles, PluginManifest } from 'obsidian';
-import type { Ref } from 'synthkernel';
+import type { Computed } from 'synthkernel';
 import type { FnVar, IndexedDBDatabase, MemoryDBDatabase, StoreSync } from 'uni-kv';
 
 type WindowAugmentation = { syncEngineApiBridge?: typeof obsidian };
@@ -54,6 +55,7 @@ export const OFFICIAL_SOURCE_PUBLIC_KEY =
 
 export default class Extensibility {
 	private readonly moduleDir;
+	private readonly isUpdating = ref(false);
 	private readonly sourceCache = new Map<string, ModuleSource>(); // URL -> content
 	private readonly loadedModules = new Map<string, ModuleCtor>(); // Name -> ctor
 	private readonly modules!: StoreSync<AugmentedModuleMeta>;
@@ -81,7 +83,7 @@ export default class Extensibility {
 			dispatch: Dispatch<Events>;
 			translate: Translate<Translations>;
 			allModules: Set<General>;
-			isIdle: Ref<boolean>;
+			isBusy: Computed<boolean>;
 			saveSettings: () => Promise<void>;
 			indexedDB: IndexedDBDatabase<
 				Record<string, AugmentedModuleMeta>,
@@ -287,7 +289,7 @@ export default class Extensibility {
 		{ waitIdle = true, allowLoad = true, throwError = false } = {},
 	) => {
 		const { id, version, main, name } = meta;
-		const { dispatch, translate, isIdle } = this.ctx;
+		const { dispatch, translate, isBusy } = this.ctx;
 		let setBusy = false;
 		try {
 			const legacy = this.modules.get(id);
@@ -295,9 +297,9 @@ export default class Extensibility {
 			dispatch('logGeneral', `Downloading module \`${id}\` of version \`${version}\`.`);
 			const module = await request(main).then((res) => res.text());
 			if (waitIdle) {
-				await untilTrue(isIdle, true);
+				await untilFalse(isBusy, true);
+				this.isUpdating(true);
 				setBusy = true;
-				isIdle(false);
 			}
 			await this.installModule(meta, module, { allowLoad });
 		} catch (error) {
@@ -309,7 +311,7 @@ export default class Extensibility {
 			);
 			if (throwError) throw parsedError;
 		} finally {
-			if (setBusy) isIdle(true);
+			if (setBusy) this.isUpdating(false);
 		}
 	};
 
@@ -397,7 +399,7 @@ export default class Extensibility {
 	private readonly updateModules = async (allowLoad = true) => {
 		if (!this.modules.size() || !navigator.onLine) return;
 		const { execute, factory, operations } = this.createOperationFactory();
-		const { isIdle, dispatch } = this.ctx;
+		const { isBusy, dispatch } = this.ctx;
 		(await this.fetchSources()).forEach((meta) => {
 			const { id, source, version } = meta;
 			const existing = this.modules.get(id);
@@ -406,10 +408,10 @@ export default class Extensibility {
 		});
 		const updatedModules = operations.length;
 		if (!updatedModules) return;
-		await untilTrue(isIdle, true);
-		isIdle(false);
+		await untilFalse(isBusy, true);
+		this.isUpdating(true);
 		await execute();
-		isIdle(true);
+		this.isUpdating(false);
 		dispatch('logGeneral', `Auto-updated ${updatedModules} module(s).`);
 	};
 
@@ -457,6 +459,7 @@ export default class Extensibility {
 		enableModule: this.enableModule,
 		fetchSources: this.fetchSources,
 		installModuleFromCode: this.installModuleFromCode,
+		isUpdating: this.isUpdating,
 		loadAllModules: this.loadAllModules,
 		loadModule: this.loadModule,
 		loadedModules: this.loadedModules,

@@ -1,16 +1,19 @@
+import { constructSyncIcon } from '@/components/construct-icon';
+import MobileHeaderActions from '@/components/mobile-header-action';
 import roundPercent from '@/utils/round-percent';
 import { formatTime } from '@/utils/unit-converter';
 import { describeError, toError } from '@repo/shared/error';
 import { stripEndSlash } from '@repo/shared/path';
-import { Notice, Platform, setIcon } from 'obsidian';
+import { Notice, Platform } from 'obsidian';
 import { computed, ref } from 'synthkernel';
 import type { Dispatch, On } from './EventBus';
 import type { Translate } from './I18n';
 import type { SyncTerminateReason, TaskInfo } from './Sync';
 import type { Events, Translations } from '@';
+import type { SyncIconOptions } from '@/components/construct-icon';
 import type { Progress } from '@/types';
 import type { App, Command, Plugin } from 'obsidian';
-import type { Ref } from 'synthkernel';
+import type { Computed, Ref } from 'synthkernel';
 
 export type SyncStage =
 	| 'none'
@@ -32,27 +35,16 @@ export default class Observability {
 	private readonly walkProgress = ref<Progress>({ completed: 0, total: 1 });
 	private readonly executionProgress = ref<Progress<TaskInfo>>({ completed: 0, total: 0 });
 	private readonly cleanupCallbacks: Array<() => void> = [];
-	private readonly t: Translate<Translations>;
-	private readonly progressText = computed(() => {
-		const stage = this.syncStage();
-		if (stage === 'walkingRemote') {
-			const { completed, total } = this.walkProgress();
-			return `${this.t('walkingRemote')} ${completed}/${total}`;
-		} else if (stage === 'awaitingConfirmation') return this.t('awaitingConfirmation');
-		else if (stage === 'executing') {
-			const { completed, total } = this.executionProgress();
-			return `${this.t('executing')} ${roundPercent(completed, total)}%`;
-		} else if (stage === 'cancelled') return this.t('cancelled');
-		else if (stage === 'completed') return `${this.t('completed')}${this.sinceLastSyncText()}`;
-		else if (stage === 'completedNoop')
-			return `${this.t('completedNoop')}${this.sinceLastSyncText()}`;
-		else if (stage === 'failed') return `${this.t('failed')}: ${this.lastFailure}`;
-		return '';
-	});
+	private readonly progressText;
+
+	// Icons
+	private updateRibbon?: (options: SyncIconOptions) => void;
+	private readonly mobileActions;
+	private updateStatusBar?: (options: SyncIconOptions) => void;
 
 	declare readonly settings: { noticeStatusOnMobile: boolean; exportLogsDirectory: string };
 	declare readonly i18n: {
-		startSync: string;
+		sync: string;
 		startNonInteractiveSync: string;
 		stopSync: string;
 		showProgress: string;
@@ -66,7 +58,8 @@ export default class Observability {
 			addStatusBarItem: () => HTMLElement;
 			on: On<Events>;
 			translate: Translate<Translations>;
-			isIdle: Ref<boolean>;
+			isBusy: Computed<boolean>;
+			isSyncing: Ref<boolean>;
 			dispatch: Dispatch<Events>;
 			requestSync: (trigger: string) => Promise<SyncTerminateReason>;
 			showProgress: () => void;
@@ -76,14 +69,36 @@ export default class Observability {
 			app: App;
 		},
 	) {
-		this.t = ctx.translate;
+		const { translate, app } = ctx;
+		this.mobileActions = new MobileHeaderActions(app, this.syncButtonClick, translate);
+		this.progressText = computed(() => {
+			const stage = this.syncStage();
+			if (stage === 'walkingRemote') {
+				const { completed, total } = this.walkProgress();
+				return `${translate('walkingRemote')} ${completed}/${total}`;
+			} else if (stage === 'awaitingConfirmation') return translate('awaitingConfirmation');
+			else if (stage === 'executing') {
+				const { completed, total } = this.executionProgress();
+				return `${translate('executing')} ${roundPercent(completed, total)}%`;
+			} else if (stage === 'cancelled') return translate('cancelled');
+			else if (stage === 'completed')
+				return `${translate('completed')}${this.sinceLastSyncText()}`;
+			else if (stage === 'completedNoop')
+				return `${translate('completedNoop')}${this.sinceLastSyncText()}`;
+			else if (stage === 'failed') return `${translate('failed')}: ${this.lastFailure}`;
+			return '';
+		});
 	}
+
+	private readonly syncButtonClick = () => {
+		const { isSyncing, requestSync, showProgress } = this.ctx;
+		if (isSyncing()) showProgress();
+		else void requestSync('manual');
+	};
 
 	readonly start = () => {
 		const {
 			ctx,
-			t,
-			setupCommands,
 			syncStage,
 			cleanupCallbacks,
 			sinceLastSyncText,
@@ -91,9 +106,12 @@ export default class Observability {
 			progressText,
 			walkProgress,
 			executionProgress,
+			setupCommands,
 			setupStatus,
+			setupRibbon,
+			setupMobileAction,
 		} = this;
-		const { requestSync, dispatch, isIdle, addRibbonIcon, on } = ctx;
+		const { on } = ctx;
 		let totalSyncTasks = 0;
 		let completedTasks = 0;
 		let updateInterval: number | undefined;
@@ -102,10 +120,13 @@ export default class Observability {
 
 		setupCommands();
 		setupStatus();
+		setupRibbon();
+		setupMobileAction();
 
 		cleanupCallbacks.push(
 			on('syncStarted', () => {
 				syncStage('walkingRemote');
+				this.lastFailure = undefined;
 				window.clearInterval(updateInterval);
 				sinceLastSyncText('');
 				if (settings.noticeStatusOnMobile && Platform.isMobile) {
@@ -151,6 +172,7 @@ export default class Observability {
 					this.lastFailure = reason.error.message;
 					syncStage('failed');
 				}
+				if (result !== 'failed') this.lastFailure = undefined;
 				walkProgress({ completed: 0, total: 1 });
 				executionProgress({ completed: 0, total: 0 });
 			}),
@@ -160,111 +182,127 @@ export default class Observability {
 				window.clearTimeout(noticeTimeout);
 				mobileSyncNotice = undefined;
 			},
-		);
-		const startIcon = addRibbonIcon('refresh-cw', t('startSync'), () => {
-			if (isIdle()) void requestSync('manual');
-		});
-		const stopIcon = addRibbonIcon('square', t('stopSync'), () => dispatch('syncCanceled'));
-		cleanupCallbacks.push(
-			isIdle.subscribe(
-				(idle) => {
-					const svgIcon = startIcon.firstElementChild;
-					if (!svgIcon) return;
-					if (idle) {
-						startIcon.removeAttribute('aria-disabled');
-						svgIcon.removeClass('se-animate-spin');
-						stopIcon.addClass('se-hidden');
-					} else {
-						startIcon.setAttr('aria-disabled', 'true');
-						svgIcon.addClass('se-animate-spin');
-						stopIcon.removeClass('se-hidden');
-					}
+			syncStage.subscribe(
+				(stage) => {
+					let icon: SyncIconOptions;
+					const { updateRibbon, updateStatusBar } = this;
+					if (
+						stage === 'awaitingConfirmation' ||
+						stage === 'walkingRemote' ||
+						stage === 'executing'
+					)
+						icon = { auxiliary: false, spinning: true };
+					else if (stage === 'completed' || stage === 'completedNoop')
+						icon = { auxiliary: 'ok', spinning: false };
+					else if (stage === 'failed') icon = { auxiliary: 'error', spinning: false };
+					else icon = { auxiliary: false, spinning: false };
+					updateRibbon?.(icon);
+					updateStatusBar?.(icon);
+					this.mobileActions.update(translateAction(stage));
 				},
 				{ immediate: true },
 			),
 		);
 	};
 
-	private readonly setupStatus = () => {
-		const { ctx, t, progressText } = this;
-		const { isIdle, addStatusBarItem } = ctx;
-		const statusEl = addStatusBarItem();
-		setIcon(statusEl, 'refresh-cw');
-		const status = statusEl.createSpan({
-			cls: 'se-ml-1 se-max-w-250px se-truncate',
-			text: t('idle'),
-		});
-		this.cleanupCallbacks.push(
-			isIdle.subscribe(
-				(idle) => {
-					const icon = statusEl.firstElementChild;
-					if (!icon) return;
-					if (idle) icon.removeClass('se-animate-spin');
-					else icon.addClass('se-animate-spin');
-				},
-				{ immediate: true },
-			),
-			progressText.subscribe((text) => status.setText(text)),
-		);
-	};
-
-	private readonly setupCommands = () =>
+	private readonly setupCommands = () => {
+		const { translate, isBusy, isSyncing, requestSync, dispatch, showProgress, addCommand } =
+			this.ctx;
 		[
 			{
 				checkCallback: (checking: boolean) => {
-					if (checking) {
-						if (!this.ctx.isIdle()) return false;
-						return true;
-					}
-					void this.ctx.requestSync('manual');
+					if (checking) return !isBusy();
+					void requestSync('manual');
 				},
 				icon: 'refresh-cw',
-				id: 'start-sync',
-				name: this.t('startSync'),
+				id: 'sync',
+				name: translate('sync'),
 			},
 			{
 				checkCallback: (checking: boolean) => {
-					if (checking) {
-						if (!this.ctx.isIdle()) return false;
-						return true;
-					}
-					void this.ctx.requestSync('nonInteractiveManual');
+					if (checking) return !isBusy();
+					void requestSync('nonInteractiveManual');
 				},
 				icon: 'refresh-ccw-dot',
 				id: 'start-non-interactive-sync',
-				name: this.t('startNonInteractiveSync'),
+				name: translate('startNonInteractiveSync'),
 			},
 			{
 				checkCallback: (checking: boolean) => {
-					if (checking) {
-						if (this.ctx.isIdle()) return false;
-						return true;
-					}
-					this.ctx.dispatch('syncCanceled');
+					if (checking) return isSyncing();
+					dispatch('syncCanceled');
 				},
 				icon: 'x-circle',
 				id: 'stop-sync',
-				name: this.t('stopSync'),
+				name: translate('stopSync'),
 			},
 			{
 				checkCallback: (checking: boolean) => {
-					if (checking) {
-						if (this.ctx.isIdle()) return false;
-						return true;
-					}
-					this.ctx.showProgress();
+					if (checking) return isSyncing();
+					showProgress();
 				},
 				icon: 'activity',
 				id: 'show-progress',
-				name: this.t('showProgress'),
+				name: translate('showProgress'),
 			},
 			{
 				callback: () => void this.exportLogs(),
 				icon: 'scroll-text',
 				id: 'export-logs',
-				name: this.t('exportLogsToFile'),
+				name: translate('exportLogsToFile'),
 			},
-		].forEach((command) => this.ctx.addCommand(command));
+		].forEach(addCommand);
+	};
+
+	private readonly setupStatus = () => {
+		const { ctx, progressText } = this;
+		const { addStatusBarItem, translate } = ctx;
+		const statusEl = addStatusBarItem();
+		statusEl.onClickEvent(this.syncButtonClick);
+		statusEl.addClass('se-m--0.2', 'clickable-icon');
+		this.updateStatusBar = constructSyncIcon(statusEl.createSpan());
+		const status = statusEl.createSpan({
+			cls: 'se-ml-1 se-max-w-250px se-truncate',
+			text: translate('idle'),
+		});
+		this.cleanupCallbacks.push(progressText.subscribe((text) => status.setText(text)));
+	};
+
+	private readonly setupRibbon = () => {
+		const { translate, addRibbonIcon, dispatch, isSyncing } = this.ctx;
+		const icon = addRibbonIcon('refresh-cw', translate('sync'), this.syncButtonClick);
+		icon.empty();
+		this.updateRibbon = constructSyncIcon(icon.createDiv());
+		const stopIcon = addRibbonIcon('square', translate('stopSync'), () =>
+			dispatch('syncCanceled'),
+		);
+		this.cleanupCallbacks.push(
+			isSyncing.subscribe(
+				(syncing) => {
+					if (syncing) stopIcon.show();
+					else stopIcon.hide();
+				},
+				{ immediate: true },
+			),
+		);
+	};
+
+	private readonly setupMobileAction = () => {
+		if (!Platform.isMobile) return;
+		const { syncStage, cleanupCallbacks, ctx, mobileActions } = this;
+		const { workspace } = ctx.app;
+		cleanupCallbacks.push(() => mobileActions.cleanup());
+		const updateActions = () => mobileActions.update(translateAction(syncStage()));
+		workspace.onLayoutReady(() => {
+			const leafRef = workspace.on('active-leaf-change', updateActions);
+			const layoutRef = workspace.on('layout-change', updateActions);
+			cleanupCallbacks.push(() => {
+				workspace.offref(leafRef);
+				workspace.offref(layoutRef);
+			});
+			updateActions();
+		});
+	};
 
 	private readonly exportLogs = async () => {
 		const { getLogs, app, dispatch, translate } = this.ctx;
@@ -297,4 +335,12 @@ export default class Observability {
 		syncStage: this.syncStage,
 		walkProgress: this.walkProgress,
 	};
+}
+
+function translateAction(stage: SyncStage): string {
+	if (stage === 'awaitingConfirmation' || stage === 'walkingRemote' || stage === 'executing')
+		return 'sync-small';
+	if (stage === 'completed' || stage === 'completedNoop') return 'check-small';
+	if (stage === 'failed') return 'x-circle';
+	return 'refresh-cw';
 }

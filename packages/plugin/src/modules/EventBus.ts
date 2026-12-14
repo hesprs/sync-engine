@@ -3,7 +3,6 @@ import { OS } from '@/utils/native';
 import { formatTime } from '@/utils/unit-converter';
 import { describeError } from '@repo/shared/error';
 import { apiVersion } from 'obsidian';
-import { ref } from 'synthkernel';
 import type { Events } from '@';
 import type { General } from '@/types';
 import type { PluginManifest } from 'obsidian';
@@ -36,7 +35,6 @@ export default class EventBus {
 		errorGeneral: Error;
 	};
 	private readonly cleanupCallbacks: Array<() => void> = [];
-	private readonly isIdle = ref(true);
 	private readonly syncLogs: Array<SyncStats> = [];
 	private readonly generalLogs: Array<string> = [];
 
@@ -48,13 +46,11 @@ export default class EventBus {
 			putSyncLog,
 			putGeneralLog,
 			getThisSync,
-			isIdle,
 			putGeneralError,
 			putSyncError,
 		} = this;
 		cleanupCallbacks.push(
 			on('syncStarted', ({ trigger }) => {
-				isIdle(false);
 				syncLogs.push({ logs: [], started: Date.now(), trigger });
 				if (syncLogs.length > MAX_SYNC_LOGS) syncLogs.shift();
 				putSyncLog(`Sync triggered by \`${trigger}\` started.`);
@@ -94,7 +90,6 @@ export default class EventBus {
 				if (result === 'failed')
 					putSyncError(describeError(reason.error, 'Sync ended with error', true));
 				else putSyncLog(`Sync ended with result: \`${result}\`.`);
-				isIdle(true);
 			}),
 			on('moduleLoaded', ({ id, version }) =>
 				putGeneralLog(`Module \`${id}@${version}\` loaded.`),
@@ -174,15 +169,11 @@ export default class EventBus {
 		return lines.join('\n');
 	};
 
-	readonly dispose = () => {
-		this.cleanupCallbacks.splice(0).forEach((cleanup) => cleanup());
-		if (!this.isIdle()) this.dispatch('syncCanceled');
-	};
+	readonly dispose = () => this.cleanupCallbacks.splice(0).forEach((cleanup) => cleanup());
 
 	readonly root = {
 		dispatch: this.dispatch as Dispatch<General>,
 		getLogs: this.getLogs,
-		isIdle: this.isIdle,
 		on: this.on as On<General>,
 	};
 }

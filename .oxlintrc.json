@@ -139,7 +139,8 @@
 		"createFragment": "readonly",
 		"createEl": "readonly",
 		"createDiv": "readonly",
-		"sleep": "readonly"
+		"sleep": "readonly",
+		"createSpan": "readonly"
 	},
 	"overrides": [
 		{

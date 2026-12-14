@@ -2,7 +2,6 @@ import { OAUTH_AUTHORIZE_URL } from './dropbox/api';
 import type { DropboxTranslations } from './setting';
 
 export const en: DropboxTranslations = {
-	accountConnected: 'Account connected',
 	authorizationFailed: (reason) => `Authorization failed: ${reason}`,
 	baseDirectory: 'Base directory',
 	baseDirectoryDescription: 'Set the folder inside the Dropbox app folder that holds this vault.',
@@ -33,7 +32,6 @@ export const en: DropboxTranslations = {
 };
 
 export const ru: DropboxTranslations = {
-	accountConnected: 'Аккаунт подключён',
 	authorizationFailed: (reason) => `Ошибка авторизации: ${reason}`,
 	baseDirectory: 'Базовый каталог',
 	baseDirectoryDescription:
@@ -63,7 +61,6 @@ export const ru: DropboxTranslations = {
 };
 
 export const zhTW: DropboxTranslations = {
-	accountConnected: '帳號已連線',
 	authorizationFailed: (reason) => `驗證失敗：${reason}`,
 	baseDirectory: '基礎目錄',
 	baseDirectoryDescription: '設定 Dropbox 應用程式資料夾中用來存放此儲存庫的資料夾。',
@@ -92,7 +89,6 @@ export const zhTW: DropboxTranslations = {
 };
 
 export const zh: DropboxTranslations = {
-	accountConnected: '账号已连接',
 	authorizationFailed: (reason) => `授权失败：${reason}`,
 	baseDirectory: '基础目录',
 	baseDirectoryDescription: '设置 Dropbox 应用文件夹中存放此仓库的文件夹。',

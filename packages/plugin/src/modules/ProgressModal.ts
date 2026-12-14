@@ -190,12 +190,12 @@ export default class ProgressModal extends Modal {
 	};
 
 	private readonly showDetails = () => {
-		this.description?.removeClass('se-hidden');
-		this.detailContainer?.removeClass('se-hidden');
+		this.description?.show();
+		this.detailContainer?.show();
 	};
 	private readonly hideDetails = () => {
-		this.description?.addClass('se-hidden');
-		this.detailContainer?.addClass('se-hidden');
+		this.description?.hide();
+		this.detailContainer?.hide();
 	};
 
 	onOpen() {
@@ -255,10 +255,11 @@ export default class ProgressModal extends Modal {
 
 		const container = contentEl.createDiv('se-flex se-flex-col se-gap-4 se-max-h-75vh se-py-3');
 		const { bar, left, right } = renderProgress(container);
-		this.description = container.createEl('p', 'se-whitespace-pre-line se-hidden se-my-0');
+		this.description = container.createEl('p', 'se-whitespace-pre-line se-my-0');
 		this.detailContainer = container.createDiv(
-			'se-max-h-50vh se-overflow-y-auto se-rounded-lg se-border se-border-[--background-modifier-border] se-bg-[--background-secondary] se-p-3 se-hidden',
+			'se-max-h-50vh se-overflow-y-auto se-rounded-lg se-border se-border-[--background-modifier-border] se-bg-[--background-secondary] se-p-3',
 		);
+		this.hideDetails();
 
 		modalCleanupCallbacks.subscribe(
 			progress.subscribe(
@@ -296,5 +297,6 @@ export default class ProgressModal extends Modal {
 	readonly dispose = () => {
 		this.onClose();
 		this.moduleCleanupCallbacks.splice(0).forEach((fn) => fn());
+		this.close();
 	};
 }

@@ -20,7 +20,6 @@ import type { App, SettingGroupItem } from 'obsidian';
 export type DropboxTranslations = {
 	dropbox: string;
 	connectAccount: string;
-	accountConnected: string;
 	connectAccountDescription: string;
 	connect: string;
 	disconnect: string;
@@ -149,6 +148,7 @@ export default function dropboxSetting(
 			{
 				1000: s(() => ({
 					desc: translate('connectAccountDescription'),
+					id: 'connectAccount',
 					name: translate('connectAccount'),
 					render: (setting) => {
 						setting.addButton((button) =>
@@ -162,7 +162,8 @@ export default function dropboxSetting(
 				})),
 				1100: s(() => ({
 					desc: translate('connectSuccess'),
-					name: translate('accountConnected'),
+					id: 'accountConnected',
+					name: translate('connectAccount'),
 					render: (setting) => {
 						setting.addButton((button) =>
 							button

@@ -7,8 +7,6 @@ export type IndexedDBSchema = Record<string, RecordStat>;
 export type MemoryDBSchema = { memoryRecordStore: RecordStat };
 export type RecordStore = StoreSync<RecordStat>;
 
-export const SYNC_STATE_STORE_NAME = 'sync-state';
-
 export default class Storage {
 	private readonly memoryDB;
 	private readonly indexedDB;

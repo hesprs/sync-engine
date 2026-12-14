@@ -800,6 +800,15 @@ type Ref<T> = {
   unsubscribe: (func: RefMatchingFunc<T>) => void;
   clear: () => void;
 };
+type Computed<T> = {
+  (): T;
+  subscribe: (func: RefMatchingFunc<T>, options?: {
+    immediate?: boolean;
+  }) => () => void;
+  unsubscribe: (func: RefMatchingFunc<T>) => void;
+  dispose: () => void;
+  clear: () => void;
+};
 declare const OS: {
   'Android Tablet': boolean;
   iPadOS: boolean;
@@ -1035,4 +1044,4 @@ type DeciderInput = {
   records: RecordStatsMap;
   taskFactory: TaskFactory;
 };
-export { FolderStat as $, MemoryDBDatabase as A, Fs as B, Request as C, Ref as D, request as E, StoreOperation as F, MoveAtom as G, ListOptions as H, StoreSync as I, OutputAtom as J, OptimizerInput as K, BatchOptimizer as L, IndexedDBDatabase as M, IndexedDBStore as N, Context as O, FnVar as P, FileStat as Q, CustomAtom as R, OS as S, RequestResponse as T, ListReporter as U, InputAtom as V, MkdirAtom as W, WrappedFs as X, RootFs as Y, WriteAtom as Z, Storage as _, ConflictResolver as a, Stat as at, CreateLocalDir as b, TaskNames as c, TogglableValue as ct, RemoveRemote as d, GlobStrategy as et, RemoveRecord as f, RecordStore as g, MoveLocal as h, AddRecord as i, RecordStatsMap as it, MemoryDBStore as j, MergeSingleKey as k, Upload as l, Binary as lt, MoveRemote as m, DeciderInput as n, Progress as nt, ConflictResolverPayload as o, StatsMap as ot, RemoveLocal as p, OptimizerOutput as q, TaskFactory as r, RecordStat as rt, Task as s, StringKV as st, Decider as t, MaybePromise as tt, ResolveConflict as u, General$1 as ut, Download as v, RequestParam as w, VaultRequest as x, CreateRemoteDir as y, DeleteAtom as z };
+export { FileStat as $, MergeSingleKey as A, DeleteAtom as B, Request as C, Computed as D, request as E, FnVar as F, MkdirAtom as G, InputAtom as H, StoreOperation as I, OptimizerOutput as J, MoveAtom as K, StoreSync as L, MemoryDBStore as M, IndexedDBDatabase as N, Ref as O, IndexedDBStore as P, WriteAtom as Q, BatchOptimizer as R, OS as S, RequestResponse as T, ListOptions as U, Fs as V, ListReporter as W, RootFs as X, OutputAtom as Y, WrappedFs as Z, Storage as _, ConflictResolver as a, RecordStatsMap as at, CreateLocalDir as b, TaskNames as c, StringKV as ct, RemoveRemote as d, General$1 as dt, FolderStat as et, RemoveRecord as f, RecordStore as g, MoveLocal as h, AddRecord as i, RecordStat as it, MemoryDBDatabase as j, Context as k, Upload as l, TogglableValue as lt, MoveRemote as m, DeciderInput as n, MaybePromise as nt, ConflictResolverPayload as o, Stat as ot, RemoveLocal as p, OptimizerInput as q, TaskFactory as r, Progress as rt, Task as s, StatsMap as st, Decider as t, GlobStrategy as tt, ResolveConflict as u, Binary as ut, Download as v, RequestParam as w, VaultRequest as x, CreateRemoteDir as y, CustomAtom as z };

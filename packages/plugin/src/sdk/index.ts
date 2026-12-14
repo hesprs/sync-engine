@@ -44,6 +44,7 @@ export type {
 	StatsMap,
 	FileStat,
 	FolderStat,
+	GlobStrategy,
 	Progress,
 	Stat,
 	MaybePromise,
