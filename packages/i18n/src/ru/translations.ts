@@ -313,12 +313,12 @@ const ru: Translations = {
 	speedLabelDescription:
 		'Правильная настройка этого параметра может повысить скорость синхронизации.',
 	startNonInteractiveSync: 'Запустить синхронизацию без подтверждений',
-	startSync: 'Запустить синхронизацию',
 	startupSync: 'Синхронизация при запуске',
 	startupSyncDescription:
 		'Автоматически запускать синхронизацию при старте плагина после указанной задержки. Измените задержку в поле ниже.',
 	startupSyncPlaceholder: 'Введите задержку (например, 5s, 1min)',
 	stopSync: 'Остановить синхронизацию',
+	sync: 'Синхронизация',
 	syncProgress: 'Прогресс синхронизации',
 	syncStrategy: 'Стратегия синхронизации',
 	syncStrategyDescription:

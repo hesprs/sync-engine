@@ -51,7 +51,6 @@ export type {
 	Binary,
 	StringKV,
 } from '@/types';
-export type { GlobMatchResult } from '@/utils/glob-match';
 export type {
 	ConflictResolver,
 	ConflictResolverPayload,

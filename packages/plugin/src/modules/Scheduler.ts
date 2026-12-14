@@ -1,12 +1,13 @@
 import { NONE_STRATEGY, prepareGlobMatch } from '@/utils/glob-match';
-import untilTrue from '@/utils/until-true';
+import untilFalse from '@/utils/until-false';
+import { ref } from 'synthkernel';
 import type { Dispatch, On } from './EventBus';
 import type { SyncStage } from './Observability';
 import type { SyncOptions, SyncTerminateReason } from './Sync';
 import type { Events } from '@';
 import type { GlobStrategy, TogglableValue } from '@/types';
 import type { App, EventRef, TAbstractFile } from 'obsidian';
-import type { Ref } from 'synthkernel';
+import type { Computed, Ref } from 'synthkernel';
 
 type SyncRequest = { trigger: string; resolve: (result: SyncTerminateReason) => void };
 
@@ -15,6 +16,7 @@ const OFFLINE_ERROR = new Error('Device is offline.');
 export default class Scheduler {
 	private readonly pendingRequests: Array<SyncRequest> = [];
 	private readonly cleanupCallbacks: Array<() => void> = [];
+	private readonly isSyncing = ref(false);
 	private isScheduling = false;
 	private lastSyncAt = 0;
 	private realtimeSyncTimer?: number;
@@ -28,7 +30,7 @@ export default class Scheduler {
 			registerEvent: (ref: EventRef) => void;
 			reduceTriggers: (triggers: Array<string>) => { trigger: string; options?: SyncOptions };
 			app: App;
-			isIdle: Ref<boolean>;
+			isBusy: Computed<boolean>;
 			dispatch: Dispatch<Events>;
 			on: On<Events>;
 		},
@@ -118,7 +120,7 @@ export default class Scheduler {
 		const { enabled, value } = this.settings.focusSync;
 		// `visibilitychange` also fires when the app goes to the background
 		if (!enabled || document.visibilityState === 'hidden') return;
-		if (!this.ctx.isIdle() || Date.now() - this.lastSyncAt < value) return;
+		if (this.isSyncing() || Date.now() - this.lastSyncAt < value) return;
 		this.lastSyncAt = Date.now();
 		void this.requestSync('focus');
 	};
@@ -145,8 +147,7 @@ export default class Scheduler {
 	private readonly scheduleFlush = async () => {
 		if (this.pendingRequests.length === 0 || this.isScheduling) return;
 		this.isScheduling = true;
-		await untilTrue(this.ctx.isIdle, true);
-		this.ctx.isIdle(false);
+		await untilFalse(this.ctx.isBusy, true);
 		void this.flush();
 		this.isScheduling = false;
 	};
@@ -156,13 +157,16 @@ export default class Scheduler {
 		const batch = this.pendingRequests.splice(0);
 		const triggers = batch.map(({ trigger }) => trigger);
 		const { trigger, options } = reduceTriggers(triggers);
+		this.isSyncing(true);
 		const result = await executeSync(trigger, options);
+		this.isSyncing(false);
 		// The minimum gap of focus sync is measured from the end of any sync
 		this.lastSyncAt = Date.now();
 		for (const request of batch) request.resolve(result);
 	};
 
 	readonly root = {
+		isSyncing: this.isSyncing,
 		requestSync: this.requestSync,
 		startScheduledSync: this.startScheduledSync,
 		stopScheduledSync: this.stopScheduledSync,
@@ -170,6 +174,7 @@ export default class Scheduler {
 
 	readonly dispose = () => {
 		this.cleanupCallbacks.splice(0).forEach((fn) => fn());
+		if (this.isSyncing()) this.ctx.dispatch('syncCanceled');
 		while (this.pendingRequests.length > 0) {
 			const request = this.pendingRequests.shift();
 			request?.resolve({ result: 'cancelled' });

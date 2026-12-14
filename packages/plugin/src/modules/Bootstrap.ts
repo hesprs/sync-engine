@@ -21,6 +21,7 @@ import {
 	renameAndKeepBothResolver,
 } from '@/sync';
 import { NONE_STRATEGY } from '@/utils/glob-match';
+import { computed } from 'synthkernel';
 import type { Dispatch, On } from './EventBus';
 import type { ObsidianLanguageCode, Translate, TranslationResource } from './I18n';
 import type {
@@ -59,6 +60,7 @@ type ExistingMemoryDB = MemoryDBDatabase<
 
 export default class Bootstrap {
 	private readonly cleanupCallbacks: Array<() => void> = [];
+	private readonly isBusy;
 
 	// MemoryControlWrapper: see below
 	// private readonly memoryStates: Omit<MemoryControlSharedState, 'maxMemory'> = {
@@ -109,6 +111,8 @@ export default class Bootstrap {
 			on: On<Events>;
 			dispatch: Dispatch<Events>;
 			memoryDB: ExistingMemoryDB;
+			isSyncing: Ref<boolean>;
+			isUpdating: Ref<boolean>;
 			registerDecider: (id: string, entry: DeciderEntry) => void;
 			registerLocalFsWrapper: (entry: FsWrapperEntry) => void;
 			registerRemoteFs: (id: string, entry: RemoteFsEntry) => void;
@@ -124,7 +128,10 @@ export default class Bootstrap {
 			registerLocalRequestMiddleware: (entry: LocalRequestMiddlewareEntry) => void;
 		},
 	) {
-		ctx.registerI18n('en', en);
+		const { registerI18n, isSyncing, isUpdating } = ctx;
+		registerI18n('en', en);
+		this.isBusy = computed(() => [isSyncing, isUpdating].some((fn) => fn()));
+		this.root = { isBusy: this.isBusy };
 	}
 
 	readonly start = () => {
@@ -354,6 +361,8 @@ export default class Bootstrap {
 			on('syncTerminated', () => (this.isCancelled = undefined)),
 		);
 	};
+
+	readonly root;
 
 	readonly dispose = () => this.cleanupCallbacks.splice(0).forEach((cb) => cb());
 }

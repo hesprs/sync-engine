@@ -1,4 +1,4 @@
-import { $ as FolderStat, A as MemoryDBDatabase, B as Fs, C as Request, D as Ref, E as request, F as StoreOperation, G as MoveAtom, H as ListOptions, I as StoreSync, J as OutputAtom, K as OptimizerInput, L as BatchOptimizer, M as IndexedDBDatabase, N as IndexedDBStore, O as Context$1, P as FnVar, Q as FileStat, R as CustomAtom, S as OS, T as RequestResponse, U as ListReporter, V as InputAtom, W as MkdirAtom, X as WrappedFs, Y as RootFs, Z as WriteAtom, _ as Storage, a as ConflictResolver, at as Stat, b as CreateLocalDir, c as TaskNames, ct as TogglableValue, d as RemoveRemote, et as GlobStrategy, f as RemoveRecord, g as RecordStore, h as MoveLocal, i as AddRecord, it as RecordStatsMap, j as MemoryDBStore, k as MergeSingleKey, l as Upload, lt as Binary, m as MoveRemote, n as DeciderInput, nt as Progress, o as ConflictResolverPayload, ot as StatsMap, p as RemoveLocal, q as OptimizerOutput, r as TaskFactory, rt as RecordStat, s as Task, st as StringKV, t as Decider, tt as MaybePromise, u as ResolveConflict, ut as General, v as Download, w as RequestParam, x as VaultRequest, y as CreateRemoteDir, z as DeleteAtom } from "./index-c1025126.spec.js";
+import { $ as FileStat, A as MergeSingleKey, B as DeleteAtom, C as Request, D as Computed, E as request, F as FnVar, G as MkdirAtom, H as InputAtom, I as StoreOperation, J as OptimizerOutput, K as MoveAtom, L as StoreSync, M as MemoryDBStore, N as IndexedDBDatabase, O as Ref, P as IndexedDBStore, Q as WriteAtom, R as BatchOptimizer, S as OS, T as RequestResponse, U as ListOptions, V as Fs, W as ListReporter, X as RootFs, Y as OutputAtom, Z as WrappedFs, _ as Storage, a as ConflictResolver, at as RecordStatsMap, b as CreateLocalDir, c as TaskNames, ct as StringKV, d as RemoveRemote, dt as General, et as FolderStat, f as RemoveRecord, g as RecordStore, h as MoveLocal, i as AddRecord, it as RecordStat, j as MemoryDBDatabase, k as Context$1, l as Upload, lt as TogglableValue, m as MoveRemote, n as DeciderInput, nt as MaybePromise, o as ConflictResolverPayload, ot as Stat, p as RemoveLocal, q as OptimizerInput, r as TaskFactory, rt as Progress, s as Task, st as StatsMap, t as Decider, tt as GlobStrategy, u as ResolveConflict, ut as Binary, v as Download, w as RequestParam, x as VaultRequest, y as CreateRemoteDir, z as CustomAtom } from "./index-c1025126.spec.js";
 import { App, Command, EventRef, ExtraButtonComponent, Modal, ObsidianProtocolHandler, Plugin, PluginManifest, Setting as Setting$1, SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionList, SettingDefinitionPage, TextComponent, ToggleComponent } from "obsidian";
 type Dispatch<O extends object> = <K extends keyof O>(...[key, payload]: O[K] extends undefined ? [K] : [K, O[K]]) => void;
 type On<O extends object> = <K extends keyof O>(key: K, callback: (payload: O[K]) => void) => () => void;
@@ -11,7 +11,6 @@ declare class EventBus {
     errorGeneral: Error;
   };
   private readonly cleanupCallbacks;
-  private readonly isIdle;
   private readonly syncLogs;
   private readonly generalLogs;
   constructor(ctx: {
@@ -30,7 +29,6 @@ declare class EventBus {
   readonly root: {
     dispatch: Dispatch<General>;
     getLogs: () => string;
-    isIdle: Ref<boolean>;
     on: On<General>;
   };
 }
@@ -56,8 +54,6 @@ type GlobMatchResult = {
   strategy: string;
   advance?: boolean;
 };
-export declare const NONE_STRATEGY = "none";
-export declare function prepareGlobMatch(rules: Array<GlobStrategy>): (path: string) => GlobMatchResult;
 type SyncTerminateReason = {
   result: 'cancelled';
 } | {
@@ -400,6 +396,7 @@ type ModuleSource = {
 declare class Extensibility {
   private readonly ctx;
   private readonly moduleDir;
+  private readonly isUpdating;
   private readonly sourceCache;
   private readonly loadedModules;
   private readonly modules;
@@ -430,7 +427,7 @@ declare class Extensibility {
     dispatch: Dispatch<Events>;
     translate: Translate<Translations>;
     allModules: Set<General>;
-    isIdle: Ref<boolean>;
+    isBusy: Computed<boolean>;
     saveSettings: () => Promise<void>;
     indexedDB: IndexedDBDatabase<Record<string, AugmentedModuleMeta>, Record<string, Array<ModuleSourceConfig>>>;
     memoryDB: MemoryDBDatabase<{
@@ -472,6 +469,7 @@ declare class Extensibility {
     }) => Promise<void>;
     fetchSources: (manual?: boolean) => Promise<AugmentedModuleMeta[]>;
     installModuleFromCode: (module: string, initial?: Partial<AugmentedModuleMeta>) => Promise<AugmentedModuleMeta>;
+    isUpdating: Ref<boolean>;
     loadAllModules: () => Promise<void[]>;
     loadModule: (meta: AugmentedModuleMeta, { module, throwError }?: {
       module?: string;
@@ -668,6 +666,7 @@ type ExistingMemoryDB = MemoryDBDatabase<{
 declare class Bootstrap {
   private readonly ctx;
   private readonly cleanupCallbacks;
+  private readonly isBusy;
   private isCancelled?;
   readonly i18n: {
     bidirectional: string;
@@ -703,6 +702,8 @@ declare class Bootstrap {
     on: On<Events>;
     dispatch: Dispatch<Events>;
     memoryDB: ExistingMemoryDB;
+    isSyncing: Ref<boolean>;
+    isUpdating: Ref<boolean>;
     registerDecider: (id: string, entry: DeciderEntry) => void;
     registerLocalFsWrapper: (entry: FsWrapperEntry) => void;
     registerRemoteFs: (id: string, entry: RemoteFsEntry) => void;
@@ -718,14 +719,12 @@ declare class Bootstrap {
     registerLocalRequestMiddleware: (entry: LocalRequestMiddlewareEntry) => void;
   });
   readonly start: () => void;
+  readonly root: {
+    isBusy: Computed<boolean>;
+  };
   readonly dispose: () => void;
 }
 type SyncStage = 'none' | 'walkingRemote' | 'awaitingConfirmation' | 'executing' | 'completed' | 'completedNoop' | 'cancelled' | 'failed';
-type StatusLevel = 'ok' | 'warning' | 'error';
-type ModuleStatus = {
-  level: StatusLevel;
-  message?: string;
-};
 declare class Observability {
   private readonly ctx;
   private lastSyncTime;
@@ -735,18 +734,16 @@ declare class Observability {
   private readonly walkProgress;
   private readonly executionProgress;
   private readonly cleanupCallbacks;
-  private readonly moduleStatuses;
-  private startIconEl?;
-  private statusIconEl?;
-  private statusEl?;
-  private readonly t;
   private readonly progressText;
+  private updateRibbon?;
+  private readonly mobileActions;
+  private updateStatusBar?;
   readonly settings: {
     noticeStatusOnMobile: boolean;
     exportLogsDirectory: string;
   };
   readonly i18n: {
-    startSync: string;
+    sync: string;
     startNonInteractiveSync: string;
     stopSync: string;
     showProgress: string;
@@ -758,7 +755,8 @@ declare class Observability {
     addStatusBarItem: () => HTMLElement;
     on: On<Events>;
     translate: Translate<Translations>;
-    isIdle: Ref<boolean>;
+    isBusy: Computed<boolean>;
+    isSyncing: Ref<boolean>;
     dispatch: Dispatch<Events>;
     requestSync: (trigger: string) => Promise<SyncTerminateReason>;
     showProgress: () => void;
@@ -767,22 +765,17 @@ declare class Observability {
     getLogs: () => string;
     app: App;
   });
-  readonly setModuleStatus: (id: string, status?: ModuleStatus) => (() => void);
-  readonly getModuleStatus: (id: string) => ModuleStatus | undefined;
-  private computeBadge;
-  private readonly updateAllIcons;
-  private readonly cleanupMobileHeaderIcons;
-  private readonly updateMobileHeaderIcons;
+  private readonly syncButtonClick;
   readonly start: () => void;
-  private readonly setupStatus;
   private readonly setupCommands;
+  private readonly setupStatus;
+  private readonly setupRibbon;
+  private readonly setupMobileAction;
   private readonly exportLogs;
   readonly dispose: () => void;
   readonly root: {
     executionProgress: Ref<Progress<TaskInfo>>;
     exportLogs: () => Promise<void>;
-    getModuleStatus: (id: string) => ModuleStatus | undefined;
-    setModuleStatus: (id: string, status?: ModuleStatus) => (() => void);
     syncStage: Ref<SyncStage>;
     walkProgress: Ref<Progress>;
   };
@@ -850,6 +843,7 @@ declare class Scheduler {
   private readonly ctx;
   private readonly pendingRequests;
   private readonly cleanupCallbacks;
+  private readonly isSyncing;
   private isScheduling;
   private lastSyncAt;
   private realtimeSyncTimer?;
@@ -864,7 +858,7 @@ declare class Scheduler {
       options?: SyncOptions;
     };
     app: App;
-    isIdle: Ref<boolean>;
+    isBusy: Computed<boolean>;
     dispatch: Dispatch<Events>;
     on: On<Events>;
   });
@@ -884,6 +878,7 @@ declare class Scheduler {
   private readonly scheduleFlush;
   private readonly flush;
   readonly root: {
+    isSyncing: Ref<boolean>;
     requestSync: (trigger: string) => Promise<SyncTerminateReason>;
     startScheduledSync: () => void;
     stopScheduledSync: () => void;
@@ -935,4 +930,4 @@ export declare function readWithSize(fs: Fs, key: string, stat: FileStat): Promi
 export declare function writeWithSize(fs: Fs, key: string, value: MaybePromise<Binary | ReadableStream<Binary>>, stat: FileStat): MaybePromise<string>;
 export declare function digOriginal(wrapped: Fs): RootFs;
 export type SelectFromContext<O extends object> = Context extends O ? O : never;
-export { type AddRecord, type AugmentedModuleMeta, type BatchOptimizer, type Binary, type CallableOrObjectTree, type ConflictResolver, type ConflictResolverEntry, type ConflictResolverPayload, type Context, type CreateLocalDir, type CreateRemoteDir, type CustomAtom, type Decider, type DeciderEntry, type DeciderInput, type DeleteAtom, type Dispatch, type Download, type Events, type FailedTaskInfo, type FileStat, type FnVar, type FolderStat, type Fragment, type Fs, type FsWrapperEntry, type IndexedDBDatabase, type IndexedDBStore, type InputAtom, type LabelDefinition, type ListOptions, type ListReporter, type LocalRequestMiddlewareEntry, type MaybePromise, type MemoryDBDatabase, type MemoryDBStore, type MkdirAtom, type ModuleCtor, type ModuleMeta, type ModuleSource, type ModuleSourceConfig, type MoveAtom, type MoveLocal, type MoveRemote, OS, type ObsidianLanguageCode, type On, type OptimizerEntry, type OptimizerInput, type OptimizerOutput, type OutputAtom, type Progress, type RecordStat, type RecordStatsMap, type RecordStore, type RemoteFsEntry, type RemoteLister, type RemoteRequestMiddlewareEntry, type RemoveLocal, type RemoveRecord, type RemoveRemote, type Request, type RequestParam, type RequestResponse, type ResolveConflict, type RootFs, type SettingEntry, type Settings, type Snippet, type Stat, type StatsMap, type StoreOperation, type StoreSync, type StringKV, type SyncOptions, type SyncTerminateReason, type Task, type TaskFactory, type TaskInfo, type TaskNames, type Translate, type TranslationResource, type Translations, type TriggerEntry, type Upload, type VaultRequest, type WrappedFs, type WriteAtom, chunkSize, concurrency, prefixWrapper, request, setNeedMigration, streamThreshold };
+export { type AddRecord, type AugmentedModuleMeta, type BatchOptimizer, type Binary, type CallableOrObjectTree, type ConflictResolver, type ConflictResolverEntry, type ConflictResolverPayload, type Context, type CreateLocalDir, type CreateRemoteDir, type CustomAtom, type Decider, type DeciderEntry, type DeciderInput, type DeleteAtom, type Dispatch, type Download, type Events, type FailedTaskInfo, type FileStat, type FnVar, type FolderStat, type Fragment, type Fs, type FsWrapperEntry, type GlobStrategy, type IndexedDBDatabase, type IndexedDBStore, type InputAtom, type LabelDefinition, type ListOptions, type ListReporter, type LocalRequestMiddlewareEntry, type MaybePromise, type MemoryDBDatabase, type MemoryDBStore, type MkdirAtom, type ModuleCtor, type ModuleMeta, type ModuleSource, type ModuleSourceConfig, type MoveAtom, type MoveLocal, type MoveRemote, OS, type ObsidianLanguageCode, type On, type OptimizerEntry, type OptimizerInput, type OptimizerOutput, type OutputAtom, type Progress, type RecordStat, type RecordStatsMap, type RecordStore, type RemoteFsEntry, type RemoteLister, type RemoteRequestMiddlewareEntry, type RemoveLocal, type RemoveRecord, type RemoveRemote, type Request, type RequestParam, type RequestResponse, type ResolveConflict, type RootFs, type SettingEntry, type Settings, type Snippet, type Stat, type StatsMap, type StoreOperation, type StoreSync, type StringKV, type SyncOptions, type SyncTerminateReason, type Task, type TaskFactory, type TaskInfo, type TaskNames, type Translate, type TranslationResource, type Translations, type TriggerEntry, type Upload, type VaultRequest, type WrappedFs, type WriteAtom, chunkSize, concurrency, prefixWrapper, request, setNeedMigration, streamThreshold };

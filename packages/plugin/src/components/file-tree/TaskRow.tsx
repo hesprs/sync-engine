@@ -1,4 +1,4 @@
-import constructTaskIcon from '../construct-task-icon';
+import { constructTaskIcon } from '../construct-icon';
 import { setIcon, setTooltip } from 'obsidian';
 import { createEffect, Show } from 'solid-js';
 import type { FileTreeTranslations } from '.';

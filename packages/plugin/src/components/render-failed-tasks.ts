@@ -1,4 +1,4 @@
-import constructTaskIcon from './construct-task-icon';
+import { constructTaskIcon } from './construct-icon';
 import { setTooltip } from 'obsidian';
 import type { FailedTaskInfo } from '@/modules/Sync';
 import type { TaskNames, Translate } from '@/sdk';
@@ -10,7 +10,7 @@ export default function renderFailedTasks(
 ): void {
 	detailContainer.empty();
 	const itemEl = detailContainer.createDiv('se-w-100% se-flex se-flex-col se-gap-3');
-	detailContainer.removeClass('se-hidden');
+	detailContainer.show();
 	failedTasks.forEach(({ name, isDir, key, error }) => {
 		const row = itemEl.createDiv();
 		const main = row.createDiv('se-break-words se-flex se-items-center se-gap-2');

@@ -1,7 +1,6 @@
 import type { GdriveTranslations } from './setting';
 
 export const en: GdriveTranslations = {
-	accountConnected: 'Account connected',
 	authorizationFailed: (reason) => `Authorization failed: ${reason}`,
 	baseDirectory: 'Base directory',
 	baseDirectoryDescription:
@@ -31,7 +30,6 @@ export const en: GdriveTranslations = {
 };
 
 export const ru: GdriveTranslations = {
-	accountConnected: 'Аккаунт подключён',
 	authorizationFailed: (reason) => `Ошибка авторизации: ${reason}`,
 	baseDirectory: 'Базовый каталог',
 	baseDirectoryDescription:
@@ -61,7 +59,6 @@ export const ru: GdriveTranslations = {
 };
 
 export const zhTW: GdriveTranslations = {
-	accountConnected: '帳號已連線',
 	authorizationFailed: (reason) => `驗證失敗：${reason}`,
 	baseDirectory: '基礎目錄',
 	baseDirectoryDescription:
@@ -91,7 +88,6 @@ export const zhTW: GdriveTranslations = {
 };
 
 export const zh: GdriveTranslations = {
-	accountConnected: '账号已连接',
 	authorizationFailed: (reason) => `授权失败：${reason}`,
 	baseDirectory: '基础目录',
 	baseDirectoryDescription:
