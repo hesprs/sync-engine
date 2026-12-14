@@ -86,7 +86,7 @@ It is simple to start using Sync Engine:
 
 ::: tip
 
-Sync Engine requires a minimum Obsidian version of v1.13.0. If you are on Android or iOS, the cutoff is Android System Webview 98 or iOS 15.4. It cannot function normally on devices below these thresholds.
+Sync Engine requires a minimum Obsidian version of v1.15.0. If you are on Android or iOS, the cutoff is Android System Webview 98 or iOS 15.4. It cannot function normally on devices below these thresholds.
 
 :::
 

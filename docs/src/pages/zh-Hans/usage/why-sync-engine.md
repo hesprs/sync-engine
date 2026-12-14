@@ -86,7 +86,7 @@ Sync Engine 核心提供保证扩展性和性能所需的必要功能：
 
 ::: tip
 
-Sync Engine 要求最低 Obsidian v1.13.0。Android 或 iOS 设备的门槛是 Android System Webview 98 或 iOS 15.4。低于这些阈值的设备无法正常工作。
+Sync Engine 要求最低 Obsidian v1.15.0。Android 或 iOS 设备的门槛是 Android System Webview 98 或 iOS 15.4。低于这些阈值的设备无法正常工作。
 
 :::
 

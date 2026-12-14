@@ -16,6 +16,11 @@
 | `settingEntry` | 把父设置定义与嵌套设置定义组合起来。见[设置与界面](./settings-and-ui#嵌套设置注册)。 |
 | `validateOnType` | 给设置文本输入附加响应式校验。见[设置与界面](./settings-and-ui#响应式输入校验)。 |
 | `editableList` | 生成由临时草稿存储支持的可编辑列表设置定义。见[设置与界面](./settings-and-ui#可编辑列表)。 |
+| `request` | 基础原生 HTTP 请求函数，带内存高效的二进制 body 编码器。见[请求](./request#request)。 |
+| `OS` | 当前设备的平台标志：`iOS`、`iPadOS`、`Android`、`Android Tablet`、`Linux`、`macOS`、`Windows`。 |
+| `chunkSize` | 设备自适应的流式分块大小（字节）。见[同步](./sync#传输工具)。 |
+| `concurrency` | 设备自适应的并发流式分块数。见[同步](./sync#传输工具)。 |
+| `streamThreshold` | 设备自适应的大小阈值（字节），超过该值的传输走流式。见[同步](./sync#传输工具)。 |
 
 ### `/dev` 运行时导出
 
@@ -37,7 +42,7 @@
 | --- | --- |
 | Context | `Context`、`Settings`、`Events`、`Translations`、`SelectFromContext` |
 | Events | `Dispatch`、`On` |
-| 核心数据 | `Binary`、`MaybePromise`、`StringKV`、`Progress`、`FileStat`、`FolderStat`、`Stat`、`StatsMap`、`RecordStat`、`RecordStatsMap` |
+| 核心数据 | `Binary`、`MaybePromise`、`StringKV`、`Progress`、`FileStat`、`FolderStat`、`Stat`、`StatsMap`、`RecordStat`、`RecordStatsMap`、`GlobStrategy` |
 | 文件系统 | `RootFs`、`WrappedFs`、`Fs`、`WriteAtom`、`DeleteAtom`、`MoveAtom`、`MkdirAtom`、`InputAtom`、`CustomAtom`、`OutputAtom`、`ListOptions`、`ListReporter`、`OptimizerInput`、`OptimizerOutput`、`BatchOptimizer` |
 | 注册 | `FsWrapperEntry`、`RemoteFsEntry`、`RemoteRequestMiddlewareEntry`、`LocalRequestMiddlewareEntry`、`TriggerEntry`、`DeciderEntry`、`OptimizerEntry`、`SettingEntry`、`CallableOrObjectTree`、`LabelDefinition`、`ConflictResolverEntry`、`Request` |
 | 同步 | `TaskNames`、`Task`、`AddRecord`、`RemoveRecord`、`Download`、`Upload`、`CreateLocalDir`、`CreateRemoteDir`、`RemoveLocal`、`RemoveRemote`、`MoveLocal`、`MoveRemote`、`ResolveConflict`、`TaskFactory`、`DeciderInput`、`Decider`、`SyncOptions`、`RemoteLister`、`TaskInfo`、`FailedTaskInfo`、`ConflictResolver`、`ConflictResolverPayload`、`SyncTerminateReason` |
@@ -45,9 +50,10 @@
 | 模块 | `ModuleMeta`、`AugmentedModuleMeta`、`ModuleSource`、`ModuleSourceConfig`、`ModuleCtor` |
 | 请求 | `VaultRequest`、`RequestParam`、`RequestResponse`（`Request` 返回的响应类型） |
 | 国际化 | `ObsidianLanguageCode`、`Fragment`、`Snippet`、`TranslationResource`、`Translate` |
+| 响应式 | `Computed`、`Ref`、`Hook` |
 | 其他 | `FnVar` |
 
-内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobStrategy`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`DeleteConfirmReturn` 和 `CustomHeader`。
+内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`DeleteConfirmReturn` 和 `CustomHeader`。
 
 ## 设置
 
@@ -124,19 +130,17 @@
 
 ### UI 与可观测性
 
-| 成员                           | 用途                                        |
-| ------------------------------ | ------------------------------------------- |
-| `executionProgress`            | 任务执行的响应式 `Progress`。               |
-| `walkProgress`                 | 远端遍历的响应式 `Progress`。               |
-| `syncStage`                    | 响应式的当前同步阶段。                      |
-| `showProgress()`               | 打开进度界面。                              |
-| `hideProgress()`               | 隐藏进度界面。                              |
-| `getLogs()`                    | 返回格式化的当前日志。                      |
-| `exportLogs()`                 | 把日志导出到仓库文件。                      |
-| `setModuleStatus(id, status?)` | 设置同步图标状态角标。                      |
-| `getModuleStatus(id)`          | 返回指定模块 ID 当前上报的 `ModuleStatus`。 |
-| `startScheduledSync()`         | 启动定时同步。                              |
-| `stopScheduledSync()`          | 停止定时同步。                              |
+| 成员                   | 用途                          |
+| ---------------------- | ----------------------------- |
+| `executionProgress`    | 任务执行的响应式 `Progress`。 |
+| `walkProgress`         | 远端遍历的响应式 `Progress`。 |
+| `syncStage`            | 响应式的当前同步阶段。        |
+| `showProgress()`       | 打开进度界面。                |
+| `hideProgress()`       | 隐藏进度界面。                |
+| `getLogs()`            | 返回格式化的当前日志。        |
+| `exportLogs()`         | 把日志导出到仓库文件。        |
+| `startScheduledSync()` | 启动定时同步。                |
+| `stopScheduledSync()`  | 停止定时同步。                |
 
 ### 核心与宿主
 
@@ -159,7 +163,9 @@
 | `saveSettings()` | 持久化当前 `settings`。 |
 | `on(key, cb)` | 订阅带类型的 SDK 事件。见[事件](./events)。 |
 | `dispatch(key, payload?)` | 发布带类型的 SDK 事件。见[事件](./events)。 |
-| `isIdle` | 表示同步空闲状态的 SynthKernel `Ref<boolean>`。 |
+| `isSyncing` | SynthKernel `Ref<boolean>`，同步执行期间为 true。 |
+| `isUpdating` | SynthKernel `Ref<boolean>`，模块安装或更新期间为 true。 |
+| `isBusy` | SynthKernel `Computed<boolean>`，同步或更新期间为 true。 |
 | `translate` | 从合并的资源中翻译一个键。见[设置与界面](./settings-and-ui#国际化)。 |
 | `rerenderSettingTab()` | 再次渲染贡献的设置。 |
 | `refreshSettingTab()` | 低开销的设置页重渲染，让 Obsidian 重新评估每个设置条目的可见性。 |

@@ -6,7 +6,7 @@ The Dropbox module registers the `dropbox` remote file system. It stores the vau
 
 The module adds a **Dropbox** settings group. Configure these settings before selecting Dropbox as the remote file system:
 
-### Connect account / Account connected
+### Connect account
 
 This setting initiates the Dropbox authorization process. Once authorized, the module stores the refresh token securely in Obsidian's secret storage and uses it to obtain short-lived access tokens as needed. The **Disconnect** option revokes the token set with Dropbox, removes it from secret storage, clears any cached access tokens, and deletes the stored account identifier.
 
