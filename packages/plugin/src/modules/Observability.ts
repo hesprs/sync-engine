@@ -259,7 +259,7 @@ export default class Observability {
 		const { addStatusBarItem, translate } = ctx;
 		const statusEl = addStatusBarItem();
 		statusEl.onClickEvent(this.syncButtonClick);
-		statusEl.addClass('se-m--0.2', 'clickable-icon');
+		statusEl.addClass('mod-clickable');
 		this.updateStatusBar = constructSyncIcon(statusEl.createSpan());
 		const status = statusEl.createSpan({
 			cls: 'se-ml-1 se-max-w-250px se-truncate',
@@ -269,22 +269,10 @@ export default class Observability {
 	};
 
 	private readonly setupRibbon = () => {
-		const { translate, addRibbonIcon, dispatch, isSyncing } = this.ctx;
+		const { translate, addRibbonIcon } = this.ctx;
 		const icon = addRibbonIcon('refresh-cw', translate('sync'), this.syncButtonClick);
 		icon.empty();
 		this.updateRibbon = constructSyncIcon(icon.createDiv());
-		const stopIcon = addRibbonIcon('square', translate('stopSync'), () =>
-			dispatch('syncCanceled'),
-		);
-		this.cleanupCallbacks.push(
-			isSyncing.subscribe(
-				(syncing) => {
-					if (syncing) stopIcon.show();
-					else stopIcon.hide();
-				},
-				{ immediate: true },
-			),
-		);
 	};
 
 	private readonly setupMobileAction = () => {
