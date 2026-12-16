@@ -1,4 +1,5 @@
 // oxlint-disable max-lines
+import { solidifyStore } from '@/components/utils';
 import { request } from '@/utils/native';
 import untilFalse from '@/utils/until-false';
 import { decodeBase64, toBinary } from '@repo/shared/binary';
@@ -59,6 +60,7 @@ export default class Extensibility {
 	private readonly sourceCache = new Map<string, ModuleSource>(); // URL -> content
 	private readonly loadedModules = new Map<string, ModuleCtor>(); // Name -> ctor
 	private readonly modules!: StoreSync<AugmentedModuleMeta>;
+	private readonly solidifiedModules!: Record<string, AugmentedModuleMeta>;
 	private readonly moduleSources!: FnVar<Array<ModuleSourceConfig>>;
 	private readonly cleanupCallbacks: Array<() => void> = [];
 
@@ -103,23 +105,25 @@ export default class Extensibility {
 		const { indexedDB, memoryDB, app, on, __getModule__ } = this.ctx;
 		const { adapter } = app.vault;
 		const vaultNs = fnv1a(app.vault.getName());
-		const [modules, moduleSources, { files, folders }] = await Promise.all([
-			wrapIndexedDBStore(
-				indexedDB.getStore(`modules-${vaultNs}`),
-				memoryDB.getStore('memoryModuleStore'),
-			),
-			wrapMetaEntry(indexedDB, `module-sources-${vaultNs}`, [
-				{ publicKey: OFFICIAL_SOURCE_PUBLIC_KEY, url: OFFICIAL_SOURCES[0] },
-			]),
-			adapter.list(this.moduleDir).catch((): ListedFiles => {
-				void adapter.exists(this.moduleDir).then((exists) => {
-					if (!exists) void adapter.mkdir(this.moduleDir);
-				});
-				return { files: [], folders: [] };
-			}),
-		]);
-		Object.assign(this.root, { moduleSources, modules });
-		Object.assign(this, { moduleSources, modules });
+		const [[modules, solidifiedModules], moduleSources, { files, folders }] = await Promise.all(
+			[
+				wrapIndexedDBStore(
+					indexedDB.getStore(`modules-${vaultNs}`),
+					memoryDB.getStore('memoryModuleStore'),
+				).then(solidifyStore),
+				wrapMetaEntry(indexedDB, `module-sources-${vaultNs}`, [
+					{ publicKey: OFFICIAL_SOURCE_PUBLIC_KEY, url: OFFICIAL_SOURCES[0] },
+				]),
+				adapter.list(this.moduleDir).catch((): ListedFiles => {
+					void adapter.exists(this.moduleDir).then((exists) => {
+						if (!exists) void adapter.mkdir(this.moduleDir);
+					});
+					return { files: [], folders: [] };
+				}),
+			],
+		);
+		Object.assign(this.root, { moduleSources, modules, solidifiedModules });
+		Object.assign(this, { moduleSources, modules, solidifiedModules });
 		const { factory, execute } = this.createOperationFactory();
 		folders.forEach((path) => factory.rmdir(path));
 		const foundModules = new Set<string>();
@@ -172,15 +176,13 @@ export default class Extensibility {
 
 	private readonly loadAllModules = () =>
 		Promise.all(
-			[...this.modules.values()].map((meta) =>
-				meta.enabled ? this.loadModule(meta) : Promise.resolve(),
-			),
+			this.modules
+				.values()
+				.filter(({ enabled }) => enabled)
+				.map((meta) => this.loadModule(meta).catch(() => this.disableModule(meta.id))),
 		);
 
-	private readonly loadModule = async (
-		meta: AugmentedModuleMeta,
-		{ module, throwError = false }: { module?: string; throwError?: boolean } = {},
-	) => {
+	private readonly loadModule = async (meta: AugmentedModuleMeta, module?: string) => {
 		const { id, integrity, name } = meta;
 		if (this.loadedModules.has(id)) return;
 		const { dispatch, translate, __addModule__, __getModule__, allModules } = this.ctx;
@@ -207,11 +209,13 @@ export default class Extensibility {
 			this.loadedModules.set(id, ctor);
 			dispatch('moduleLoaded', meta);
 		} catch (error) {
-			this.disableModule(id);
 			const parsedError = toError(error);
 			new Notice(`${translate('failedToLoadModule', name)}: ${parsedError.message}`);
-			dispatch('errorGeneral', describeError(parsedError, `Module \`${id}\` failed to load`));
-			if (throwError) throw parsedError;
+			dispatch(
+				'errorGeneral',
+				describeError(parsedError, `Module \`${id}\` failed to load`, true),
+			);
+			throw parsedError;
 		}
 	};
 
@@ -245,7 +249,9 @@ export default class Extensibility {
 		if (this.loadedModules.has(id)) this.unloadModule(id);
 		await Promise.all([
 			adapter.write(this.getModulePath(id), module),
-			enabled && allowLoad ? this.loadModule(meta, { module }) : Promise.resolve(),
+			enabled && allowLoad
+				? this.loadModule(meta, module).catch(() => (meta.enabled = false))
+				: Promise.resolve(),
 		]);
 		this.modules.set(id, meta);
 	};
@@ -420,22 +426,28 @@ export default class Extensibility {
 		if (!existing) return;
 		this.modules.set(meta.id, meta);
 		if (existing.enabled === meta.enabled) return;
-		if (meta.enabled) await this.loadModule(meta);
+		if (meta.enabled) await this.loadModule(meta).catch(() => this.disableModule(meta.id));
 		else this.unloadModule(meta.id);
 	};
 
-	private readonly enableModule = async (id: string, options?: { throwError?: boolean }) => {
+	private readonly enableModule = (
+		id: string,
+		{ throwError = false } = {},
+	): MaybePromise<void> => {
 		const meta = this.modules.get(id);
-		if (!meta || meta.enabled) return;
-		this.modules.set(id, Object.assign(meta, { enabled: true }));
-		await this.loadModule(meta, options);
+		if (meta?.enabled === false)
+			return this.loadModule(meta)
+				.then(() => this.modules.set(id, { ...meta, enabled: true }))
+				.catch((error: unknown) => {
+					if (throwError) throw error;
+				});
 	};
 
 	private readonly disableModule = (id: string) => {
 		const meta = this.modules.get(id);
 		if (!meta || !meta.enabled) return;
 		this.unloadModule(id);
-		this.modules.set(id, Object.assign(meta, { enabled: false }));
+		this.modules.set(id, { ...meta, enabled: false });
 	};
 
 	private readonly readModule = (id: string) =>
@@ -462,11 +474,11 @@ export default class Extensibility {
 		isUpdating: this.isUpdating,
 		loadAllModules: this.loadAllModules,
 		loadModule: this.loadModule,
-		loadedModules: this.loadedModules,
 		moduleSources: this.moduleSources,
 		modules: this.modules,
 		pluginOutdated: false,
 		readModule: this.readModule,
+		solidifiedModules: this.solidifiedModules,
 		unloadModule: this.unloadModule,
 		updateModuleMeta: this.updateModuleMeta,
 		updateModules: this.updateModules,

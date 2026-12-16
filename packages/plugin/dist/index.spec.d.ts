@@ -400,6 +400,7 @@ declare class Extensibility {
   private readonly sourceCache;
   private readonly loadedModules;
   private readonly modules;
+  private readonly solidifiedModules;
   private readonly moduleSources;
   private readonly cleanupCallbacks;
   readonly settings: {
@@ -464,22 +465,19 @@ declare class Extensibility {
       throwError?: boolean | undefined;
       waitIdle?: boolean | undefined;
     }) => Promise<void>;
-    enableModule: (id: string, options?: {
-      throwError?: boolean;
-    }) => Promise<void>;
+    enableModule: (id: string, { throwError }?: {
+      throwError?: boolean | undefined;
+    }) => MaybePromise<void>;
     fetchSources: (manual?: boolean) => Promise<AugmentedModuleMeta[]>;
     installModuleFromCode: (module: string, initial?: Partial<AugmentedModuleMeta>) => Promise<AugmentedModuleMeta>;
     isUpdating: Ref<boolean>;
     loadAllModules: () => Promise<void[]>;
-    loadModule: (meta: AugmentedModuleMeta, { module, throwError }?: {
-      module?: string;
-      throwError?: boolean;
-    }) => Promise<void>;
-    loadedModules: Map<string, ModuleCtor>;
+    loadModule: (meta: AugmentedModuleMeta, module?: string) => Promise<void>;
     moduleSources: FnVar<ModuleSourceConfig[]>;
     modules: StoreSync<AugmentedModuleMeta>;
     pluginOutdated: boolean;
     readModule: (id: string) => Promise<string>;
+    solidifiedModules: Record<string, AugmentedModuleMeta>;
     unloadModule: (id: string) => void;
     updateModuleMeta: (meta: AugmentedModuleMeta) => Promise<void>;
     updateModules: (allowLoad?: boolean) => Promise<void>;

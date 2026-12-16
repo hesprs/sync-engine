@@ -4,7 +4,7 @@ import { MODULE_EXTENSION } from '@/modules/Extensibility';
 import { ExtraButtonComponent, Menu, Notice, prepareFuzzySearch, SearchComponent } from 'obsidian';
 import { createEffect, createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { compare } from 'verkit';
-import type { ModuleManagementContext, PendingAction } from './index';
+import type { ModuleManagementContext } from '.';
 import type { AugmentedModuleMeta } from '@/modules/Extensibility';
 import type { MaybePromise } from '@/types';
 import type { MenuItem, SearchResult } from 'obsidian';
@@ -24,24 +24,11 @@ export default function App(props: {
 }) {
 	const t = props.ctx.translate;
 	const [sourceModules, setSourceModules] = createSignal<Array<AugmentedModuleMeta>>([]);
-	const [installedModules, setInstalledModules] = createSignal(props.ctx.modules, {
-		equals: () => false,
-	});
-	const [loadedIds, setLoadedIds] = createSignal(new Set<string>());
 	const [query, setQuerySignal] = createSignal('');
 	const [showInstalledOnly, setShowInstalledOnlySignal] = createSignal(false);
 	const [hasLoaded, setHasLoaded] = createSignal(false);
 	const [isLoading, setIsLoading] = createSignal(false);
 	const [isPluginOutdated, setIsPluginOutdated] = createSignal(props.ctx.pluginOutdated);
-	const [pendingByName, setPendingByName] = createSignal<
-		Record<string, PendingAction | undefined>
-	>({});
-
-	const syncSnapshots = () => {
-		if (props.isUnmounted()) return;
-		setInstalledModules(props.ctx.modules);
-		setLoadedIds(new Set(props.ctx.loadedModules.keys()));
-	};
 
 	const refreshSources = async (manual = false) => {
 		if (props.isUnmounted() || isLoading()) return;
@@ -50,7 +37,6 @@ export default function App(props: {
 			const modules = await props.ctx.fetchSources(manual);
 			if (props.isUnmounted()) return;
 			setSourceModules(modules);
-			syncSnapshots();
 			setHasLoaded(true);
 			setIsPluginOutdated(props.ctx.pluginOutdated);
 		} finally {
@@ -59,8 +45,8 @@ export default function App(props: {
 	};
 
 	const mergedModules = createMemo<Record<string, MergedMeta>>(() => {
+		const installedMeta = props.ctx.solidifiedModules;
 		const sourceMap = new Map<string, Array<AugmentedModuleMeta>>();
-		const installedMeta = installedModules();
 		for (const module of sourceModules()) {
 			let existing = sourceMap.get(module.id);
 			if (!existing) {
@@ -70,9 +56,9 @@ export default function App(props: {
 			existing.push(module);
 		}
 		const result: Record<string, MergedMeta> = {};
-		const ids = new Set([...sourceMap.keys(), ...installedMeta.keys()]);
+		const ids = new Set([...sourceMap.keys(), ...Object.keys(installedMeta)]);
 		for (const id of ids) {
-			const installed = installedMeta.get(id);
+			const installed = installedMeta[id];
 			const sourceMapModules = sourceMap.get(id);
 			const upstream = sourceMapModules
 				? installed
@@ -81,58 +67,33 @@ export default function App(props: {
 							compare(cur.version, max.version) === 1 ? cur : max,
 						)
 				: undefined;
-			const canonical = (installed ?? upstream) as AugmentedModuleMeta;
+			const canonical = installed ?? upstream;
 			result[id] = { canonical, installed, upstream };
 		}
 		return result;
 	});
 
-	const visibleModules = createMemo<Map<string, MergedMeta>>(() => {
-		const filtered = Object.entries(mergedModules()).filter(([id]) => {
-			if (!showInstalledOnly()) return true;
-			return installedModules().has(id);
-		});
-
-		const normalizedQuery = query().trim();
-		if (!normalizedQuery) return new Map(filtered.sort(([a], [b]) => a.localeCompare(b)));
-		const match = prepareFuzzySearch(normalizedQuery);
-		return new Map(
-			filtered
-				.map((entry) => ({ entry, score: getModuleScore(match, entry[1].canonical) }))
-				.filter(
-					(entry): entry is { entry: [string, MergedMeta]; score: number } =>
-						entry.score !== undefined,
-				)
-				.sort(
-					(a, b) =>
-						b.score - a.score ||
-						a.entry[1].canonical.id.localeCompare(b.entry[1].canonical.id),
-				)
-				.map(({ entry }) => entry),
+	const visibleIds = createMemo<Array<string>>(() => {
+		const entries = Object.entries(mergedModules()).filter(
+			([, meta]) => !showInstalledOnly() || Boolean(meta.installed),
 		);
+		const normalizedQuery = query().trim();
+		if (!normalizedQuery)
+			return entries.sort(([a], [b]) => a.localeCompare(b)).map(([id]) => id);
+		const match = prepareFuzzySearch(normalizedQuery);
+		return entries
+			.map(([id, meta]) => ({ id, score: getModuleScore(match, meta.canonical) }))
+			.filter((entry): entry is { id: string; score: number } => entry.score !== undefined)
+			.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+			.map(({ id }) => id);
 	});
-
-	const runAction = async (id: string, action: PendingAction, op: () => MaybePromise<void>) => {
-		if (props.isUnmounted()) return;
-		setPendingByName((current) => ({ ...current, [id]: action }));
-		try {
-			await op();
-			syncSnapshots();
-		} finally {
-			if (!props.isUnmounted())
-				setPendingByName((current) => ({ ...current, [id]: undefined }));
-		}
-	};
 
 	createEffect(() => {
 		if (isLoading()) props.el.addClass('is-loading');
 		else props.el.removeClass('is-loading');
 	});
 
-	onMount(() => {
-		syncSnapshots();
-		void refreshSources();
-	});
+	onMount(() => void refreshSources());
 
 	return (
 		<>
@@ -168,7 +129,6 @@ export default function App(props: {
 									const { name } = await fileObj
 										.text()
 										.then(props.ctx.installModuleFromCode);
-									syncSnapshots();
 									new Notice(t('moduleXInstalled', name));
 								},
 							),
@@ -181,7 +141,6 @@ export default function App(props: {
 									new CodeInputModal(props.ctx, async (code) => {
 										const { name } =
 											await props.ctx.installModuleFromCode(code);
-										syncSnapshots();
 										new Notice(t('moduleXInstalled', name));
 									}).open(),
 								),
@@ -200,7 +159,7 @@ export default function App(props: {
 			/>
 			<div class="se-flex se-flex-col se-gap-3 se-pb-1">
 				<Show
-					when={visibleModules().size}
+					when={visibleIds().length}
 					fallback={
 						<div class="se-flex se-min-h-40 se-items-center se-justify-center se-rounded-md se-border se-border-[--background-modifier-border] se-px-4 se-py-6 se-text-center se-text-[--text-muted] se-bg-[--background-primary-alt]">
 							{getEmptyStateText({
@@ -220,20 +179,15 @@ export default function App(props: {
 								'repeat(auto-fit, minmax(min(260px, 100%), 1fr))',
 						}}
 					>
-						<For each={[...visibleModules().keys()]}>
+						<For each={visibleIds()}>
 							{(id) => {
-								const get = () => visibleModules().get(id) as MergedMeta;
+								const get = () => mergedModules()[id];
 								return (
 									<Card
 										ctx={props.ctx}
 										upstream={get().upstream}
-										isLoaded={loadedIds().has(id)}
 										canonical={get().canonical}
 										installed={get().installed}
-										pendingAction={pendingByName()[id]}
-										runAction={(action, op) => {
-											void runAction(id, action, op);
-										}}
 									/>
 								);
 							}}

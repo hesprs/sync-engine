@@ -7,7 +7,7 @@ import type {
 	Events,
 	FailedTaskInfo,
 	FnVar,
-	ModuleCtor,
+	MaybePromise,
 	ModuleSourceConfig,
 	On,
 	SelectFromContext,
@@ -45,13 +45,9 @@ export default class CliCommands {
 				options?: { throwError?: boolean },
 			) => Promise<void>;
 			deleteModule: (id: string) => Promise<void>;
-			loadedModules: Map<string, ModuleCtor>;
-			enableModule: (id: string, options?: { throwError?: boolean }) => Promise<void>;
+			enableModule: (id: string, options?: { throwError?: boolean }) => MaybePromise<void>;
 			disableModule: (id: string) => void;
-			loadModule: (
-				meta: AugmentedModuleMeta,
-				options?: { throwError?: boolean },
-			) => Promise<void>;
+			loadModule: (meta: AugmentedModuleMeta) => Promise<void>;
 			unloadModule: (id: string) => void;
 			moduleSources: FnVar<Array<ModuleSourceConfig>>;
 			on: On<Events>;
@@ -72,7 +68,6 @@ export default class CliCommands {
 			readModule,
 			downloadModule,
 			deleteModule,
-			loadedModules,
 			enableModule,
 			disableModule,
 			loadModule,
@@ -178,8 +173,9 @@ export default class CliCommands {
 				'Enable a Sync Engine module',
 				{ id: { description: 'The module ID', required: true, value: '<id>' } },
 				async ({ id }) => {
-					if (!modules.has(id)) throw new Error(`Module "${id}" is not installed!`);
-					if (loadedModules.has(id)) return `Module "${id}" is already enabled.`;
+					const module = modules.get(id);
+					if (!module) throw new Error(`Module "${id}" is not installed!`);
+					if (module.enabled) return `Module "${id}" is already enabled.`;
 					await enableModule(id, { throwError: true });
 					return `Module "${id}" enabled.`;
 				},
@@ -189,8 +185,9 @@ export default class CliCommands {
 				'Disable a Sync Engine module',
 				{ id: { description: 'The module ID', required: true, value: '<id>' } },
 				({ id }) => {
-					if (!modules.has(id)) throw new Error(`Module "${id}" is not installed!`);
-					if (!loadedModules.has(id)) return `Module "${id}" is already disabled.`;
+					const module = modules.get(id);
+					if (!module) throw new Error(`Module "${id}" is not installed!`);
+					if (!module.enabled) return `Module "${id}" is already disabled.`;
 					disableModule(id);
 					return `Module "${id}" disabled.`;
 				},
@@ -203,9 +200,12 @@ export default class CliCommands {
 					const module = modules.get(id);
 					if (!module) throw new Error(`Module "${id}" is not installed!`);
 					const lines: Array<string> = [];
-					if (loadedModules.has(id)) unloadModule(id);
+					if (module.enabled) unloadModule(id);
 					else lines.push(`Module "${id}" is not initially enabled.`);
-					await loadModule(module, { throwError: true });
+					await loadModule(module).catch((error: unknown) => {
+						disableModule(module.id);
+						throw error;
+					});
 					lines.push(`Module "${id}" reloaded.`);
 					return lines.join('\n');
 				},
