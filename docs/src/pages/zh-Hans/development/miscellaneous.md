@@ -44,8 +44,8 @@
 | Events | `Dispatch`、`On` |
 | 核心数据 | `Binary`、`MaybePromise`、`StringKV`、`Progress`、`FileStat`、`FolderStat`、`Stat`、`StatsMap`、`RecordStat`、`RecordStatsMap`、`GlobStrategy` |
 | 文件系统 | `RootFs`、`WrappedFs`、`Fs`、`WriteAtom`、`DeleteAtom`、`MoveAtom`、`MkdirAtom`、`InputAtom`、`CustomAtom`、`OutputAtom`、`ListOptions`、`ListReporter`、`OptimizerInput`、`OptimizerOutput`、`BatchOptimizer` |
-| 注册 | `FsWrapperEntry`、`RemoteFsEntry`、`RemoteRequestMiddlewareEntry`、`LocalRequestMiddlewareEntry`、`TriggerEntry`、`DeciderEntry`、`OptimizerEntry`、`SettingEntry`、`CallableOrObjectTree`、`LabelDefinition`、`ConflictResolverEntry`、`Request` |
-| 同步 | `TaskNames`、`Task`、`AddRecord`、`RemoveRecord`、`Download`、`Upload`、`CreateLocalDir`、`CreateRemoteDir`、`RemoveLocal`、`RemoveRemote`、`MoveLocal`、`MoveRemote`、`ResolveConflict`、`TaskFactory`、`DeciderInput`、`Decider`、`SyncOptions`、`RemoteLister`、`TaskInfo`、`FailedTaskInfo`、`ConflictResolver`、`ConflictResolverPayload`、`SyncTerminateReason` |
+| 注册 | `FsWrapperEntry`、`RemoteFsEntry`、`RemoteRequestMiddlewareEntry`、`LocalRequestMiddlewareEntry`、`TriggerEntry`、`DeciderEntry`、`OptimizerEntry`、`SettingEntry`、`CallableOrObjectTree`、`LabelDefinition`、`ConflictResolverEntry`、`ExecuteSync`、`Request` |
+| 同步 | `TaskNames`、`Task`、`AddRecord`、`RemoveRecord`、`Download`、`Upload`、`CreateLocalDir`、`CreateRemoteDir`、`RemoveLocal`、`RemoveRemote`、`MoveLocal`、`MoveRemote`、`ResolveConflict`、`TaskFactory`、`DeciderInput`、`Decider`、`TaskInfo`、`TaskResult`、`FailedTaskResult`、`SucceededTaskResult`、`CancelledTaskResult`、`RemoteLister`、`PlanningOptions`、`PlanningOutcome`、`ExecutionOutcome`、`SyncOutcome`、`PlanningInternalEvents`、`ExecutionInternalEvents`、`ConflictResolver`、`ConflictResolverPayload`、`SyncStats` |
 | 存储 | `RecordStore`、`IndexedDBStore`、`IndexedDBDatabase`、`MemoryDBStore`、`MemoryDBDatabase`、`StoreSync`、`StoreOperation` |
 | 模块 | `ModuleMeta`、`AugmentedModuleMeta`、`ModuleSource`、`ModuleSourceConfig`、`ModuleCtor` |
 | 请求 | `VaultRequest`、`RequestParam`、`RequestResponse`（`Request` 返回的响应类型） |
@@ -53,7 +53,7 @@
 | 响应式 | `Computed`、`Ref`、`Hook` |
 | 其他 | `FnVar` |
 
-内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`DeleteConfirmReturn` 和 `CustomHeader`。
+内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`ConfirmReturn` 和 `CustomHeader`。
 
 ## 设置
 
@@ -70,7 +70,6 @@
 | `maxFileSize` | `TogglableValue`，最大文件大小（字节） |
 | `confirmTasksInSync` | `boolean` |
 | `confirmDeleteInAutoSync` | `boolean` |
-| `noticeStatusOnMobile` | `boolean` |
 | `avoidAutoSyncWhenOffline` | `boolean` |
 | `startupSync` | `TogglableValue`，延迟（毫秒） |
 | `focusSync` | `TogglableValue`，焦点同步的最小间隔（毫秒） |
@@ -81,6 +80,7 @@
 | `realtimeSyncFastMode` | `boolean` |
 | `asymmetricStorage` | `boolean` |
 | `customHeaders` | `Array<{ type: 'plaintext' \| 'secret'; value: string; key: string }>` |
+| `exportLogsDirectory` | `string`，仓库中的日志导出目录 |
 
 `TogglableValue` 的形状是 `{ enabled: boolean; value: number }`。
 
@@ -121,26 +121,30 @@
 | `getConflictResolver()` | 获取所选的 `ConflictResolver`。 |
 | `optimizeLocal(input)` | 应用所选的本地 `BatchOptimizer`。 |
 | `optimizeRemote(input)` | 应用所选的远端 `BatchOptimizer`。 |
-| `reduceTriggers(triggers)` | 把触发器名称归约到最高优先级的条目。 |
-| `executeSync(trigger, options?)` | 立即执行同步。 |
-| `requestSync(trigger)` | 排队同步；以 `SyncTerminateReason` resolve。 |
+| `reduceTriggers(triggers)` | 把触发器名称归约到最高优先级的条目；没有匹配条目时抛出错误。 |
+| `planSync(isCancelled?, dispatch?, options?)` | 规划一次同步运行并返回 `PlanningOutcome`。 |
+| `executeTasks(tasks, isCancelled?, dispatch?)` | 执行已规划的任务并返回 `ExecutionOutcome`。 |
+| `requestSync(trigger)` | 排队同步；以 `SyncOutcome` resolve。触发器未知或自动触发器因离线被跳过时返回 `Error`。 |
+| `registerGlobalLock(locker)` | 注册忙碌锁；返回清理回调。 |
+| `requestUnlock(locker, fn)` | 等待引擎不再忙碌，然后在 `fn` 运行期间持有 `locker`。 |
 | `remoteFsRegistry` | `Map<string, RemoteFsEntry>`。 |
 | `deciderRegistry` | `Map<string, DeciderEntry>`。 |
 | `conflictResolverRegistry` | `Map<string, ConflictResolverEntry>`。 |
+| `triggerRegistry` | `Map<string, TriggerEntry>`。 |
 
 ### UI 与可观测性
 
-| 成员                   | 用途                          |
-| ---------------------- | ----------------------------- |
-| `executionProgress`    | 任务执行的响应式 `Progress`。 |
-| `walkProgress`         | 远端遍历的响应式 `Progress`。 |
-| `syncStage`            | 响应式的当前同步阶段。        |
-| `showProgress()`       | 打开进度界面。                |
-| `hideProgress()`       | 隐藏进度界面。                |
-| `getLogs()`            | 返回格式化的当前日志。        |
-| `exportLogs()`         | 把日志导出到仓库文件。        |
-| `startScheduledSync()` | 启动定时同步。                |
-| `stopScheduledSync()`  | 停止定时同步。                |
+| 成员                   | 用途                                              |
+| ---------------------- | ------------------------------------------------- |
+| `executionProgress`    | 任务执行的响应式 `Progress`。                     |
+| `planningProgress`     | 远端遍历的响应式 `Progress`。                     |
+| `syncStage`            | 响应式的当前同步阶段。                            |
+| `openSyncView()`       | 打开或显示同步概览视图。                          |
+| `syncs`                | `Record<string, SyncStats>`，运行历史，最新在前。 |
+| `getLogs()`            | 返回格式化的当前日志。                            |
+| `exportLogs()`         | 把日志导出到仓库文件。                            |
+| `startScheduledSync()` | 启动定时同步。                                    |
+| `stopScheduledSync()`  | 停止定时同步。                                    |
 
 ### 核心与宿主
 
@@ -165,7 +169,7 @@
 | `dispatch(key, payload?)` | 发布带类型的 SDK 事件。见[事件](./events)。 |
 | `isSyncing` | SynthKernel `Ref<boolean>`，同步执行期间为 true。 |
 | `isUpdating` | SynthKernel `Ref<boolean>`，模块安装或更新期间为 true。 |
-| `isBusy` | SynthKernel `Computed<boolean>`，同步或更新期间为 true。 |
+| `isBusy` | SynthKernel `Computed<boolean>`，任意已注册全局锁为 true 时为 true（同步或模块更新期间）。 |
 | `translate` | 从合并的资源中翻译一个键。见[设置与界面](./settings-and-ui#国际化)。 |
 | `rerenderSettingTab()` | 再次渲染贡献的设置。 |
 | `refreshSettingTab()` | 低开销的设置页重渲染，让 Obsidian 重新评估每个设置条目的可见性。 |

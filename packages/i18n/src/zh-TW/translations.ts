@@ -38,28 +38,7 @@ const zhTW: Translations = {
 	avoidAutoSyncWhenOffline: '離線時避免自動同步',
 	avoidAutoSyncWhenOfflineDescription: '當沒有網路連線時，靜默跳過非手動觸發的同步作業。',
 	awaitingConfirmation: '等待確認',
-	backend: '儲存後端',
-	backendDescription: '選擇要使用的雲端服務。後端支援由模組提供。',
-	backendNotInstalled: (name) => `未安裝後端「${name}」！`,
-	bidirectional: '雙向同步',
-	cancel: '取消',
-	cancelled: '已取消',
-	checkConnection: '測試連線',
-	checkConnectionFailed: '連線測試失敗',
-	checkConnectionSuccess: '連線測試成功',
-	clear: '清除',
-	clearRecords: '清除紀錄',
-	clearRecordsDescription:
-		'Sync Engine 會記錄同步狀態以處理本地與遠端檔案之間的變更。此選項允許您選擇性地清除紀錄。警告：此操作可能會導致資料遺失。',
-	completed: '已完成',
-	completedNoop: '已是最新狀態',
-	confirm: '確認',
-	confirmDeleteDescription: (count) =>
-		`請確認將被刪除的 ${count} 個本地檔案，未勾選的檔案將會重新上傳。`,
-	confirmDeleteInAutoSync: '自動同步時確認刪除',
-	confirmDeleteInAutoSyncDescription:
-		'在自動同步過程中刪除本地檔案前顯示確認視窗。您可以選擇刪除或重新上傳。',
-	confirmTasksDescription: ({ total, conflict, deleteLocal, deleteRemote }) => {
+	awaitingConfirmationSubtitle: ({ total, conflict, deleteLocal, deleteRemote }) => {
 		const deleteOr = deleteLocal + deleteRemote !== 0;
 		let result = `同步總共將執行 ${total} 個操作`;
 		if (deleteOr || conflict !== 0) result += '，包含';
@@ -72,8 +51,28 @@ const zhTW: Translations = {
 		result += '：';
 		return result;
 	},
+	backend: '儲存後端',
+	backendDescription: '選擇要使用的雲端服務。後端支援由模組提供。',
+	backendNotInstalled: (name) => `未安裝後端「${name}」！`,
+	bidirectional: '雙向同步',
+	cancel: '取消',
+	cancelled: '已取消',
+	cancelledSubtitle: '同步已取消',
+	checkConnection: '測試連線',
+	checkConnectionFailed: '連線測試失敗',
+	checkConnectionSuccess: '連線測試成功',
+	clear: '清除',
+	clearRecords: '清除紀錄',
+	clearRecordsDescription:
+		'Sync Engine 會記錄同步狀態以處理本地與遠端檔案之間的變更。此選項允許您選擇性地清除紀錄。警告：此操作可能會導致資料遺失。',
+	completed: '已完成',
+	completedSubtitle: (duration) => `同步已在 ${duration} 內完成`,
+	confirm: '確認',
+	confirmDeleteInAutoSync: '自動同步時確認刪除',
+	confirmDeleteInAutoSyncDescription:
+		'當自動觸發的同步將刪除本地檔案時，顯示待處理的操作，並在確認後執行。',
 	confirmTasksInSync: '手動同步時確認操作',
-	confirmTasksInSyncDescription: '顯示待處理的操作，並在您確認後執行（不影響自動同步）。',
+	confirmTasksInSyncDescription: '在手動觸發的同步中顯示待處理的操作，並在確認後執行。',
 	conflictResolveStrategy: '衝突解決策略',
 	conflictResolveStrategyDescription:
 		'選擇當遠端與本地檔案自上次同步後皆有修改時的解決方式。更多策略可透過模組提供。',
@@ -92,7 +91,6 @@ const zhTW: Translations = {
 	diffMatchPatch: '文字合併',
 	disableModule: '停用模組',
 	discoveredModules: ({ module, source }) => `已從 ${source} 個來源找到 ${module} 個模組。`,
-	done: '完成',
 	dontSync: '不同步',
 	download: '下載',
 	downloadModule: '下載模組',
@@ -102,17 +100,19 @@ const zhTW: Translations = {
 	enableDescription: '設定是否載入此模組。',
 	enableModule: '啟用模組',
 	executing: '執行中',
+	executingSubtitle: '執行中',
 	export: '匯出',
 	exportLogsDescription: '將外掛程式紀錄匯出至儲存庫中的檔案。請在欄位中設定紀錄匯出目錄。',
 	exportLogsDirectoryPlaceholder: '設定紀錄匯出的目標目錄',
 	exportLogsFailed: '匯出紀錄失敗',
 	exportLogsToFile: '匯出紀錄至檔案',
 	failed: '失敗',
-	failedTasksDescription: (count) => `同步過程中有 ${count} 個操作失敗：`,
+	failedSubtitle: (msg) => `同步失敗：${msg}`,
 	failedToDownloadModule: (name) => `下載模組 "${name}" 失敗`,
 	failedToFetchSource: (url) => `無法從 "${url}" 取得來源`,
 	failedToLoadModule: (name) => `載入模組 "${name}" 失敗`,
 	features: '功能特徵',
+	fileChange: '檔案變更',
 	focusSync: '焦點同步',
 	focusSyncDescription:
 		'切換回 Obsidian 前景時自動觸發同步。請在欄位中修改距上一次同步的最短間隔。',
@@ -120,7 +120,6 @@ const zhTW: Translations = {
 	globPlaceholder: '例如 temp.md, .trash/**/*',
 	headerKeyPlaceholder: '標頭名稱',
 	headerValuePlaceholder: '標頭數值',
-	hide: '隱藏',
 	icon: '圖示',
 	iconDescription: () =>
 		createFragment((frag) => {
@@ -145,10 +144,12 @@ const zhTW: Translations = {
 			frag.createEl('strong', { text: '保護您免受惡意模組替換攻擊' });
 			frag.appendText('。');
 		}),
+	justNow: '剛剛',
 	keepLocal: '保留本地',
 	keepRemote: '保留遠端',
 	latestSurvive: '以最新修改為主',
 	loadingModules: '正在載入模組…',
+	manualSync: '手動同步',
 	match: '匹配',
 	matchLabelDescription: '此設定必須在所有裝置上保持一致。',
 	maxFileSize: '檔案大小上限',
@@ -213,11 +214,15 @@ const zhTW: Translations = {
 	noModulesAvailable: '無可用模組。',
 	noSourceConfigured: '尚未設定來源。',
 	noStrategyConfigured: '尚未設定策略。',
-	none: '無',
-	noticeStatusOnMobile: '行動裝置同步狀態通知',
-	noticeStatusOnMobileDescription: '同步進行時於行動裝置上顯示通知訊息（取代桌面版的狀態列）。',
+	noSyncRuns: '尚無同步紀錄',
+	nonInteractiveManualSync: '非互動式手動同步',
+	noop: '已是最新狀態',
+	noopSubtitle: '已是最新狀態',
 	official: '官方',
 	openReadme: '開啟模組的 README 頁面',
+	openSyncView: '開啟同步概覽',
+	planning: '規劃中',
+	planningSubtitle: '規劃中',
 	pleaseSetBackend: '請先設定後端！',
 	readmePage: 'README 頁面',
 	readmePageDescription: '設定模組的選用 README 頁面，留空表示無 README。',
@@ -259,20 +264,19 @@ const zhTW: Translations = {
 			}
 		}),
 	showInstalledOnly: '僅顯示已安裝',
-	showProgress: '顯示進度',
 	skip: '跳過',
 	someModulesHidden:
 		'由於 Sync Engine 外掛程式版本過舊，部分模組已隱藏。請更新外掛程式以查看完整模組目錄。',
 	speed: '速度',
 	speedLabelDescription: '正確設定此選項可能會提升同步速度。',
 	startNonInteractiveSync: '啟動非互動式同步',
+	startSync: '開始同步',
 	startupSync: '啟動時同步',
 	startupSyncDescription:
 		'外掛程式啟動後，在經過指定的延遲時間自動觸發同步。請在欄位中修改延遲時間。',
 	startupSyncPlaceholder: '輸入延遲時間（例如 5s, 1min）',
 	stopSync: '停止同步',
-	sync: '同步',
-	syncProgress: '同步進度',
+	succeeded: '成功',
 	syncStrategy: '同步策略',
 	syncStrategyDescription:
 		'使用 Glob 規則為不同的檔案設定不同的同步策略，或將某些檔案和資料夾排除在同步之外。',
@@ -329,6 +333,7 @@ const zhTW: Translations = {
 				li.appendText(`：${text}`);
 			});
 		}),
+	syncView: '同步概覽',
 	update: '更新',
 	updateAvailable: '有可用更新',
 	updateDescription: '設定模組是否可接收更新。請於欄位中修改取得更新的來源；來源留空表示不更新。',
@@ -338,7 +343,6 @@ const zhTW: Translations = {
 	version: '版本',
 	versionDescription: '設定用於更新比較與模組卡片顯示的模組版本。',
 	versionPlaceholder: '輸入版本（例如 0.0.1）',
-	walkingRemote: '正在掃描遠端檔案',
 	warning: '警告',
 	writeCode: '撰寫程式碼',
 	writeCodeDescription: '在此處以 JavaScript 撰寫您的模組程式碼',
@@ -346,6 +350,7 @@ const zhTW: Translations = {
 	xEnabled: (count) => `已啟用 ${count} 個模組`,
 	xOperationsFailed: (count) => `${count} 個操作失敗`,
 	xSelected: (count) => `（已選擇 ${count} 項）`,
+	xTimeAgo: (time) => `${time} 前`,
 };
 
 export default zhTW;

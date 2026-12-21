@@ -1,5 +1,5 @@
 import { TEMP_FOLDER } from './request';
-import parseTimestamp from '@repo/shared/timestamp';
+import { parseTimestamp } from '@repo/shared/miscellaneous';
 import type { ListReporter, RootFs } from '../interface';
 import type { VaultRequest } from './request';
 import type { Binary, FileStat, MaybePromise, Stat, StringKV } from '@/types';

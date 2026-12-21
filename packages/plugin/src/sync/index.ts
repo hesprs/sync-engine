@@ -10,7 +10,16 @@ export { default as RemoveRemote } from './tasks/RemoveRemote';
 export { default as ResolveConflict } from './tasks/ResolveConflict';
 export { default as Upload } from './tasks/Upload';
 
-export { getTaskSide } from './tasks/interface';
+export type {
+	TaskInfo,
+	TaskResult,
+	FailedTaskResult,
+	CancelledTaskResult,
+	SucceededTaskResult,
+} from './utils/dehydrate-task';
+export { default as dehydrateTask } from './utils/dehydrate-task';
+
+export { getTaskSide, BaseTask } from './tasks/interface';
 export type {
 	Task,
 	TaskNames,

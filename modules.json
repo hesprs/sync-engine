@@ -23,21 +23,21 @@
 		{
 			"id": "gdrive",
 			"name": "Google Drive",
-			"version": "1.0.4",
+			"version": "1.0.5",
 			"description": "Google Drive backend support.",
 			"icon": "server",
 			"main": "https://sync.consensia.cc/modules/gdrive.js",
-			"minPluginVersion": "3.4.2",
+			"minPluginVersion": "3.6.0",
 			"readme": "https://sync.consensia.cc/deep-dive/modules/gdrive"
 		},
 		{
 			"id": "dropbox",
 			"name": "Dropbox",
-			"version": "1.0.1",
+			"version": "1.0.2",
 			"description": "Dropbox backend support.",
 			"icon": "server",
 			"main": "https://sync.consensia.cc/modules/dropbox.js",
-			"minPluginVersion": "3.4.0",
+			"minPluginVersion": "3.6.0",
 			"readme": "https://sync.consensia.cc/deep-dive/modules/dropbox"
 		},
 		{
@@ -53,29 +53,29 @@
 		{
 			"id": "i18n-zh",
 			"name": "I18n 简体中文",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"description": "Simplified Chinese UI language pack. / 简体中文介面语言包。",
 			"icon": "languages",
 			"main": "https://sync.consensia.cc/modules/i18n-zh.js",
-			"minPluginVersion": "3.5.0"
+			"minPluginVersion": "3.6.0"
 		},
 		{
 			"id": "i18n-zh-TW",
 			"name": "I18n 繁體中文",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"description": "Traditional Chinese UI language pack. / 繁體中文介面語言包。",
 			"icon": "languages",
 			"main": "https://sync.consensia.cc/modules/i18n-zh-TW.js",
-			"minPluginVersion": "3.5.0"
+			"minPluginVersion": "3.6.0"
 		},
 		{
 			"id": "i18n-ru",
 			"name": "I18n Русский",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"description": "Russian UI language pack. / Пакет русского интерфейса.",
 			"icon": "languages",
 			"main": "https://sync.consensia.cc/modules/i18n-ru.js",
-			"minPluginVersion": "3.5.0"
+			"minPluginVersion": "3.6.0"
 		},
 		{
 			"id": "smart-merge",
@@ -100,11 +100,11 @@
 		{
 			"id": "cli-commands",
 			"name": "CLI Commands",
-			"version": "0.1.0",
+			"version": "0.2.0",
 			"description": "Extend Obsidian CLI with Sync Engine commands.",
 			"icon": "terminal",
 			"main": "https://sync.consensia.cc/modules/cli-commands.js",
-			"minPluginVersion": "3.5.1",
+			"minPluginVersion": "3.6.0",
 			"readme": "https://sync.consensia.cc/deep-dive/modules/cli-commands"
 		}
 	]

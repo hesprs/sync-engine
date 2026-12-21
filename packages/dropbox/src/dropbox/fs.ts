@@ -17,9 +17,9 @@ import { appendSession, concurrentUploadSession, read2xx, SESSION_CHUNK_SIZE } f
 import { chunkSize, concurrency } from '@hesprs/sync-engine-sdk';
 import { collectStreamToBinary } from '@repo/shared/binary';
 import { toError } from '@repo/shared/error';
+import { createObj, parseTimestamp } from '@repo/shared/miscellaneous';
 import { dirname } from '@repo/shared/path';
 import createRangeReadStream from '@repo/shared/read-stream';
-import parseTimestamp from '@repo/shared/timestamp';
 import type { BatchEntry, ListFolderResult, Metadata, UploadArg } from './api';
 import type {
 	Binary,
@@ -67,7 +67,7 @@ function mapBatchFailures<T>(
 	keyOf: (item: T) => string,
 	tolerate?: (error: Error & { tags: Array<string> }) => boolean,
 ): Record<string, Error> {
-	const result: Record<string, Error> = {};
+	const result = createObj<Record<string, Error>>();
 	entries.forEach((entry, index) => {
 		if (entry['.tag'] !== 'failure') return;
 		const error = batchEntryError(entry.failure);
@@ -298,23 +298,23 @@ export default class DropboxFs implements RootFs {
 			cursor = next.has_more ? next.cursor : undefined;
 		}
 
-		const childrenByParent = new Map<string, Array<ListedEntry>>();
+		const childrenByParent: Dict<Array<ListedEntry>> = {};
 		for (const entry of all) {
 			const { path_lower: pathLower } = entry;
 			if (pathLower === undefined || pathLower === '') continue;
 			const listed = entry as ListedEntry;
 			const index = pathLower.lastIndexOf('/');
 			const parent = index === 0 ? '' : pathLower.slice(0, index);
-			const siblings = childrenByParent.get(parent);
+			const siblings = childrenByParent[parent];
 			if (siblings) siblings.push(listed);
-			else childrenByParent.set(parent, [listed]);
+			else childrenByParent[parent] = [listed];
 		}
 
 		const results: Array<Stat> = [];
 		const total = all.length;
 		let completed = 0;
 		const walk = async (folderLower: string, folderPrefix: string): Promise<void> => {
-			for (const entry of childrenByParent.get(folderLower) ?? []) {
+			for (const entry of childrenByParent[folderLower] ?? []) {
 				const childKey = `${folderPrefix}${entry.name.normalize('NFC')}${entry['.tag'] === 'folder' ? '/' : ''}`;
 				completed++;
 				const verdict = await reporter({ completed, current: childKey, total });
@@ -346,7 +346,7 @@ export default class DropboxFs implements RootFs {
 
 	/** Batch move -- optimizer extension; case-only renames are performed individually. */
 	async batchMove(moves: BatchMoves): Promise<Record<string, Error>> {
-		const result: Record<string, Error> = {};
+		const result = createObj<Record<string, Error>>();
 		const batched: BatchMoves = [];
 		for (const move of moves)
 			if (isCaseOnly(move.oldKey, move.newKey))

@@ -12,7 +12,7 @@ import {
 import { chunkSize, concurrency } from '@hesprs/sync-engine-sdk';
 import { collectStreamToBinary, toBinary } from '@repo/shared/binary';
 import { getStatus, toError } from '@repo/shared/error';
-import normalizeEtag from '@repo/shared/normalize-etag';
+import { createObj, normalizeEtag } from '@repo/shared/miscellaneous';
 import { isFolder, parseUrl, recursiveKeys } from '@repo/shared/path';
 import createRangeReadStream from '@repo/shared/read-stream';
 import type { UrlStyle } from './sigv4';
@@ -87,7 +87,7 @@ export default class S3Fs implements RootFs {
 	private readonly endpoint: string;
 	private readonly bucket: string;
 	private readonly urlStyle: UrlStyle;
-	private readonly metaCache = new Map<string, StringKV>();
+	private readonly metaCache = createObj<Dict<StringKV>>();
 
 	constructor(private readonly options: S3FsOptions) {
 		this.endpoint = options.endpoint;
@@ -126,7 +126,7 @@ export default class S3Fs implements RootFs {
 
 	async read(key: string): Promise<Binary> {
 		const response = await this.requestOrThrow(this.buildUrl(key), { method: 'GET' });
-		this.metaCache.set(key, extractMetaHeaders(response.headers));
+		this.metaCache[key] = extractMetaHeaders(response.headers);
 		return response.bytes();
 	}
 
@@ -140,7 +140,7 @@ export default class S3Fs implements RootFs {
 					headers: { Range: `bytes=${start}-${endInclusive}` },
 					method: 'GET',
 				});
-				if (start === 0) this.metaCache.set(key, extractMetaHeaders(response.headers));
+				if (start === 0) this.metaCache[key] = extractMetaHeaders(response.headers);
 				return response.bytes();
 			},
 			size,
@@ -197,7 +197,7 @@ export default class S3Fs implements RootFs {
 	 * DeleteObjects request.
 	 */
 	async batchDelete(keys: Array<string>): Promise<Record<string, Error>> {
-		const result: Record<string, Error> = {};
+		const result = createObj<Record<string, Error>>();
 		const batches: Array<Array<string>> = [];
 		for (let i = 0; i < keys.length; i += BATCH_DELETE_MAX_KEYS)
 			batches.push(keys.slice(i, i + BATCH_DELETE_MAX_KEYS));
@@ -260,7 +260,7 @@ export default class S3Fs implements RootFs {
 	async batchMove(
 		moves: Array<{ oldKey: string; newKey: string }>,
 	): Promise<Record<string, Error>> {
-		const result: Record<string, Error> = {};
+		const result = createObj<Record<string, Error>>();
 		await Promise.all(
 			moves.map(({ oldKey, newKey }) =>
 				this.copy(oldKey, newKey).catch(
@@ -292,7 +292,7 @@ export default class S3Fs implements RootFs {
 	}
 
 	private async fetchMeta(key: string): Promise<StringKV> {
-		const cached = this.metaCache.get(key);
+		const cached = this.metaCache[key];
 		if (cached) return cached;
 		const { headers } = await this.requestOrThrow(this.buildUrl(key), { method: 'HEAD' });
 		return extractMetaHeaders(headers);
@@ -302,7 +302,7 @@ export default class S3Fs implements RootFs {
 		if (isFolder(key)) return { isDir: true, key, meta: () => this.fetchMeta(key) };
 		const { headers } = await this.requestOrThrow(this.buildUrl(key), { method: 'HEAD' });
 		const meta = extractMetaHeaders(headers);
-		this.metaCache.set(key, meta);
+		this.metaCache[key] = meta;
 		const { etag, 'content-length': contentLength, 'last-modified': lastModified } = headers;
 		if (!lastModified) throw mtimeMissing;
 		if (!contentLength) throw sizeMissing;

@@ -1031,6 +1031,22 @@ declare class AddRecord extends BaseTask<WithBothStats> {
   exec(): void;
   readonly name = "addRecord";
 }
+type TaskInfo = {
+  name: TaskNames;
+  key: string;
+  isDir: boolean;
+};
+type FailedTaskResult = TaskInfo & {
+  error: Error;
+  type: 'failed';
+};
+type SucceededTaskResult = TaskInfo & {
+  type: 'succeeded';
+};
+type CancelledTaskResult = TaskInfo & {
+  type: 'cancelled';
+};
+type TaskResult = SucceededTaskResult | FailedTaskResult | CancelledTaskResult;
 declare const taskMap: {
   readonly addRecord: typeof AddRecord;
   readonly createLocalDir: typeof CreateLocalDir;
@@ -1052,4 +1068,4 @@ type DeciderInput = {
   records: RecordStatsMap;
   taskFactory: TaskFactory;
 };
-export { WriteAtom as $, Context as A, CustomAtom as B, Request as C, Computed as D, request as E, IndexedDBStore as F, ListReporter as G, Fs as H, FnVar as I, OptimizerInput as J, MkdirAtom as K, StoreOperation as L, MemoryDBDatabase as M, MemoryDBStore as N, Hook as O, IndexedDBDatabase as P, WrappedFs as Q, StoreSync as R, OS as S, RequestResponse as T, InputAtom as U, DeleteAtom as V, ListOptions as W, OutputAtom as X, OptimizerOutput as Y, RootFs as Z, Storage as _, ConflictResolver as a, RecordStat as at, CreateLocalDir as b, TaskNames as c, StatsMap as ct, RemoveRemote as d, Binary as dt, FileStat as et, RemoveRecord as f, General$1 as ft, RecordStore as g, MoveLocal as h, AddRecord as i, Progress as it, MergeSingleKey as j, Ref as k, Upload as l, StringKV as lt, MoveRemote as m, DeciderInput as n, GlobStrategy as nt, ConflictResolverPayload as o, RecordStatsMap as ot, RemoveLocal as p, MoveAtom as q, TaskFactory as r, MaybePromise as rt, Task as s, Stat as st, Decider as t, FolderStat as tt, ResolveConflict as u, TogglableValue as ut, Download as v, RequestParam as w, VaultRequest as x, CreateRemoteDir as y, BatchOptimizer as z };
+export { OptimizerInput as $, RequestResponse as A, IndexedDBStore as B, Download as C, OS as D, VaultRequest as E, Context as F, CustomAtom as G, StoreOperation as H, MergeSingleKey as I, InputAtom as J, DeleteAtom as K, MemoryDBDatabase as L, Computed as M, Hook as N, Request as O, Ref as P, MoveAtom as Q, MemoryDBStore as R, Storage as S, CreateLocalDir as T, StoreSync as U, FnVar as V, BatchOptimizer as W, ListReporter as X, ListOptions as Y, MkdirAtom as Z, RemoveRecord as _, General$1 as _t, FailedTaskResult as a, FileStat as at, MoveLocal as b, TaskResult as c, MaybePromise as ct, ConflictResolverPayload as d, RecordStatsMap as dt, OptimizerOutput as et, Task as f, Stat as ft, RemoveRemote as g, Binary as gt, ResolveConflict as h, TogglableValue as ht, CancelledTaskResult as i, WriteAtom as it, request as j, RequestParam as k, AddRecord as l, Progress as lt, Upload as m, StringKV as mt, DeciderInput as n, RootFs as nt, SucceededTaskResult as o, FolderStat as ot, TaskNames as p, StatsMap as pt, Fs as q, TaskFactory as r, WrappedFs as rt, TaskInfo as s, GlobStrategy as st, Decider as t, OutputAtom as tt, ConflictResolver as u, RecordStat as ut, RemoveLocal as v, CreateRemoteDir as w, RecordStore as x, MoveRemote as y, IndexedDBDatabase as z };

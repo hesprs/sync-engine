@@ -1,6 +1,6 @@
 import { buildUrl, getFileUid } from './utils';
 import chunkedUpload from '@repo/shared/chunked-upload';
-import normalizeEtag from '@repo/shared/normalize-etag';
+import { normalizeEtag } from '@repo/shared/miscellaneous';
 import { encodeUrlPart } from '@repo/shared/path';
 import type { ResolvedMeta } from './fs';
 import type { Binary, Request, Stat, StringKV } from '@hesprs/sync-engine-sdk';

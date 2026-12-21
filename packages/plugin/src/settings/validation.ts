@@ -58,7 +58,6 @@ const validation: ValidationMap<Settings> = {
 		for (const [k, v] of Object.entries(data)) if (!isObject(v)) delete data[k];
 		return data as never;
 	},
-	noticeStatusOnMobile: returnBoolean,
 	realtimeSync: validateTogglableValue,
 	realtimeSyncFastMode: returnBoolean,
 	remoteFs: returnString,

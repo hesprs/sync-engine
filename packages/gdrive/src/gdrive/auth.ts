@@ -7,11 +7,12 @@ import {
 	TOKEN_REVOKE_URL,
 } from './api';
 import { getStatus } from '@repo/shared/error';
+import { unveil } from '@repo/shared/obfuscation';
 import { Platform, requestUrl, SecretStorage } from 'obsidian';
 import type { Request, StringKV } from '@hesprs/sync-engine-sdk';
 
-const CLIENT_ID = atob(process.env.CLIENT_ID ?? '');
-const CLIENT_SECRET = atob(process.env.CLIENT_SECRET ?? ''); // Not really a secret
+const CLIENT_ID = unveil(process.env.CLIENT_ID ?? '');
+const CLIENT_SECRET = unveil(process.env.CLIENT_SECRET ?? ''); // Not really a secret
 const KEYCHAIN_SECRET_ID = 'sync-engine-gdrive-refresh-token'; // Secret storage id under which the Google refresh token is stored.
 
 type TokenResponse = {

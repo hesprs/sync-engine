@@ -5,26 +5,26 @@ Sync Engine 使用带类型的事件系统。`Context` 提供订阅用的 `on` �
 ## `On` 与 `Dispatch`
 
 ```ts
-type On<O extends object> = <K extends keyof O>(
+type On<O extends Record<string, unknown>> = <K extends keyof O>(
   key: K,
   callback: (payload: O[K]) => void,
 ) => () => void;
 
-type Dispatch<O extends object> = <K extends keyof O>(
-  ...[key, payload]: O[K] extends undefined ? [K] : [K, O[K]]
+type Dispatch<O extends Record<string, unknown>> = <K extends keyof O>(
+  ...[key, payload]: O[K] extends undefined ? [K] : undefined extends O[K] ? [K, O[K]?] : [K, O[K]]
 ) => void;
 ```
 
-`on` 返回清理回调。`dispatch` 让无载荷事件（类型为 `undefined`）可以省略参数：不带第二个参数调用 `ctx.dispatch('syncCanceled')` 即可。
+`on` 返回清理回调。`dispatch` 在载荷类型包含 `undefined` 时使参数可选：不带第二个参数调用 `ctx.dispatch('syncCanceled')` 即可。
 
 ```ts
 import type { Dispatch, Events, On } from '@hesprs/sync-engine-sdk';
 
 const on: On<Events> = ctx.on;
-const on: Dispatch<Events> = ctx.dispatch;
+const dispatch: Dispatch<Events> = ctx.dispatch;
 
-const unsubscribe = on('syncTerminated', (reason) => {
-  if (reason.result === 'failed') console.error(reason.error);
+const unsubscribe = on('syncTerminated', ({ outcome }) => {
+  if (outcome instanceof Error) console.error(outcome);
 });
 
 dispatch('logGeneral', 'Example module started.');
@@ -49,18 +49,15 @@ unsubscribe();
 | `pluginInitialized` | `{ plugin: Plugin; isUpdated: boolean }`：每次加载在所有启用模块加载完成后触发一次；`isUpdated` 为 true 表示自上次运行以来插件已更新 |
 | `moduleLoaded` | `AugmentedModuleMeta` 模块元数据 |
 | `moduleUnloaded` | `string` 模块名称 |
-| `syncStarted` | `{ isCancelled: Ref<boolean>; trigger: string }` |
-| `syncInitialized` | `Infras & { match: (path: string) => GlobMatchResult }`：本次运行的文件系统、记录存储和编译好的匹配器 |
-| `remoteWalkProgress` | `Progress` |
-| `syncTerminated` | `SyncTerminateReason` |
-| `requestConfirmDelete` | `Array<RemoveLocal>` 待确认的本地删除任务 |
-| `requestConfirmTasks` | `Array<Task>` |
+| `syncStarted` | `{ id: string; isCancelled: Ref<boolean>; trigger: string }` |
+| `syncInitialized` | `Infras & { match: (path: string) => GlobMatchResult; id: string }`：本次运行的文件系统、记录存储、编译好的匹配器和运行 id |
+| `planningProgress` | `{ id: string; progress: Progress }` |
+| `planningCompleted` | `{ id: string; tasks: Array<Task>; confirm: boolean }` |
+| `executionStarted` | `{ id: string; tasks: Array<Task> }` |
+| `executionProgress` | `{ id: string; result: TaskResult }` |
+| `syncTerminated` | `{ id: string; outcome: SyncOutcome }` |
 | `syncCanceled` | `undefined`（无载荷） |
-| `taskCompleted` | `TaskInfo`（`{ name: TaskNames; key: string; prettyName: string; isDir: boolean }`） |
-| `taskFailed` | `FailedTaskInfo`（`TaskInfo` & `{ error: Error }`） |
-| `executionStarted` | `Array<Task>` |
-| `tasksConfirmed` | `Array<Task>` |
-| `deleteConfirmed` | `{ delete: Array<RemoveLocal>; reupload: Array<RemoveLocal> }` |
+| `tasksConfirmed` | `{ selected: Array<Task>; deselected: Array<Task> }` 或 `'cancelled'` |
 
 ::: tip
 
@@ -70,4 +67,16 @@ unsubscribe();
 
 ## 同步生命周期事件
 
-`syncStarted` 在文件系统栈存在之前触发；`syncInitialized` 在每次运行的基础设施初始化之后、遍历之前触发一次，是发布同步实际的 `localFs`、`remoteFs` 和 `record` 的唯一位置。它的 `Infras` 形状是 `{ localFs: Fs; remoteFs: Fs; record: RecordStore }`，与[远端列表器](./sync#远端列表器)一起记录在案；`match` 是编译好的[同步策略匹配器](../usage/settings#同步策略规则)。
+`syncStarted` 在文件系统栈存在之前触发，并携带运行 `id`。`syncInitialized` 在每次运行的基础设施初始化之后、遍历之前触发一次，是发布同步实际的 `localFs`、`remoteFs` 和 `record` 的唯一位置。它的 `Infras` 形状是 `{ localFs: Fs; remoteFs: Fs; record: RecordStore }`，与[远端列表器](./sync#远端列表器)一起记录在案；`match` 是编译好的[同步策略匹配器](../usage/settings#同步策略规则)。
+
+`planningProgress` 报告规划期间的遍历进度。`planningCompleted` 在任务计划生成后触发；它的 `confirm` 标志告诉监听方本次运行正停在 `awaitingConfirmation` 阶段等待确认。`executionStarted` 携带要执行的任务。`executionProgress` 为每个任务报告一个[任务结果](./sync#任务结果)，`syncTerminated` 为运行 `id` 触发一次，携带最终的[同步结果](./sync#同步结果)。
+
+`packages/plugin/src/sync/execute.ts` 中的触发器包装器持有一个局部事件总线，用于 `PlanningInternalEvents` 和 `ExecutionInternalEvents`。它把规划初始化、遍历进度、执行开始、任务结果和最终结果连同运行 `id` 转发到这个全局事件表；`planningCompleted` 和 `syncTerminated` 由它自己发布。
+
+## 内部同步事件
+
+规划与执行步骤使用各自独立的两个带类型事件表，它们从 SDK 导出，不属于 `Events`；内置触发器包装器会为一次运行把它们转换到全局事件。
+
+`PlanningInternalEvents` 包含 `planningInitialized`（`Infras & { match: (path: string) => GlobMatchResult }`）、`remoteWalkProgress`（`Progress`）和 `planningOutcome`（`PlanningOutcome`）。
+
+`ExecutionInternalEvents` 包含 `executionStarted`（`Array<Task>`）、`taskResult`（`TaskResult`）和 `executionOutcome`（`ExecutionOutcome`）。

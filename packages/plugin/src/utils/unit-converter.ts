@@ -13,10 +13,10 @@ function createUnitConverter<T extends UnitMap>({ units, defaultUnit }: UnitConf
 		unitMap[u.toLowerCase()] = multiplier;
 	});
 	return {
-		format: (value: number): string => {
+		format: (value: number, precision = 2): string => {
 			const entry = entries[entries.findLastIndex(([, v]) => value >= v)] || entries[0];
 			const scaled = value / entry[1];
-			return `${round(scaled, 2)} ${entry[0]}`;
+			return `${round(scaled, precision)} ${entry[0]}`;
 		},
 		parse: (input: string): number | undefined => {
 			const match = /^(?<value>-?\d+(?:\.\d+)?)\s*(?<unit>[a-z]*)$/iu.exec(input.trim());

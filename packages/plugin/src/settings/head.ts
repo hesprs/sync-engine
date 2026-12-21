@@ -5,13 +5,13 @@ import { describeError, toError } from '@repo/shared/error';
 import { ExtraButtonComponent, Notice, PluginSettingTab, setTooltip } from 'obsidian';
 import type { AugmentedSettingDefinitionItem, LabelDefinition } from './utils';
 import type { Context, Events, Settings } from '@';
-import type { ModuleCtor } from '@/modules/Extensibility';
+import type { Dispatch } from '@/modules/EventBus';
+import type { AugmentedModuleMeta } from '@/modules/Extensibility';
 import type { Fragment, Snippet, Translate } from '@/modules/I18n';
 import type { ConflictResolverEntry, DeciderEntry, RemoteFsEntry } from '@/modules/Registrar';
 import type { CallableOrObjectTree } from '@/modules/Setting';
-import type { Dispatch } from '@/sdk';
 import type { General, GlobStrategy, MaybePromise, StringKV } from '@/types';
-import type { MemoryDBDatabase } from 'uni-kv';
+import type { MemoryDBDatabase, StoreSync } from 'uni-kv';
 
 const CHECK_CONNECTION_INTERVAL = 10_000;
 
@@ -50,16 +50,15 @@ export default function headSettings(
 		conflictResolverRegistry: Map<string, ConflictResolverEntry>;
 		getCheckConnection: () => () => MaybePromise<void | Error>;
 		memoryDB: CheckConnectionDB;
-		loadedModules: Map<string, ModuleCtor>;
 		matchLabel: () => LabelDefinition;
 		speedLabel: () => LabelDefinition;
 		dispatch: Dispatch<Events>;
 		rerenderSettingTab: () => void;
+		modules: StoreSync<AugmentedModuleMeta>;
 	},
 	getSettingTab: () => PluginSettingTab | undefined,
 ): CallableOrObjectTree {
 	const {
-		loadedModules,
 		translate,
 		saveSettings,
 		settings,
@@ -137,7 +136,10 @@ export default function headSettings(
 		})),
 		30: s(() => ({
 			desc: translate('moduleManagementDescription'),
-			displayValue: translate('xEnabled', loadedModules.size),
+			displayValue: translate(
+				'xEnabled',
+				ctx.modules.values().filter(({ enabled }) => enabled).length,
+			),
 			name: translate('moduleManagement'),
 			page: () => new ModuleManagement(ctx as Context),
 			type: 'page',

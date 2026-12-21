@@ -20,8 +20,8 @@ import {
 	pholderDecider,
 	renameAndKeepBothResolver,
 } from '@/sync';
+import generateExecute from '@/sync/execute';
 import { NONE_STRATEGY } from '@/utils/glob-match';
-import { computed } from 'synthkernel';
 import type { Dispatch, On } from './EventBus';
 import type { ObsidianLanguageCode, Translate, TranslationResource } from './I18n';
 import type {
@@ -34,8 +34,7 @@ import type {
 	RemoteRequestMiddlewareEntry,
 	TriggerEntry,
 } from './Registrar';
-import type { Events, Settings, Translations } from '@';
-import type { FileTreeTranslations } from '@/components/file-tree';
+import type { Context, Events, Settings, Translations } from '@';
 import type { BatchOptimizer } from '@/fs';
 import type { ControlsSettingTranslations } from '@/settings/controls';
 import type { DevelopmentSettingTranslations } from '@/settings/development';
@@ -60,7 +59,6 @@ type ExistingMemoryDB = MemoryDBDatabase<
 
 export default class Bootstrap {
 	private readonly cleanupCallbacks: Array<() => void> = [];
-	private readonly isBusy;
 
 	// MemoryControlWrapper: see below
 	// private readonly memoryStates: Omit<MemoryControlSharedState, 'maxMemory'> = {
@@ -80,12 +78,14 @@ export default class Bootstrap {
 		renameAndKeepBoth: string;
 		skip: string;
 		dontSync: string;
+		manualSync: string;
+		nonInteractiveManualSync: string;
+		fileChange: string;
 	} & ControlsSettingTranslations &
 		DevelopmentSettingTranslations &
 		FeaturesSettingTranslations &
 		HeadSettingTranslations &
 		MiscellaneousSettingTranslations &
-		FileTreeTranslations &
 		ModulesTranslations;
 	declare readonly settings: {
 		// See below
@@ -111,8 +111,6 @@ export default class Bootstrap {
 			on: On<Events>;
 			dispatch: Dispatch<Events>;
 			memoryDB: ExistingMemoryDB;
-			isSyncing: Ref<boolean>;
-			isUpdating: Ref<boolean>;
 			registerDecider: (id: string, entry: DeciderEntry) => void;
 			registerLocalFsWrapper: (entry: FsWrapperEntry) => void;
 			registerRemoteFs: (id: string, entry: RemoteFsEntry) => void;
@@ -122,16 +120,14 @@ export default class Bootstrap {
 			optimizeRemote: BatchOptimizer;
 			registerLocalOptimizer: (optimizer: OptimizerEntry) => void;
 			registerRemoteOptimizer: (optimizer: OptimizerEntry) => void;
-			registerTrigger: (key: string, entry: TriggerEntry) => () => boolean;
+			registerTrigger: (key: string, entry: TriggerEntry) => void;
 			registerConflictResolver: (id: string, entry: ConflictResolverEntry) => void;
 			registerRemoteRequestMiddleware: (entry: RemoteRequestMiddlewareEntry) => void;
 			registerLocalRequestMiddleware: (entry: LocalRequestMiddlewareEntry) => void;
 		},
 	) {
-		const { registerI18n, isSyncing, isUpdating } = ctx;
+		const { registerI18n } = ctx;
 		registerI18n('en', en);
-		this.isBusy = computed(() => [isSyncing, isUpdating].some((fn) => fn()));
-		this.root = { isBusy: this.isBusy };
 	}
 
 	readonly start = () => {
@@ -158,13 +154,19 @@ export default class Bootstrap {
 		const getMaxConcurrency = () =>
 			maxRequestConcurrency.enabled ? maxRequestConcurrency.value : Infinity;
 		const getMinInterval = () => (minRequestInterval.enabled ? minRequestInterval.value : 0);
-		const getDeletionConfirm = () => this.settings.confirmDeleteInAutoSync;
+		const getConfirm = (auto = true, expect = false) =>
+			expect && this.settings.confirmTasksInSync
+				? true
+				: this.settings.confirmDeleteInAutoSync && auto
+					? 'deletion'
+					: false;
 		const logger = (log: string) => dispatch('logSync', log);
 
 		const context20000 = memoryDB.getStore('remoteContext20000');
 		registerTrigger('realtime', {
-			options: () => ({
-				needConfirmDeletion: getDeletionConfirm(),
+			automatic: true,
+			execute: generateExecute(this.ctx as Context, () => ({
+				confirm: getConfirm(),
 				remoteLister:
 					this.settings.realtimeSyncFastMode && context20000.keys().length
 						? ({ reporter }) => {
@@ -185,24 +187,41 @@ export default class Bootstrap {
 								).then(() => filtered);
 							}
 						: undefined,
-			}),
+			})),
+			prettyName: () => t('fileChange'),
 			priority: 1000,
 		});
 		registerTrigger('interval', {
-			options: () => ({ needConfirmDeletion: getDeletionConfirm() }),
+			automatic: true,
+			execute: generateExecute(this.ctx as Context, () => ({ confirm: getConfirm() })),
+			prettyName: () => t('scheduledSync'),
 			priority: 2000,
 		});
 		registerTrigger('focus', {
-			options: () => ({ needConfirmDeletion: getDeletionConfirm() }),
+			automatic: true,
+			execute: generateExecute(this.ctx as Context, () => ({ confirm: getConfirm() })),
+			prettyName: () => t('focusSync'),
 			priority: 3000,
 		});
 		registerTrigger('startup', {
-			options: () => ({ needConfirmDeletion: getDeletionConfirm() }),
+			automatic: true,
+			execute: generateExecute(this.ctx as Context, () => ({ confirm: getConfirm() })),
+			prettyName: () => t('startupSync'),
 			priority: 4000,
 		});
-		registerTrigger('nonInteractiveManual', { priority: 4990 });
+		registerTrigger('nonInteractiveManual', {
+			automatic: false,
+			execute: generateExecute(this.ctx as Context, () => ({ confirm: getConfirm(false) })),
+			prettyName: () => t('nonInteractiveManualSync'),
+			priority: 4990,
+		});
 		registerTrigger('manual', {
-			options: () => ({ needConfirmTasks: this.settings.confirmTasksInSync }),
+			automatic: false,
+			execute: generateExecute(this.ctx as Context, () => ({
+				confirm: getConfirm(false, true),
+				openOverview: true,
+			})),
+			prettyName: () => t('manualSync'),
 			priority: 5000,
 		});
 
@@ -361,8 +380,6 @@ export default class Bootstrap {
 			on('syncTerminated', () => (this.isCancelled = undefined)),
 		);
 	};
-
-	readonly root;
 
 	readonly dispose = () => this.cleanupCallbacks.splice(0).forEach((cb) => cb());
 }

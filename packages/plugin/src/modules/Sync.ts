@@ -1,25 +1,23 @@
-import {
-	AddRecord,
-	convertMoves,
-	CreateRemoteDir,
-	RemoveLocal,
-	RemoveRecord,
-	syncCancelledError,
-	taskMap,
-	Upload,
-} from '@/sync';
+import { convertMoves, dehydrateTask, syncCancelledError, taskMap } from '@/sync';
 import { NONE_STRATEGY, prepareGlobMatch } from '@/utils/glob-match';
 import { REGRET_ERROR_MESSAGE } from '@/utils/pipe';
 import { toError } from '@repo/shared/error';
+import { createObj } from '@repo/shared/miscellaneous';
 import { isSub } from '@repo/shared/path';
 import { ref } from 'synthkernel';
 import type { Dispatch, On } from './EventBus';
 import type { Snippet, Translate } from './I18n';
-import type { DeleteConfirmReturn } from './ProgressModal';
 import type { Infras } from './Registrar';
 import type { Events, Translations } from '@';
-import type { Fs, ListOptions, ListReporter } from '@/fs';
-import type { ConflictResolver, Task, TaskFactory, TaskNames, TaskOptionsMap } from '@/sync';
+import type { ListOptions, ListReporter } from '@/fs';
+import type {
+	ConflictResolver,
+	Task,
+	TaskFactory,
+	TaskNames,
+	TaskOptionsMap,
+	TaskResult,
+} from '@/sync';
 import type {
 	GlobStrategy,
 	MaybePromise,
@@ -33,22 +31,38 @@ import type {
 import type { GlobMatchResult } from '@/utils/glob-match';
 import type { Ref } from 'synthkernel';
 
-export type SyncTerminateReason =
-	| { result: 'cancelled' }
-	| { result: 'completed' }
-	| { result: 'failed'; error: Error }
-	| { result: 'noop' };
+export type ExecutionOutcome = 'cancelled' | 'completed' | Error;
+export type PlanningOutcome = 'cancelled' | 'noop' | Array<Task> | Error;
+export type SyncOutcome = 'noop' | 'completed' | 'cancelled' | Error;
 
-export type TaskInfo = { name: TaskNames; key: string; isDir: boolean };
-export type FailedTaskInfo = TaskInfo & { error: Error };
 export type RemoteLister = (info: Infras & { reporter: ListReporter }) => MaybePromise<Array<Stat>>;
-export type SyncOptions = {
+export type PlanningOptions = {
 	remoteLister?: RemoteLister;
 	conflictResolver?: ConflictResolver;
 	detectMoves?: boolean;
-	needConfirmTasks?: boolean;
-	needConfirmDeletion?: boolean;
 	syncStrategy?: Array<GlobStrategy>;
+};
+
+// The "public interface" of a sync
+export type SyncEvents = {
+	syncInitialized: Infras & { match: (path: string) => GlobMatchResult; id: string };
+	planningProgress: { progress: Progress; id: string };
+	planningCompleted: { tasks: Array<Task>; id: string; confirm: boolean };
+	executionStarted: { tasks: Array<Task>; id: string };
+	executionProgress: { result: TaskResult; id: string };
+	syncTerminated: { outcome: SyncOutcome; id: string };
+};
+
+// The events dispatched by low-level planning and execution, the trigger proxies those events to Sync Events
+export type PlanningInternalEvents = {
+	planningInitialized: Infras & { match: (path: string) => GlobMatchResult };
+	remoteWalkProgress: Progress;
+	planningOutcome: PlanningOutcome;
+};
+export type ExecutionInternalEvents = {
+	executionStarted: Array<Task>;
+	taskResult: TaskResult;
+	executionOutcome: ExecutionOutcome;
 };
 
 export default class Sync {
@@ -64,17 +78,9 @@ export default class Sync {
 	) {}
 
 	declare readonly events: {
-		syncStarted: { isCancelled: Ref<boolean>; trigger: string };
-		syncInitialized: Infras & { match: (path: string) => GlobMatchResult };
-		remoteWalkProgress: Progress;
-		syncTerminated: SyncTerminateReason;
-		requestConfirmDelete: Array<RemoveLocal>;
-		requestConfirmTasks: Array<Task>;
 		syncCanceled: undefined;
-		taskCompleted: TaskInfo;
-		taskFailed: FailedTaskInfo;
-		executionStarted: Array<Task>;
-	};
+		syncStarted: { isCancelled: Ref<boolean>; trigger: string; id: string };
+	} & SyncEvents;
 	declare readonly settings: { maxFileSize: TogglableValue; syncStrategy: Array<GlobStrategy> };
 	declare readonly i18n: { xOperationsFailed: Snippet<number> };
 
@@ -93,64 +99,22 @@ export default class Sync {
 		};
 	};
 
-	private readonly confirmTasks = (tasks: Array<Task>) =>
-		new Promise<Array<Task>>((resolve, reject) => {
-			const { on, dispatch } = this.ctx;
-			const unsub1 = on('tasksConfirmed', (result) => {
-				cleanup();
-				resolve(result);
-			});
-			const unsub2 = on('syncCanceled', () => {
-				cleanup();
-				reject(syncCancelledError);
-			});
-			function cleanup() {
-				unsub1();
-				unsub2();
-			}
-			dispatch('requestConfirmTasks', tasks);
-		});
-
-	private readonly confirmDeletion = (tasks: Array<RemoveLocal>) =>
-		new Promise<DeleteConfirmReturn>((resolve, reject) => {
-			const { on, dispatch } = this.ctx;
-			const unsub1 = on('deleteConfirmed', (result) => {
-				cleanup();
-				resolve(result);
-			});
-			const unsub2 = on('syncCanceled', () => {
-				cleanup();
-				reject(syncCancelledError);
-			});
-			function cleanup() {
-				unsub1();
-				unsub2();
-			}
-			dispatch('requestConfirmDelete', tasks);
-		});
-
-	private readonly executeSync = async (
-		trigger: string,
-		options: SyncOptions = {},
-	): Promise<SyncTerminateReason> => {
-		const { settings, ctx, postProcess, confirmDeletion, confirmTasks, convertDeleteToUpload } =
-			this;
-		const { on, dispatch, initializeSync, getConflictResolver, translate, decideTasks } = ctx;
-		const isCancelled = ref(false);
-		let failedCount = 0;
-		let tasks: Array<Task>;
-		let terminateReason!: SyncTerminateReason;
-		const cleanup = on('syncCanceled', () => isCancelled(true));
+	private readonly planSync = async (
+		isCancelled = ref(false),
+		dispatch?: Dispatch<PlanningInternalEvents>,
+		options: PlanningOptions = {},
+	): Promise<PlanningOutcome> => {
+		const { settings, ctx, postProcess } = this;
+		const { initializeSync, getConflictResolver, decideTasks, dispatch: dispatchGlobal } = ctx;
+		let outcome!: PlanningOutcome;
 		try {
-			dispatch('syncStarted', { isCancelled, trigger });
-
 			const {
 				remoteLister = async ({ remoteFs, record, reporter, localFs }) => {
 					try {
 						return await remoteFs.list('/', reporter);
 					} catch (error) {
 						if (await remoteFs.exists('/')) throw error;
-						dispatch('logSync', 'Remote root deleted, recreating.');
+						dispatchGlobal('logSync', 'Remote root deleted, recreating.');
 						record.clear();
 						await remoteFs.mkdir(
 							'/',
@@ -166,16 +130,15 @@ export default class Sync {
 				},
 				conflictResolver = getConflictResolver(),
 				detectMoves = true,
-				needConfirmDeletion = false,
-				needConfirmTasks = false,
 				syncStrategy = settings.syncStrategy,
 			} = options;
-			if (isCancelled()) throw syncCancelledError;
 
 			const infras = await initializeSync();
+			if (isCancelled()) throw syncCancelledError;
+
 			const { record: recordStore, localFs } = infras;
 			const match = prepareGlobMatch(syncStrategy);
-			dispatch('syncInitialized', { ...infras, match });
+			dispatch?.('planningInitialized', { ...infras, match });
 
 			const { mapping, recordList } = await list({
 				listLocal: (reporter) => localFs.list('/', reporter),
@@ -183,9 +146,9 @@ export default class Sync {
 				listRemote: (reporter) =>
 					remoteLister({
 						...infras,
-						reporter: (prog) => {
-							dispatch('remoteWalkProgress', prog);
-							return reporter(prog);
+						reporter: (progress) => {
+							dispatch?.('remoteWalkProgress', progress);
+							return reporter(progress);
 						},
 					}),
 				match,
@@ -197,109 +160,80 @@ export default class Sync {
 				baseOptions: infras,
 				resolver: conflictResolver,
 			});
-			tasks = decideTasks(mapping, taskFactory);
-			if (tasks.length === 0) {
-				terminateReason = { result: 'noop' };
-				return terminateReason;
-			}
+			let tasks = decideTasks(mapping, taskFactory);
 
 			if (detectMoves) {
 				const initialTasks = tasks.length;
 				tasks = convertMoves(tasks, new Map(recordList));
 				const convertedTasks = initialTasks - tasks.length;
 				if (convertedTasks)
-					dispatch('logSync', `Discovered and converted ${convertedTasks} move task(s).`);
+					dispatchGlobal(
+						'logSync',
+						`Discovered and converted ${convertedTasks} move task(s).`,
+					);
 			}
 
-			dispatch('logSync', `Planning finished with ${tasks.length} task(s).`);
+			dispatchGlobal('logSync', `Planning finished with ${tasks.length} task(s).`);
 
 			const [nonDisplayableTasks, displayableTasks] = partition(
 				tasks,
-				(task) => task instanceof AddRecord || task instanceof RemoveRecord,
+				(task) => task.name === 'addRecord' || task.name === 'removeRecord',
 			);
-			if (needConfirmTasks && displayableTasks.length !== 0) {
-				const confirmResult = await confirmTasks(displayableTasks);
-				tasks = [...nonDisplayableTasks, ...confirmResult];
-			}
-
-			const [removeLocalTasks, otherTasks] = partition(
-				tasks,
-				(task) => task instanceof RemoveLocal,
-			);
-			if (needConfirmDeletion && removeLocalTasks.length !== 0) {
-				const { delete: deleted, reupload } = await confirmDeletion(removeLocalTasks);
-				tasks = [
-					...deleted,
-					...(await convertDeleteToUpload(reupload, localFs)),
-					...otherTasks,
-				];
-			}
-
-			sortTasks(tasks);
-
-			dispatch('executionStarted', tasks);
-			if (isCancelled()) throw syncCancelledError;
-
-			// Concurrency control, task ordering, and whatever things are handled by middlewares and optimizers, not here
-			await Promise.all(
-				tasks.map(async (task) => {
-					const complete = () => dispatch('taskCompleted', toTaskInfo(task));
-					try {
-						await task.exec();
-						complete();
-					} catch (error) {
-						if (isCancelled()) return;
-						const err = toError(error);
-						if (err.message === REGRET_ERROR_MESSAGE) {
-							complete();
-							return;
-						}
-						failedCount++;
-						dispatch('taskFailed', { ...toTaskInfo(task), error: err });
-					}
-				}),
-			);
-
-			terminateReason = isCancelled()
-				? { result: 'cancelled' }
-				: failedCount
-					? {
-							error: new Error(translate('xOperationsFailed', failedCount)),
-							result: 'failed',
-						}
-					: { result: 'completed' };
+			if (nonDisplayableTasks.length) nonDisplayableTasks.forEach((task) => task.exec());
+			if (!displayableTasks.length) return (outcome = 'noop');
+			return (outcome = displayableTasks);
 		} catch (error) {
-			terminateReason = isCancelled()
-				? { result: 'cancelled' }
-				: ({ error: toError(error), result: 'failed' } as const);
+			return (outcome = isCancelled() ? 'cancelled' : toError(error));
 		} finally {
-			cleanup();
-			dispatch('syncTerminated', terminateReason);
+			dispatch?.('planningOutcome', outcome);
 		}
-		return terminateReason;
 	};
 
-	private readonly convertDeleteToUpload = async (tasks: Array<RemoveLocal>, localFs: Fs) => {
-		const final: Array<Upload | CreateRemoteDir> = [];
+	private readonly executeTasks = async (
+		tasks: Array<Task>,
+		isCancelled = ref(false),
+		dispatch?: Dispatch<ExecutionInternalEvents>,
+	): Promise<ExecutionOutcome> => {
+		const { translate } = this.ctx;
+		sortTasks(tasks);
+		dispatch?.('executionStarted', tasks);
+
+		// Concurrency control, task ordering, and whatever things are handled by middlewares and optimizers, not here
+		let failedCount = 0;
 		await Promise.all(
 			tasks.map(async (task) => {
-				const options = task.options;
-				const local = await localFs.stat(options.key);
-				if (!local) {
-					this.ctx.dispatch(
-						'logSync',
-						`Local file \`${options.key}\` not found during reupload.`,
-					);
-					return;
+				const emit = (result: TaskResult['type'], error?: Error) =>
+					dispatch?.('taskResult', dehydrateTask(task, result as never, error as never));
+				try {
+					await task.exec();
+					emit('succeeded');
+				} catch (error_) {
+					if (isCancelled()) {
+						emit('cancelled');
+						return;
+					}
+					const error = toError(error_);
+					if (error.message === REGRET_ERROR_MESSAGE) {
+						emit('succeeded');
+						return;
+					}
+					failedCount++;
+					emit('failed', error);
 				}
-				if (local.isDir) final.push(new CreateRemoteDir({ ...options, local }));
-				else final.push(new Upload({ ...options, local }));
 			}),
 		);
-		return final;
+
+		const outcome = isCancelled()
+			? 'cancelled'
+			: failedCount
+				? new Error(translate('xOperationsFailed', failedCount))
+				: 'completed';
+
+		dispatch?.('executionOutcome', outcome);
+		return outcome;
 	};
 
-	readonly root = { executeSync: this.executeSync };
+	readonly root = { executeTasks: this.executeTasks, planSync: this.planSync };
 }
 
 function createTaskFactory({
@@ -326,11 +260,6 @@ function partition<T, U extends T>(
 	const falsy: Array<T> = [];
 	for (let i = 0; i < items.length; i++) (predicate(items[i], i) ? truthy : falsy).push(items[i]);
 	return [truthy as Array<U>, falsy as Array<Exclude<T, U>>];
-}
-
-function toTaskInfo({ key, name, local, remote }: Task): TaskInfo {
-	const isDir = local?.isDir ?? remote?.isDir ?? false;
-	return { isDir, key, name };
 }
 
 function sortTasks(tasks: Array<Task>) {
@@ -370,12 +299,12 @@ async function list({
 	match: (path: string) => GlobMatchResult;
 	postProcess: PostProcess;
 }) {
-	const matchCache = new Map<string, GlobMatchResult>();
+	const matchCache = createObj<Dict<GlobMatchResult>>();
 	const cachedMatch = (path: string): GlobMatchResult => {
-		const cache = matchCache.get(path);
+		const cache = matchCache[path];
 		if (cache) return cache;
 		const result = match(path);
-		matchCache.set(path, result);
+		matchCache[path] = result;
 		return result;
 	};
 	const keptProbes = new Set<string>();

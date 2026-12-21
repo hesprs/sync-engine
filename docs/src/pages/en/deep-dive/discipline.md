@@ -39,6 +39,7 @@ Special data are separated into the following categories that should be always n
 - For other comments, single-line preferred. If multiple lines are needed, each line must be complete sentence(s).
 - Comment line can exceed print width limit.
 - Prefer destructuring if it improves conciseness.
+- Use arrow-function properties for singleton classes, use methods for classes that might be instantiated repeatedly.
 
 ## Text Style
 

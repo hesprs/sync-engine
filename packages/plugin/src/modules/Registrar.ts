@@ -2,16 +2,18 @@ import { createVaultRequest, VaultFs } from '@/fs';
 import { request } from '@/utils/native';
 import { fnv1a } from '@repo/shared/crypto';
 import { toError } from '@repo/shared/error';
+import { computed, ref, STOP_PROPAGATION } from 'synthkernel';
 import type { Dispatch } from './EventBus';
 import type { Snippet, Translate } from './I18n';
 import type { RecordStore } from './Storage';
-import type { StrategyMapping, SyncOptions } from './Sync';
+import type { StrategyMapping, SyncOutcome } from './Sync';
 import type { Events, Translations } from '@';
 import type { BatchOptimizer, Fs, RootFs, VaultRequest } from '@/fs';
 import type { ConflictResolver, Decider, Task, TaskFactory } from '@/sync';
 import type { General, MaybePromise } from '@/types';
 import type { Request } from '@/utils/native';
 import type { App, ObsidianProtocolHandler, Plugin } from 'obsidian';
+import type { Ref } from 'synthkernel';
 
 type RejectableWrapper<T> = (value: T) => T | undefined;
 type OrderedWrapperEntry<T> = { priority: number; apply: RejectableWrapper<T> };
@@ -33,7 +35,13 @@ type OrderedApplyEntry<F extends GeneralFn> = { apply: RejectableApply<F>; prior
 
 export type OptimizerEntry = OrderedApplyEntry<BatchOptimizer>;
 
-export type TriggerEntry = { priority: number; options?: () => SyncOptions };
+export type ExecuteSync = (id: string, isCancelled: Ref<boolean>) => MaybePromise<SyncOutcome>;
+export type TriggerEntry = {
+	priority: number;
+	execute: ExecuteSync;
+	automatic: boolean;
+	prettyName: () => string;
+};
 
 export type Infras = { localFs: Fs; remoteFs: Fs; record: RecordStore };
 
@@ -46,6 +54,7 @@ export default class Registrar {
 	private readonly remoteOptimizerRegistry = new Set<OptimizerEntry>();
 	private readonly remoteRequestMiddlewareRegistry = new Set<RemoteRequestMiddlewareEntry>();
 	private readonly localRequestMiddlewareRegistry = new Set<LocalRequestMiddlewareEntry>();
+	private readonly globalLockRegistry = ref(new Set<Ref<boolean>>(), { equals: () => false });
 	private readonly remoteFsRegistry = new Map<string, RemoteFsEntry>();
 	private readonly deciderRegistry = new Map<string, DeciderEntry>();
 	private readonly triggerRegistry = new Map<string, TriggerEntry>();
@@ -59,6 +68,7 @@ export default class Registrar {
 		syncStrategyNotInstalled: Snippet<string>;
 		conflictResolveStrategyNotInstalled: Snippet<string>;
 	};
+	private readonly isBusy = computed(() => [...this.globalLockRegistry()].some((fn) => fn()));
 	private localFs?: Fs;
 	private remoteFs?: Fs;
 
@@ -89,6 +99,7 @@ export default class Registrar {
 			getRequest: this.getRequest,
 			getVaultRequest: this.getVaultRequest,
 			initializeSync: this.initializeSync,
+			isBusy: this.isBusy,
 			optimizeLocal: this.optimizeLocal,
 			optimizeRemote: this.optimizeRemote,
 			reduceTriggers: this.reduceTriggers,
@@ -103,6 +114,16 @@ export default class Registrar {
 				return () => style.remove();
 			},
 			registerDecider: mapRegister(this.deciderRegistry),
+			registerGlobalLock: (locker: Ref<boolean>) => {
+				const registry = this.globalLockRegistry;
+				const set = registry();
+				set.add(locker);
+				registry(set);
+				return () => {
+					set.delete(locker);
+					registry(set);
+				};
+			},
 			registerLocalFsWrapper: setRegister(this.localFsWrapperRegistry),
 			registerLocalOptimizer: setRegister(this.localOptimizerRegistry),
 			registerLocalRequestMiddleware: setRegister(this.localRequestMiddlewareRegistry),
@@ -121,6 +142,8 @@ export default class Registrar {
 			registerRemoteRequestMiddleware: setRegister(this.remoteRequestMiddlewareRegistry),
 			registerTrigger: mapRegister(this.triggerRegistry),
 			remoteFsRegistry: this.remoteFsRegistry,
+			requestUnlock: this.requestUnlock,
+			triggerRegistry: this.triggerRegistry,
 		};
 	}
 
@@ -189,16 +212,15 @@ export default class Registrar {
 		applyFirst(this.remoteOptimizerRegistry, input);
 	private readonly reduceTriggers = (
 		triggers: Array<string>,
-	): { trigger: string; options?: SyncOptions } => {
+	): TriggerEntry & { trigger: string } => {
 		let highest: (TriggerEntry & { trigger: string }) | undefined;
 		for (const trigger of triggers) {
 			const entry = this.triggerRegistry.get(trigger);
 			if (!entry) continue;
-			const { priority, options } = entry;
-			if (!highest || entry.priority > highest.priority)
-				highest = { options, priority, trigger };
+			if (!highest || entry.priority > highest.priority) highest = { trigger, ...entry };
 		}
-		return { options: highest?.options?.(), trigger: highest?.trigger ?? 'unknown' };
+		if (!highest) throw new Error('No trigger found!');
+		return highest;
 	};
 
 	private readonly getConflictResolver = () => {
@@ -229,6 +251,15 @@ export default class Registrar {
 		const namespace = this.getNamespace(localFs, remoteFs);
 		const record = await this.ctx.getRecordStore(namespace);
 		return { localFs, record, remoteFs };
+	};
+
+	private readonly requestUnlock = async (
+		locker: Ref<boolean>,
+		fn: () => MaybePromise<unknown>,
+	) => {
+		await untilFalse(this.isBusy, true);
+		locker(true);
+		await Promise.resolve(fn()).finally(() => locker(false));
 	};
 
 	readonly dispose = () => this.cleanupCallbacks.splice(0).forEach((fn) => fn());
@@ -278,4 +309,16 @@ function mapRegister<T>(registry: Map<string, T>) {
 		registry.set(key, entry);
 		return () => registry.delete(key);
 	};
+}
+
+function untilFalse(track: Ref<boolean>, stop = false) {
+	if (!track()) return;
+	return new Promise<void>((resolve) => {
+		const unsub = track.subscribe((isTrue) => {
+			if (isTrue) return;
+			unsub();
+			resolve();
+			if (stop) return STOP_PROPAGATION;
+		});
+	});
 }

@@ -59,6 +59,11 @@ export type {
 	TaskNames,
 	Task,
 	Decider,
+	TaskInfo,
+	TaskResult,
+	FailedTaskResult,
+	SucceededTaskResult,
+	CancelledTaskResult,
 	RemoveLocal,
 	RemoveRecord,
 	RemoveRemote,
@@ -81,6 +86,7 @@ export type {
 	TriggerEntry,
 	OptimizerEntry,
 	ConflictResolverEntry,
+	ExecuteSync,
 } from '@/modules/Registrar';
 export type { CallableOrObjectTree, SettingEntry } from '@/modules/Setting';
 export type { RecordStore } from '@/modules/Storage';
@@ -92,14 +98,18 @@ export type {
 	ModuleCtor,
 } from '@/modules/Extensibility';
 export type {
-	SyncTerminateReason,
-	SyncOptions,
+	PlanningInternalEvents,
+	PlanningOptions,
+	ExecutionInternalEvents,
+	SyncOutcome,
+	PlanningOutcome,
+	ExecutionOutcome,
 	RemoteLister,
-	TaskInfo,
-	FailedTaskInfo,
 } from '@/modules/Sync';
 export type { LabelDefinition } from '@/settings/utils';
 export type * from '@/fs/interface';
 export type { VaultRequest } from '@/fs';
 export type { Request, RequestParam, RequestResponse } from '@/utils/native';
+export type { SyncStats } from '@/modules/SyncView';
+
 export type SelectFromContext<O extends object> = Context extends O ? O : never;

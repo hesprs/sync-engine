@@ -12,8 +12,6 @@ export type MiscellaneousSettingTranslations = {
 	keepLocal: string;
 	keepRemote: string;
 	skip: string;
-	noticeStatusOnMobile: string;
-	noticeStatusOnMobileDescription: string;
 	confirmTasksInSync: string;
 	confirmTasksInSyncDescription: string;
 	confirmDeleteInAutoSync: string;
@@ -140,21 +138,16 @@ export default function miscellaneousSettings({
 					},
 				),
 				2000: s(() => ({
-					control: { key: 'noticeStatusOnMobile', type: 'toggle' },
-					desc: translate('noticeStatusOnMobileDescription'),
-					name: translate('noticeStatusOnMobile'),
-				})),
-				3000: s(() => ({
 					control: { key: 'avoidAutoSyncWhenOffline', type: 'toggle' },
 					desc: translate('avoidAutoSyncWhenOfflineDescription'),
 					name: translate('avoidAutoSyncWhenOffline'),
 				})),
-				4000: s(() => ({
+				3000: s(() => ({
 					control: { key: 'confirmTasksInSync', type: 'toggle' },
 					desc: translate('confirmTasksInSyncDescription'),
 					name: translate('confirmTasksInSync'),
 				})),
-				5000: s(() => ({
+				4000: s(() => ({
 					control: { key: 'confirmDeleteInAutoSync', type: 'toggle' },
 					desc: translate('confirmDeleteInAutoSyncDescription'),
 					name: translate('confirmDeleteInAutoSync'),

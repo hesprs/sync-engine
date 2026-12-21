@@ -44,8 +44,8 @@
 | Events | `Dispatch`, `On` |
 | Core data | `Binary`, `MaybePromise`, `StringKV`, `Progress`, `FileStat`, `FolderStat`, `Stat`, `StatsMap`, `RecordStat`, `RecordStatsMap`, `GlobStrategy` |
 | Filesystem | `RootFs`, `WrappedFs`, `Fs`, `WriteAtom`, `DeleteAtom`, `MoveAtom`, `MkdirAtom`, `InputAtom`, `CustomAtom`, `OutputAtom`, `ListOptions`, `ListReporter`, `OptimizerInput`, `OptimizerOutput`, `BatchOptimizer` |
-| Registration | `FsWrapperEntry`, `RemoteFsEntry`, `RemoteRequestMiddlewareEntry`, `LocalRequestMiddlewareEntry`, `TriggerEntry`, `DeciderEntry`, `OptimizerEntry`, `SettingEntry`, `CallableOrObjectTree`, `LabelDefinition`, `ConflictResolverEntry`, `Request` |
-| Sync | `TaskNames`, `Task`, `AddRecord`, `RemoveRecord`, `Download`, `Upload`, `CreateLocalDir`, `CreateRemoteDir`, `RemoveLocal`, `RemoveRemote`, `MoveLocal`, `MoveRemote`, `ResolveConflict`, `TaskFactory`, `DeciderInput`, `Decider`, `SyncOptions`, `RemoteLister`, `TaskInfo`, `FailedTaskInfo`, `ConflictResolver`, `ConflictResolverPayload`, `SyncTerminateReason` |
+| Registration | `FsWrapperEntry`, `RemoteFsEntry`, `RemoteRequestMiddlewareEntry`, `LocalRequestMiddlewareEntry`, `TriggerEntry`, `DeciderEntry`, `OptimizerEntry`, `SettingEntry`, `CallableOrObjectTree`, `LabelDefinition`, `ConflictResolverEntry`, `ExecuteSync`, `Request` |
+| Sync | `TaskNames`, `Task`, `AddRecord`, `RemoveRecord`, `Download`, `Upload`, `CreateLocalDir`, `CreateRemoteDir`, `RemoveLocal`, `RemoveRemote`, `MoveLocal`, `MoveRemote`, `ResolveConflict`, `TaskFactory`, `DeciderInput`, `Decider`, `TaskInfo`, `TaskResult`, `FailedTaskResult`, `SucceededTaskResult`, `CancelledTaskResult`, `RemoteLister`, `PlanningOptions`, `PlanningOutcome`, `ExecutionOutcome`, `SyncOutcome`, `PlanningInternalEvents`, `ExecutionInternalEvents`, `ConflictResolver`, `ConflictResolverPayload`, `SyncStats` |
 | Storage | `RecordStore`, `IndexedDBStore`, `IndexedDBDatabase`, `MemoryDBStore`, `MemoryDBDatabase`, `StoreSync`, `StoreOperation` |
 | Modules | `ModuleMeta`, `AugmentedModuleMeta`, `ModuleSource`, `ModuleSourceConfig`, `ModuleCtor` |
 | Request | `VaultRequest`, `RequestParam`, `RequestResponse` (the response type returned by `Request`) |
@@ -53,7 +53,7 @@
 | Reactivity | `Computed`, `Ref`, `Hook` |
 | Other | `FnVar` |
 
-Internal supporting types can appear in exported signatures but are not standalone root exports. They include `TogglableValue`, `GlobMatchResult`, `Infras`, `BaseTaskOptions`, `GenericOptions`, `WithRemoteFileStat`, `WithLocalFileStat`, `WithRemoteFolderStat`, `WithLocalFolderStat`, `WithLocalStat`, `WithRemoteStat`, `WithBothStats`, `WithBothFileStats`, `WithNewKey`, `TaskOptionsMap`, `DeleteConfirmReturn`, and `CustomHeader`.
+Internal supporting types can appear in exported signatures but are not standalone root exports. They include `TogglableValue`, `GlobMatchResult`, `Infras`, `BaseTaskOptions`, `GenericOptions`, `WithRemoteFileStat`, `WithLocalFileStat`, `WithRemoteFolderStat`, `WithLocalFolderStat`, `WithLocalStat`, `WithRemoteStat`, `WithBothStats`, `WithBothFileStats`, `WithNewKey`, `TaskOptionsMap`, `ConfirmReturn`, and `CustomHeader`.
 
 ## Settings
 
@@ -70,7 +70,6 @@ Internal supporting types can appear in exported signatures but are not standalo
 | `maxFileSize` | `TogglableValue` max file size in bytes |
 | `confirmTasksInSync` | `boolean` |
 | `confirmDeleteInAutoSync` | `boolean` |
-| `noticeStatusOnMobile` | `boolean` |
 | `avoidAutoSyncWhenOffline` | `boolean` |
 | `startupSync` | `TogglableValue` delay in milliseconds |
 | `focusSync` | `TogglableValue` minimum gap between focus syncs in milliseconds |
@@ -81,6 +80,7 @@ Internal supporting types can appear in exported signatures but are not standalo
 | `realtimeSyncFastMode` | `boolean` |
 | `asymmetricStorage` | `boolean` |
 | `customHeaders` | `Array<{ type: 'plaintext' \| 'secret'; value: string; key: string }>` |
+| `exportLogsDirectory` | `string` log export directory in the vault |
 
 `TogglableValue` has shape `{ enabled: boolean; value: number }`.
 
@@ -121,26 +121,30 @@ These Context members are not commonly used by modules. Explore the source code 
 | `getConflictResolver()` | Gets selected `ConflictResolver`. |
 | `optimizeLocal(input)` | Applies selected local `BatchOptimizer`. |
 | `optimizeRemote(input)` | Applies selected remote `BatchOptimizer`. |
-| `reduceTriggers(triggers)` | Reduces trigger names to the highest-priority entry. |
-| `executeSync(trigger, options?)` | Executes synchronization immediately. |
-| `requestSync(trigger)` | Queues sync; resolves with `SyncTerminateReason`. |
+| `reduceTriggers(triggers)` | Reduces trigger names to the highest-priority entry; throws when none is registered. |
+| `planSync(isCancelled?, dispatch?, options?)` | Plans a sync run and returns `PlanningOutcome`. |
+| `executeTasks(tasks, isCancelled?, dispatch?)` | Executes planned tasks and returns `ExecutionOutcome`. |
+| `requestSync(trigger)` | Queues sync; resolves with `SyncOutcome`. Returns an `Error` when the trigger is unknown or an automatic trigger is skipped offline. |
+| `registerGlobalLock(locker)` | Registers a busy lock; returns a cleanup callback. |
+| `requestUnlock(locker, fn)` | Waits until the engine is not busy, then holds `locker` while `fn` runs. |
 | `remoteFsRegistry` | `Map<string, RemoteFsEntry>`. |
 | `deciderRegistry` | `Map<string, DeciderEntry>`. |
 | `conflictResolverRegistry` | `Map<string, ConflictResolverEntry>`. |
+| `triggerRegistry` | `Map<string, TriggerEntry>`. |
 
 ### UI and Observability
 
-| Member                 | Purpose                                   |
-| ---------------------- | ----------------------------------------- |
-| `executionProgress`    | Reactive `Progress` for task execution.   |
-| `walkProgress`         | Reactive `Progress` for remote traversal. |
-| `syncStage`            | Reactive current sync stage.              |
-| `showProgress()`       | Opens progress UI.                        |
-| `hideProgress()`       | Hides progress UI.                        |
-| `getLogs()`            | Returns formatted current logs.           |
-| `exportLogs()`         | Exports logs to vault file.               |
-| `startScheduledSync()` | Starts interval sync.                     |
-| `stopScheduledSync()`  | Stops interval sync.                      |
+| Member                 | Purpose                                                    |
+| ---------------------- | ---------------------------------------------------------- |
+| `executionProgress`    | Reactive `Progress` for task execution.                    |
+| `planningProgress`     | Reactive `Progress` for remote traversal.                  |
+| `syncStage`            | Reactive current sync stage.                               |
+| `openSyncView()`       | Opens or reveals the sync overview view.                   |
+| `syncs`                | `Record<string, SyncStats>` history of runs, newest first. |
+| `getLogs()`            | Returns formatted current logs.                            |
+| `exportLogs()`         | Exports logs to vault file.                                |
+| `startScheduledSync()` | Starts interval sync.                                      |
+| `stopScheduledSync()`  | Stops interval sync.                                       |
 
 ### Core and Host
 
@@ -165,7 +169,7 @@ These Context members are not commonly used by modules. Explore the source code 
 | `dispatch(key, payload?)` | Dispatches typed SDK event. See [events](./events). |
 | `isSyncing` | SynthKernel `Ref<boolean>`, true while a sync is executing. |
 | `isUpdating` | SynthKernel `Ref<boolean>`, true while modules are installing or updating. |
-| `isBusy` | SynthKernel `Computed<boolean>`, true while syncing or updating. |
+| `isBusy` | SynthKernel `Computed<boolean>`, true while any registered global lock is set (sync or module update). |
 | `translate` | Translates a key from merged resources. See [Settings and UI](./settings-and-ui#internationalization). |
 | `rerenderSettingTab()` | Renders contributed settings again. |
 | `refreshSettingTab()` | Cheap setting page rerender that makes Obsidian reevaluate the visibility of each setting entry. |

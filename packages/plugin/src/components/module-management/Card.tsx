@@ -1,9 +1,9 @@
 import ModuleEditorModal from '../ModuleEditorModal';
 import { OFFICIAL_SOURCES } from '@/modules/Extensibility';
 import { setIcon, setTooltip, ToggleComponent } from 'obsidian';
-import { createEffect, Show } from 'solid-js';
+import { createEffect, createSignal, Show } from 'solid-js';
 import { compare } from 'verkit';
-import type { ModuleManagementContext, PendingAction } from './index';
+import type { ModuleManagementContext, PendingAction } from '.';
 import type { AugmentedModuleMeta } from '@/modules/Extensibility';
 import type { MaybePromise } from '@/types';
 
@@ -21,17 +21,19 @@ export default function Card(props: {
 	>;
 	upstream?: AugmentedModuleMeta;
 	canonical: AugmentedModuleMeta;
-	isLoaded: boolean;
 	installed?: AugmentedModuleMeta;
-	pendingAction?: PendingAction;
-	runAction: (action: PendingAction, op: () => MaybePromise<void>) => void;
 }) {
+	const [pending, setPending] = createSignal<PendingAction | undefined>();
+	const run = (action: PendingAction, op: () => MaybePromise<void>) => {
+		setPending(action);
+		void Promise.resolve(op()).finally(() => setPending(undefined));
+	};
 	const isInstalled = () => Boolean(props.installed);
 	const hasUpdate = () =>
 		props.upstream &&
 		props.installed &&
 		compare(props.upstream.version, props.installed.version) === 1;
-	const busy = () => props.pendingAction !== undefined;
+	const busy = () => pending() !== undefined;
 	const versionLabel = () => {
 		if (hasUpdate())
 			return `v${(props.installed as AugmentedModuleMeta).version}\u00A0\u00A0→\u00A0\u00A0v${(props.upstream as AugmentedModuleMeta).version}`;
@@ -87,14 +89,14 @@ export default function Card(props: {
 					<ActionButton
 						disabled={busy()}
 						icon={hasUpdate() ? 'circle-fading-arrow-up' : 'download'}
-						pending={props.pendingAction === 'download'}
+						pending={pending() === 'download'}
 						tooltip={
 							hasUpdate()
 								? props.ctx.translate('updateModule')
 								: props.ctx.translate('downloadModule')
 						}
 						onClick={() =>
-							props.runAction('download', () =>
+							run('download', () =>
 								props.ctx.downloadModule(props.upstream ?? props.canonical),
 							)
 						}
@@ -104,42 +106,34 @@ export default function Card(props: {
 					<ActionButton
 						disabled={busy()}
 						icon="trash-2"
-						pending={props.pendingAction === 'delete'}
+						pending={pending() === 'delete'}
 						tooltip={props.ctx.translate('deleteModule')}
 						onClick={() =>
-							props.runAction('delete', () =>
-								props.ctx.deleteModule(props.canonical.id),
-							)
+							run('delete', () => props.ctx.deleteModule(props.canonical.id))
 						}
 					/>
 					<ActionButton
 						disabled={busy()}
 						icon="pencil"
-						pending={props.pendingAction === 'editInfo'}
+						pending={pending() === 'editInfo'}
 						tooltip={props.ctx.translate('editModuleInformation')}
 						onClick={() =>
 							new ModuleEditorModal(props.ctx, {
 								initial: props.canonical,
 								onSave: (newMeta) =>
-									props.runAction('editInfo', () =>
-										props.ctx.updateModuleMeta(newMeta),
-									),
+									run('editInfo', () => props.ctx.updateModuleMeta(newMeta)),
 							}).open()
 						}
 					/>
 					<EnableToggle
 						disabled={busy()}
-						enabled={props.isLoaded}
+						enabled={Boolean(props.installed?.enabled)}
 						translate={props.ctx.translate}
 						onEnable={() =>
-							props.runAction('enable', () =>
-								props.ctx.enableModule(props.canonical.id),
-							)
+							run('enable', () => props.ctx.enableModule(props.canonical.id))
 						}
 						onDisable={() =>
-							props.runAction('disable', () =>
-								props.ctx.disableModule(props.canonical.id),
-							)
+							run('disable', () => props.ctx.disableModule(props.canonical.id))
 						}
 					/>
 				</Show>

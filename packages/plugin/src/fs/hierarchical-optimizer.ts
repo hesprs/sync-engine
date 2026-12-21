@@ -1,4 +1,5 @@
 import { toError } from '@repo/shared/error';
+import { createObj } from '@repo/shared/miscellaneous';
 import { dirname, isSub } from '@repo/shared/path';
 import type { DeleteAtom, InputAtom, MoveAtom, OptimizerInput } from './interface';
 
@@ -48,16 +49,16 @@ export default function hierarchicalOptimizer({ atoms, executeAtom }: OptimizerI
 			if (umbrella) umbrellas.set(atom, umbrella);
 		}
 
-	const creators = new Map<string, InputAtom>();
+	const creators = createObj<Dict<InputAtom>>();
 	for (const atom of atoms) {
 		const { write } = pathsOf(atom);
-		if (write) creators.set(write, atom);
+		if (write) creators[write] = atom;
 	}
 	for (const atom of atoms) {
 		const { write } = pathsOf(atom);
 		if (!write) continue;
 		for (let parent = dirname(write); parent !== '/'; parent = dirname(parent)) {
-			const creator = creators.get(parent);
+			const creator = creators[parent];
 			if (!creator || creator === atom) continue;
 			dependencies.get(atom)?.add(creator);
 			break;

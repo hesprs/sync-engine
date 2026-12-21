@@ -89,10 +89,16 @@ ctx.registerLocalRequestMiddleware(entry: LocalRequestMiddlewareEntry): () => bo
 
 ## 同步触发器
 
-为触发器名称注册提供同步选项的条目。见[同步：同步触发器](./sync#同步触发器)。
+为触发器名称注册一个执行同步的条目。见[同步：同步触发器](./sync#同步触发器)。
 
 ```ts
-type TriggerEntry = { priority: number; options?: () => SyncOptions };
+type ExecuteSync = (id: string, isCancelled: Ref<boolean>) => MaybePromise<SyncOutcome>;
+type TriggerEntry = {
+  priority: number;
+  execute: ExecuteSync;
+  automatic: boolean;
+  prettyName: () => string;
+};
 ```
 
 ```ts
@@ -134,6 +140,20 @@ ctx.registerCss(css: string): () => void;
 ```
 
 把 CSS 注入文档。返回移除所注入样式元素的回调。
+
+## 全局锁
+
+注册一个布尔 `Ref`，在它为 true 时将引擎标记为忙碌。任意已注册锁为 true 时，`isBusy` 为 true。Scheduler 注册它的 `isSyncing` 引用，Extensibility 注册它的 `isUpdating` 引用。
+
+```ts
+ctx.registerGlobalLock(locker: Ref<boolean>): () => void;
+```
+
+`requestUnlock(locker, fn)` 等待 `isBusy` 变为 false，把 `locker` 设为 true，调用 `fn`，并在 `fn` 完成或抛出后把它设回 false。
+
+```ts
+ctx.requestUnlock(locker: Ref<boolean>, fn: () => MaybePromise<unknown>): Promise<void>;
+```
 
 ## 事件
 

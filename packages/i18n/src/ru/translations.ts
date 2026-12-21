@@ -67,28 +67,7 @@ const ru: Translations = {
 	avoidAutoSyncWhenOfflineDescription:
 		'Незаметно пропускать все запуски синхронизации, кроме ручных, при отсутствии подключения к интернету.',
 	awaitingConfirmation: 'Ожидание подтверждения',
-	backend: 'Бэкенд хранилища',
-	backendDescription: 'Выберите облачный сервис. Бэкенды предоставляются модулями.',
-	backendNotInstalled: (name) => `Бэкенд «${name}» не установлен!`,
-	bidirectional: 'Двунаправленная',
-	cancel: 'Отмена',
-	cancelled: 'Отменено',
-	checkConnection: 'Проверить соединение',
-	checkConnectionFailed: 'Ошибка проверки соединения',
-	checkConnectionSuccess: 'Соединение успешно проверено',
-	clear: 'Очистить',
-	clearRecords: 'Очистить записи',
-	clearRecordsDescription:
-		'Sync Engine записывает состояния синхронизации для разрешения операций между локальными и удалёнными файлами. Внимание: очистка записей повлияет на решения синхронизации.',
-	completed: 'Завершено',
-	completedNoop: 'Уже синхронизировано',
-	confirm: 'Подтвердить',
-	confirmDeleteDescription: (count) =>
-		`Подтвердите удаление ${count} локальных файлов; невыбранные файлы будут повторно отправлены на удалённое хранилище.`,
-	confirmDeleteInAutoSync: 'Подтверждать удаления при автосинхронизации',
-	confirmDeleteInAutoSyncDescription:
-		'Показывать подтверждение для локальных файлов, которые будут удалены во время автоматической синхронизации. Вы сможете выбрать: удалить их или повторно отправить на сервер.',
-	confirmTasksDescription: ({ total, conflict, deleteLocal, deleteRemote }) => {
+	awaitingConfirmationSubtitle: ({ total, conflict, deleteLocal, deleteRemote }) => {
 		const deleteOr = deleteLocal + deleteRemote !== 0;
 		let result = `Всего при синхронизации будет выполнено ${pc(total, 'операция', 'операции', 'операций')}`;
 		if (deleteOr || conflict !== 0) result += '. В том числе';
@@ -104,9 +83,29 @@ const ru: Translations = {
 		result += ':';
 		return result;
 	},
+	backend: 'Бэкенд хранилища',
+	backendDescription: 'Выберите облачный сервис. Бэкенды предоставляются модулями.',
+	backendNotInstalled: (name) => `Бэкенд «${name}» не установлен!`,
+	bidirectional: 'Двунаправленная',
+	cancel: 'Отмена',
+	cancelled: 'Отменено',
+	cancelledSubtitle: 'Синхронизация отменена',
+	checkConnection: 'Проверить соединение',
+	checkConnectionFailed: 'Ошибка проверки соединения',
+	checkConnectionSuccess: 'Соединение успешно проверено',
+	clear: 'Очистить',
+	clearRecords: 'Очистить записи',
+	clearRecordsDescription:
+		'Sync Engine записывает состояния синхронизации для разрешения операций между локальными и удалёнными файлами. Внимание: очистка записей повлияет на решения синхронизации.',
+	completed: 'Завершено',
+	completedSubtitle: (duration) => `Синхронизация завершена за ${duration}`,
+	confirm: 'Подтвердить',
+	confirmDeleteInAutoSync: 'Подтверждать удаления при автосинхронизации',
+	confirmDeleteInAutoSyncDescription:
+		'Показывать ожидающие операции, когда автоматически запущенная синхронизация удалит локальные файлы, и выполнять их после подтверждения.',
 	confirmTasksInSync: 'Подтверждать операции при ручной синхронизации',
 	confirmTasksInSyncDescription:
-		'Показывать ожидающие операции и выполнять их только после подтверждения (не влияет на автосинхронизацию).',
+		'Показывать ожидающие операции и выполнять их после подтверждения при ручной синхронизации.',
 	conflictResolveStrategy: 'Стратегия разрешения конфликтов',
 	conflictResolveStrategyDescription:
 		'Выберите способ разрешения конфликтов, когда и удалённый, и локальный файл были изменены с момента последней синхронизации. Дополнительные стратегии доступны в модулях.',
@@ -127,7 +126,6 @@ const ru: Translations = {
 	disableModule: 'Отключить модуль',
 	discoveredModules: ({ module, source }) =>
 		`Найдено ${pc(module, 'модуль', 'модуля', 'модулей')} из ${pc(source, 'источника', 'источников', 'источников')}.`,
-	done: 'Готово',
 	dontSync: 'Не синхронизировать',
 	download: 'Скачать',
 	downloadModule: 'Скачать модуль',
@@ -137,6 +135,7 @@ const ru: Translations = {
 	enableDescription: 'Определяет, следует ли загружать этот модуль.',
 	enableModule: 'Включить модуль',
 	executing: 'Выполняется',
+	executingSubtitle: 'Выполняется',
 	export: 'Экспорт',
 	exportLogsDescription:
 		'Экспортировать логи плагина в файл внутри хранилища. Укажите папку для экспорта логов в поле ниже.',
@@ -144,12 +143,12 @@ const ru: Translations = {
 	exportLogsFailed: 'Не удалось экспортировать логи',
 	exportLogsToFile: 'Экспортировать логи в файл',
 	failed: 'Ошибка',
-	failedTasksDescription: (count) =>
-		`Во время синхронизации не удалось выполнить ${pcOperationAccusative(count)}:`,
+	failedSubtitle: (msg) => `Ошибка синхронизации: ${msg}`,
 	failedToDownloadModule: (name) => `Не удалось скачать модуль «${name}»`,
 	failedToFetchSource: (url) => `Не удалось получить источник из «${url}»`,
 	failedToLoadModule: (name) => `Не удалось загрузить модуль «${name}»`,
 	features: 'Возможности',
+	fileChange: 'Изменение файлов',
 	focusSync: 'Синхронизация при фокусе',
 	focusSyncDescription:
 		'Автоматически запускать синхронизацию при возвращении в Obsidian на передний план. Измените минимальный интервал с предыдущей синхронизации в поле.',
@@ -157,7 +156,6 @@ const ru: Translations = {
 	globPlaceholder: 'Например, temp.md, .trash/**/*',
 	headerKeyPlaceholder: 'Ключ заголовка',
 	headerValuePlaceholder: 'Значение заголовка',
-	hide: 'Скрыть',
 	icon: 'Иконка',
 	iconDescription: () =>
 		createFragment((frag) => {
@@ -184,10 +182,12 @@ const ru: Translations = {
 			frag.createEl('strong', { text: 'защищая вас от атак с подменой модулей' });
 			frag.appendText('.');
 		}),
+	justNow: 'Только что',
 	keepLocal: 'Оставить локальную версию',
 	keepRemote: 'Оставить удалённую версию',
 	latestSurvive: 'Оставлять последнюю версию',
 	loadingModules: 'Загрузка модулей…',
+	manualSync: 'Ручная синхронизация',
 	match: 'Совпадение',
 	matchLabelDescription: 'Эта настройка должна быть одинаковой на всех устройствах.',
 	maxFileSize: 'Макс. размер файла',
@@ -253,12 +253,15 @@ const ru: Translations = {
 	noModulesAvailable: 'Нет доступных модулей.',
 	noSourceConfigured: 'Источник не настроен.',
 	noStrategyConfigured: 'Стратегия не настроена.',
-	none: 'Нет',
-	noticeStatusOnMobile: 'Уведомления о статусе на мобильных устройствах',
-	noticeStatusOnMobileDescription:
-		'Отображать всплывающее уведомление на мобильных устройствах во время синхронизации. Заменяет строку состояния, используемую на ПК.',
+	noSyncRuns: 'Синхронизаций ещё не было',
+	nonInteractiveManualSync: 'Ручная синхронизация без подтверждений',
+	noop: 'Уже синхронизировано',
+	noopSubtitle: 'Уже синхронизировано',
 	official: 'Официальный',
 	openReadme: 'Открыть страницу README модуля',
+	openSyncView: 'Открыть обзор синхронизации',
+	planning: 'Планирование',
+	planningSubtitle: 'Планирование',
 	pleaseSetBackend: 'Пожалуйста, выберите бэкенд!',
 	readmePage: 'Страница README',
 	readmePageDescription:
@@ -305,7 +308,6 @@ const ru: Translations = {
 			}
 		}),
 	showInstalledOnly: 'Только установленные',
-	showProgress: 'Показывать прогресс',
 	skip: 'Пропустить',
 	someModulesHidden:
 		'Некоторые модули скрыты, поскольку плагин Sync Engine устарел. Обновите его, чтобы просмотреть полный каталог модулей.',
@@ -313,13 +315,13 @@ const ru: Translations = {
 	speedLabelDescription:
 		'Правильная настройка этого параметра может повысить скорость синхронизации.',
 	startNonInteractiveSync: 'Запустить синхронизацию без подтверждений',
+	startSync: 'Запустить синхронизацию',
 	startupSync: 'Синхронизация при запуске',
 	startupSyncDescription:
 		'Автоматически запускать синхронизацию при старте плагина после указанной задержки. Измените задержку в поле ниже.',
 	startupSyncPlaceholder: 'Введите задержку (например, 5s, 1min)',
 	stopSync: 'Остановить синхронизацию',
-	sync: 'Синхронизация',
-	syncProgress: 'Прогресс синхронизации',
+	succeeded: 'Успешно',
 	syncStrategy: 'Стратегия синхронизации',
 	syncStrategyDescription:
 		'Используйте правила Glob для настройки разных стратегий синхронизации для разных файлов или исключения отдельных файлов и папок из синхронизации.',
@@ -389,6 +391,7 @@ const ru: Translations = {
 				li.appendText(`: ${text}`);
 			});
 		}),
+	syncView: 'Обзор синхронизации',
 	update: 'Обновить',
 	updateAvailable: 'Доступно обновление',
 	updateDescription:
@@ -400,7 +403,6 @@ const ru: Translations = {
 	versionDescription:
 		'Укажите версию модуля, используемую при сравнении обновлений и отображении в карточке модуля.',
 	versionPlaceholder: 'Введите версию (например, 0.0.1)',
-	walkingRemote: 'Сканирование удалённых файлов',
 	warning: 'Предупреждение',
 	writeCode: 'Написать код',
 	writeCodeDescription: 'Напишите код своего модуля здесь на JavaScript',
@@ -408,6 +410,7 @@ const ru: Translations = {
 	xEnabled: (count) => `Включено модулей: ${count}`,
 	xOperationsFailed: (count) => `Не удалось выполнить ${pcOperationAccusative(count)}`,
 	xSelected: (count) => `(выбрано: ${count})`,
+	xTimeAgo: (time) => `${time} назад`,
 };
 
 export default ru;

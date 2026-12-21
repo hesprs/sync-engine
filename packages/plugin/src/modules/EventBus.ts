@@ -1,31 +1,16 @@
+import { BaseTask } from '@/sync';
 import formatDateTime from '@/utils/format-date';
 import { OS } from '@/utils/native';
 import { formatTime } from '@/utils/unit-converter';
 import { describeError } from '@repo/shared/error';
+import { createObj } from '@repo/shared/miscellaneous';
 import { apiVersion } from 'obsidian';
+import type { SyncStats } from './SyncView';
 import type { Events } from '@';
 import type { General } from '@/types';
 import type { PluginManifest } from 'obsidian';
 
 const MAX_SYNC_LOGS = 100;
-
-export type Dispatch<O extends object> = <K extends keyof O>(
-	...[key, payload]: O[K] extends undefined ? [K] : [K, O[K]]
-) => void;
-export type On<O extends object> = <K extends keyof O>(
-	key: K,
-	callback: (payload: O[K]) => void,
-) => () => void;
-type SyncStats = {
-	trigger: string;
-	started: number;
-	outcome?: 'noop' | 'completed' | 'cancelled' | 'failed';
-	ended?: number;
-	totalTasks?: number;
-	succeededTasks?: number;
-	failedTasks?: number;
-	logs: Array<string>;
-};
 
 export default class EventBus {
 	declare readonly events: {
@@ -35,115 +20,80 @@ export default class EventBus {
 		errorGeneral: Error;
 	};
 	private readonly cleanupCallbacks: Array<() => void> = [];
-	private readonly syncLogs: Array<SyncStats> = [];
+	private readonly syncLogs: Record<string, Array<string>> = {};
 	private readonly generalLogs: Array<string> = [];
+	private currentId = 'none';
+	readonly root;
 
-	constructor(private readonly ctx: { manifest: PluginManifest }) {
+	constructor(
+		private readonly ctx: { manifest: PluginManifest; syncs: Record<string, SyncStats> },
+	) {
 		const {
 			cleanupCallbacks,
-			on,
 			syncLogs,
 			putSyncLog,
 			putGeneralLog,
-			getThisSync,
 			putGeneralError,
 			putSyncError,
+			getLogs,
 		} = this;
+		const { on, dispatch } = createEventBus<Events>();
+
 		cleanupCallbacks.push(
-			on('syncStarted', ({ trigger }) => {
-				syncLogs.push({ logs: [], started: Date.now(), trigger });
-				if (syncLogs.length > MAX_SYNC_LOGS) syncLogs.shift();
-				putSyncLog(`Sync triggered by \`${trigger}\` started.`);
-			}),
 			on('logSync', putSyncLog),
 			on('errorSync', putSyncError),
 			on('logGeneral', putGeneralLog),
 			on('errorGeneral', putGeneralError),
-			on('executionStarted', (tasks) => {
-				getThisSync().totalTasks = tasks.length;
-				putSyncLog(`Execution of ${tasks.length} sync task(s) started.`);
+			on('syncStarted', ({ id }) => {
+				syncLogs[id] = [];
+				this.currentId = id;
+				const keys = Object.keys(syncLogs);
+				if (keys.length > MAX_SYNC_LOGS) delete syncLogs[keys.last() as string];
 			}),
-			on('taskCompleted', ({ key, name }) => {
-				const thisSync = getThisSync();
-				if (thisSync.succeededTasks) thisSync.succeededTasks += 1;
-				else thisSync.succeededTasks = 1;
-				putSyncLog(`Task \`${name}\` of \`${key}\` succeeded.`);
-			}),
-			on('taskFailed', ({ key, name, error }) => {
-				const thisSync = getThisSync();
-				if (thisSync.failedTasks) thisSync.failedTasks += 1;
-				else thisSync.failedTasks = 1;
+			on('executionStarted', ({ tasks }) =>
+				putSyncLog(`Execution of ${tasks.length} sync task(s) started.`),
+			),
+			on('executionProgress', ({ result }) => {
+				if (result.type !== 'failed') return;
+				const { name, key, error } = result;
 				putSyncError(describeError(error, `Task \`${name}\` of \`${key}\` failed`, true));
 			}),
-			on('tasksConfirmed', (tasks) => putSyncLog(`Confirmed ${tasks.length} task(s).`)),
-			on('syncCanceled', () => putSyncLog('Sync is forced to stop.')),
-			on('deleteConfirmed', ({ reupload, delete: { length } }) =>
-				putSyncLog(
-					`Confirmed to delete ${length} files, reupload ${reupload.length} files.`,
-				),
-			),
-			on('syncTerminated', (reason) => {
-				const { result } = reason;
-				const thisSync = getThisSync();
-				thisSync.outcome = result;
-				thisSync.ended = Date.now();
-				if (result === 'failed')
-					putSyncError(describeError(reason.error, 'Sync ended with error', true));
-				else putSyncLog(`Sync ended with result: \`${result}\`.`);
+			on('syncTerminated', ({ outcome }) => {
+				if (outcome instanceof Error)
+					putSyncError(describeError(outcome, 'Sync ended with error', true));
+				else putSyncLog(`Sync ended with result: \`${outcome}\`.`);
 			}),
 			on('moduleLoaded', ({ id, version }) =>
 				putGeneralLog(`Module \`${id}@${version}\` loaded.`),
 			),
 			on('moduleUnloaded', (name) => putGeneralLog(`Module \`${name}\` unloaded.`)),
 		);
+
+		this.root = { dispatch: dispatch as Dispatch<General>, getLogs, on: on as On<General> };
 	}
 
-	private readonly getThisSync = () => this.syncLogs.last() as SyncStats;
 	private readonly putSyncLog = (log: string) =>
-		this.getThisSync().logs.push(addLevel('INFO', log));
+		this.syncLogs[this.currentId]?.push(addLevel('INFO', log));
 	private readonly putGeneralLog = (log: string) =>
 		this.generalLogs.push(addTime(addLevel('INFO', log)));
 	private readonly putSyncError = (error: Error) =>
-		this.getThisSync().logs.push(...printError(error));
+		this.syncLogs[this.currentId]?.push(...printError(error));
 	private readonly putGeneralError = (error: Error) =>
 		this.generalLogs.push(...printError(error, true));
 
-	private readonly subscribers = new Map<keyof Events, Set<(event: General) => void>>();
-
-	private readonly on = <E extends keyof Events>(
-		event: E,
-		callback: (payload: Events[E]) => void,
-	) => {
-		let set = this.subscribers.get(event);
-		if (!set) this.subscribers.set(event, (set = new Set<(event: Events[E]) => void>()));
-		set.add(callback);
-		return () => set.delete(callback);
-	};
-
-	private readonly dispatch = <E extends keyof Events>(
-		...[event, payload]: Events[E] extends undefined ? [E] : [E, Events[E]]
-	) => this.subscribers.get(event)?.forEach((listener) => listener(payload));
-
 	private readonly getLogs = () => {
+		const { manifest, syncs } = this.ctx;
 		const operatingSystem =
 			Object.entries(OS).find(([, isActive]) => isActive)?.[0] ?? 'Unknown';
 		const lines: Array<string> = [
 			`Generated at: ${formatDateTime(Date.now())}`,
-			`Plugin version: ${this.ctx.manifest.version}`,
+			`Plugin version: ${manifest.version}`,
 			`Obsidian API version: ${apiVersion}`,
 			`Operating system: ${operatingSystem}`,
 			'',
 		];
-		for (const {
-			trigger,
-			started,
-			outcome,
-			ended,
-			totalTasks,
-			succeededTasks,
-			failedTasks,
-			logs,
-		} of this.syncLogs) {
+		for (const [id, logs] of Object.entries(this.syncLogs)) {
+			const { trigger, started, outcome, ended, tasks } = syncs[id];
 			lines.push(
 				'---',
 				'',
@@ -155,9 +105,21 @@ export default class EventBus {
 					`Ended at: ${formatDateTime(ended)}`,
 					`Duration: ${formatTime(ended - started)}`,
 				);
-			if (totalTasks) lines.push(`Total tasks: ${totalTasks}`);
-			if (succeededTasks) lines.push(`Succeed: ${succeededTasks}`);
-			if (failedTasks) lines.push(`Failed: ${failedTasks}`);
+			if (tasks) {
+				let executing = 0;
+				let cancelled = 0;
+				let succeeded = 0;
+				let failed = 0;
+				const taskArray = Object.values(tasks);
+				for (const task of taskArray)
+					if (task instanceof BaseTask) executing++;
+					else if (task.type === 'cancelled') cancelled++;
+					else if (task.type === 'succeeded') succeeded++;
+					else if (task.type === 'failed') failed++;
+				lines.push(
+					`Tasks: ${taskArray.length} total${executing ? `, ${executing} executing` : ''}${succeeded ? `, ${succeeded} succeeded` : ''}${failed ? `, ${failed} failed` : ''}${cancelled ? `, ${cancelled} cancelled` : ''}`,
+				);
+			}
 			if (outcome) lines.push(`Outcome: \`${outcome}\``);
 			lines.push('Logs:', '');
 			for (const log of logs) lines.push(log);
@@ -170,12 +132,6 @@ export default class EventBus {
 	};
 
 	readonly dispose = () => this.cleanupCallbacks.splice(0).forEach((cleanup) => cleanup());
-
-	readonly root = {
-		dispatch: this.dispatch as Dispatch<General>,
-		getLogs: this.getLogs,
-		on: this.on as On<General>,
-	};
 }
 
 const addLevel = (level: string, msg: string) => `- \`${level}\` - ${msg}`;
@@ -200,4 +156,26 @@ function printError({ cause, message, stack }: Error, time?: boolean): Array<str
 		result.push('```', '');
 	} else result[0] += '.';
 	return result;
+}
+
+type EventMap = Record<string, unknown>;
+export type Dispatch<O extends EventMap> = ReturnType<typeof createEventBus<O>>['dispatch'];
+export type On<O extends EventMap> = ReturnType<typeof createEventBus<O>>['on'];
+export function createEventBus<T extends EventMap>() {
+	const subscribers = createObj<{ [K in keyof T]?: Set<(arg: T[K]) => void> }>();
+	return {
+		dispatch: <E extends keyof T>(
+			...[event, payload]: T[E] extends undefined
+				? [E]
+				: undefined extends T[E]
+					? [E, T[E]?]
+					: [E, T[E]]
+		) => subscribers[event]?.forEach((listener) => listener(payload as T[E])),
+		on: <E extends keyof T>(event: E, callback: (payload: T[E]) => void) => {
+			let set = subscribers[event];
+			if (!set) subscribers[event] = set = new Set<(event: T[E]) => void>();
+			set.add(callback);
+			return () => set.delete(callback);
+		},
+	};
 }

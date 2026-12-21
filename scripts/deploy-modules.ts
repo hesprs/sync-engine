@@ -87,15 +87,16 @@ async function main(): Promise<void> {
 		const sourcePath = join(worktree, 'modules.json');
 		const previous = await readSource(sourcePath);
 		const production = previous?.modules ?? [];
-		const productionById = new Map(production.map((module) => [module.id, module]));
+		const productionById: Dict<ModuleMeta> = {};
+		for (const module of production) productionById[module.id] = module;
 		const { modules } = catalog;
 		const mainIds = new Set(modules.map((module) => module.id));
-		const staged = new Map<string, string>();
+		const staged: Record<string, string> = {};
 		const deployed: Array<ModuleMeta> = [];
 
 		for (const module of modules) {
 			const basename = `${module.id}.js`;
-			const current = productionById.get(module.id);
+			const current = productionById[module.id];
 			const existingIntegrity = current?.integrity;
 			const unchanged =
 				current?.version === module.version &&
@@ -114,14 +115,14 @@ async function main(): Promise<void> {
 			}
 
 			const content = await Bun.file(source).text();
-			staged.set(basename, content);
+			staged[basename] = content;
 			const integrity = await sha256Text(content);
 			deployed.push({ ...module, integrity });
 			console.log(`Redeployed ${basename} (integrity: ${integrity})`);
 		}
 
 		await mkdir(modulesDir, { recursive: true });
-		for (const [basename, content] of staged)
+		for (const [basename, content] of Object.entries(staged))
 			await Bun.write(join(modulesDir, basename), content);
 
 		for (const file of pageFiles)

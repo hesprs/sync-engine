@@ -1,4 +1,4 @@
-import parseTimestamp from '@repo/shared/timestamp';
+import { parseTimestamp } from '@repo/shared/miscellaneous';
 import type {
 	RemoteRequestMiddlewareEntry,
 	RequestParam,

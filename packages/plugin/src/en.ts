@@ -56,28 +56,7 @@ const en: Translations = {
 	avoidAutoSyncWhenOfflineDescription:
 		"Silently skip non-manual sync runs when there's no internet connection.",
 	awaitingConfirmation: 'Awaiting confirmation',
-	backend: 'Storage backend',
-	backendDescription: 'Select the cloud service to use. Backends are provided by modules.',
-	backendNotInstalled: (name) => `Backend "${name}" not installed!`,
-	bidirectional: 'Bidirectional',
-	cancel: 'Cancel',
-	cancelled: 'Cancelled',
-	checkConnection: 'Check connection',
-	checkConnectionFailed: 'Check connection failed',
-	checkConnectionSuccess: 'Check connection succeeded',
-	clear: 'Clear',
-	clearRecords: 'Clear records',
-	clearRecordsDescription:
-		'Sync Engine records sync states to resolve sync operations between local and remote files. This option allows you to clear records. Warning: this action is likely to cause changes in sync decisions.',
-	completed: 'Completed',
-	completedNoop: 'Already synced',
-	confirm: 'Confirm',
-	confirmDeleteDescription: (count) =>
-		`Please confirm the ${count} local ${pItem(count)} that will be deleted; unselected items will be re-uploaded.`,
-	confirmDeleteInAutoSync: 'Confirm deletions during auto-sync',
-	confirmDeleteInAutoSyncDescription:
-		'Show a confirmation of local files that will be deleted during auto-triggered syncs. You can choose to delete or re-upload them.',
-	confirmTasksDescription: ({ total, conflict, deleteLocal, deleteRemote }) => {
+	awaitingConfirmationSubtitle: ({ total, conflict, deleteLocal, deleteRemote }) => {
 		const deleteOr = deleteLocal + deleteRemote !== 0;
 		let result = `Sync will execute ${pcOperations(total)} in total`;
 		if (deleteOr || conflict !== 0) result += '. Including';
@@ -90,9 +69,29 @@ const en: Translations = {
 		result += ':';
 		return result;
 	},
+	backend: 'Storage backend',
+	backendDescription: 'Select the cloud service to use. Backends are provided by modules.',
+	backendNotInstalled: (name) => `Backend "${name}" not installed!`,
+	bidirectional: 'Bidirectional',
+	cancel: 'Cancel',
+	cancelled: 'Cancelled',
+	cancelledSubtitle: 'Sync cancelled',
+	checkConnection: 'Check connection',
+	checkConnectionFailed: 'Check connection failed',
+	checkConnectionSuccess: 'Check connection succeeded',
+	clear: 'Clear',
+	clearRecords: 'Clear records',
+	clearRecordsDescription:
+		'Sync Engine records sync states to resolve sync operations between local and remote files. This option allows you to clear records. Warning: this action is likely to cause changes in sync decisions.',
+	completed: 'Completed',
+	completedSubtitle: (duration) => `Sync completed within ${duration}`,
+	confirm: 'Confirm',
+	confirmDeleteInAutoSync: 'Confirm deletions during auto-sync',
+	confirmDeleteInAutoSyncDescription:
+		'Show pending operations when an automatically triggered synchronization will delete local files, executed after confirmation.',
 	confirmTasksInSync: 'Confirm operations in manual sync',
 	confirmTasksInSyncDescription:
-		'Show pending operations and execute after confirmation (does not affect auto-sync).',
+		'Show pending operations and execute after confirmation in manually triggered synchronizations.',
 	conflictResolveStrategy: 'Conflict resolve strategy',
 	conflictResolveStrategyDescription:
 		'Select how to resolve the conflict when both remote and local have been modified since last sync. More strategies can be found in modules.',
@@ -113,7 +112,6 @@ const en: Translations = {
 	disableModule: 'Disable module',
 	discoveredModules: ({ module, source }) =>
 		`Discovered ${pc(module, 'module', 'modules')} from ${pc(source, 'source', 'sources')}.`,
-	done: 'Done',
 	dontSync: "Don't sync",
 	download: 'Download',
 	downloadModule: 'Download module',
@@ -123,6 +121,7 @@ const en: Translations = {
 	enableDescription: 'Set whether to load this module.',
 	enableModule: 'Enable module',
 	executing: 'Executing',
+	executingSubtitle: 'Executing',
 	export: 'Export',
 	exportLogsDescription:
 		'Export plugin logs to a file in the vault. Set the log export directory in the field.',
@@ -130,11 +129,12 @@ const en: Translations = {
 	exportLogsFailed: 'Failed to export logs',
 	exportLogsToFile: 'Export logs to file',
 	failed: 'Failed',
-	failedTasksDescription: (count) => `${pcOperations(count)} failed during sync:`,
+	failedSubtitle: (msg) => `Sync failed: ${msg}`,
 	failedToDownloadModule: (name) => `Failed to download module "${name}"`,
 	failedToFetchSource: (url) => `Failed to fetch source from "${url}"`,
 	failedToLoadModule: (name) => `Failed to load module "${name}"`,
 	features: 'Features',
+	fileChange: 'File change',
 	focusSync: 'Focus sync',
 	focusSyncDescription:
 		'Automatically trigger a sync when you switch Obsidian back to foreground. Alter the minimum gap since the last sync in the field.',
@@ -142,7 +142,6 @@ const en: Translations = {
 	globPlaceholder: 'E.g. temp.md, .trash/**/*',
 	headerKeyPlaceholder: 'Header key',
 	headerValuePlaceholder: 'Header value',
-	hide: 'Hide',
 	icon: 'Icon',
 	iconDescription: () =>
 		createFragment((frag) => {
@@ -171,10 +170,12 @@ const en: Translations = {
 			});
 			frag.appendText('.');
 		}),
+	justNow: 'Just now',
 	keepLocal: 'Keep local',
 	keepRemote: 'Keep remote',
 	latestSurvive: 'Latest survives',
 	loadingModules: 'Loading modules…',
+	manualSync: 'Manual sync',
 	match: 'Match',
 	matchLabelDescription: 'This setting must be kept the same on all devices.',
 	maxFileSize: 'Max file size',
@@ -240,12 +241,15 @@ const en: Translations = {
 	noModulesAvailable: 'No modules available.',
 	noSourceConfigured: 'No source configured.',
 	noStrategyConfigured: 'No strategy configured.',
-	none: 'None',
-	noticeStatusOnMobile: 'Notice sync status on mobile',
-	noticeStatusOnMobileDescription:
-		'Display a notice on mobile devices when synchronization is in progress. Replaces the status bar on desktop.',
+	noSyncRuns: 'No sync runs yet',
+	nonInteractiveManualSync: 'Non-interactive manual sync',
+	noop: 'Already synchronized',
+	noopSubtitle: 'Already synchronized',
 	official: 'Official',
 	openReadme: "Open the module's README page",
+	openSyncView: 'Open sync overview',
+	planning: 'Planning',
+	planningSubtitle: 'Planning',
 	pleaseSetBackend: 'Please set a backend!',
 	readmePage: 'README page',
 	readmePageDescription:
@@ -294,20 +298,19 @@ const en: Translations = {
 			}
 		}),
 	showInstalledOnly: 'Show installed only',
-	showProgress: 'Show progress',
 	skip: 'Skip',
 	someModulesHidden:
 		'Some modules are hidden since Sync Engine plugin is outdated, update to explore the full module catalog.',
 	speed: 'Speed',
 	speedLabelDescription: 'Properly configuring this setting could improve sync speed.',
 	startNonInteractiveSync: 'Start non-interactive sync',
+	startSync: 'Start sync',
 	startupSync: 'Startup sync',
 	startupSyncDescription:
 		'Automatically trigger a sync at plugin startup after specified delay. Alter the delay in the field.',
 	startupSyncPlaceholder: 'Enter delay (e.g. 5s, 1min)',
 	stopSync: 'Stop sync',
-	sync: 'Sync',
-	syncProgress: 'Sync progress',
+	succeeded: 'Succeeded',
 	syncStrategy: 'Sync strategy',
 	syncStrategyDescription:
 		'Use Glob rules to configure different synchronization strategies for different files, or exclude certain files and folders from syncing.',
@@ -370,6 +373,7 @@ const en: Translations = {
 				li.appendText(`: ${text}`);
 			});
 		}),
+	syncView: 'Sync overview',
 	update: 'Update',
 	updateAvailable: 'Update available',
 	updateDescription:
@@ -381,7 +385,6 @@ const en: Translations = {
 	versionDescription:
 		'Set the version of the module used in update comparison and module card display.',
 	versionPlaceholder: 'Enter version (e.g. 0.0.1)',
-	walkingRemote: 'Discovering remote files',
 	warning: 'Warning',
 	writeCode: 'Write code',
 	writeCodeDescription: 'Write your module code here as JavaScript',
@@ -389,6 +392,7 @@ const en: Translations = {
 	xEnabled: (count) => `${count} enabled`,
 	xOperationsFailed: (count) => `${pcOperations(count)} failed`,
 	xSelected: (count) => `(${count} selected)`,
+	xTimeAgo: (time) => `${time} ago`,
 };
 
 export default en;

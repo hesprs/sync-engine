@@ -8,7 +8,7 @@ import {
 	writeWithSize,
 } from '@hesprs/sync-engine-sdk';
 import { binaryEquals, binaryToText, toBinary } from '@repo/shared/binary';
-import parseTimestamp from '@repo/shared/timestamp';
+import { parseTimestamp } from '@repo/shared/miscellaneous';
 import type { MergeOptions } from '@/utils/merge';
 import type {
 	Binary,

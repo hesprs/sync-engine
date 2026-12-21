@@ -42,5 +42,5 @@ Type `obsidian help` in the terminal for more about Obsidian CLI.
 
 | Command | Flags | Description |
 | --- | --- | --- |
-| `sync-engine` | `dry-run?` | Start a sync run. With `dry-run`, returns the task plan instead of executing it. |
+| `sync-engine` | `dry-run?` | Start a sync run. With `dry-run`, returns the planned tasks without running the execution phase. |
 | `sync-engine:logs` | none | Print Sync Engine logs to the terminal. |

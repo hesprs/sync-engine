@@ -3,11 +3,10 @@ import { buildUrl, getFileUid, parseWebDAVError } from './utils';
 import { chunkSize, concurrency } from '@hesprs/sync-engine-sdk';
 import { collectStreamToBinary } from '@repo/shared/binary';
 import { getStatus } from '@repo/shared/error';
-import normalizeEtag from '@repo/shared/normalize-etag';
+import { normalizeEtag, parseTimestamp } from '@repo/shared/miscellaneous';
 import parseXML from '@repo/shared/parse-xml';
 import { formatUrl, normalizeKey, parseUrl, recursiveKeys, stripEndSlash } from '@repo/shared/path';
 import createRangeReadStream from '@repo/shared/read-stream';
-import parseTimestamp from '@repo/shared/timestamp';
 import type {
 	Binary,
 	FileStat,
