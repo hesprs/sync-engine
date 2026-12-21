@@ -72,11 +72,15 @@ class ConnectModal extends Modal {
 					.setCta()
 					.setButtonText(translate('openDropbox'))
 					.onClick(() => {
-						if (Platform.isLinux && Platform.isDesktopApp) {
+						if (Platform.isLinux && Platform.isDesktop) {
 							const env = { ...process.env };
 							delete env.CHROME_DESKTOP;
 							// oxlint-disable-next-line import/no-nodejs-modules typescript/no-require-imports typescript/no-var-requires unicorn/prefer-module : Opening a Chromium-based browser via Electron on Linux will make the browser unable to handle custom-scheme URIs: https://github.com/electron/electron/issues/56402
-							(require('node:child_process') as typeof import('node:child_process'))
+							(
+								window.require(
+									'node:child_process',
+								) as typeof import('node:child_process')
+							)
 								.spawn('xdg-open', [url], { detached: true, env, stdio: 'ignore' })
 								.unref();
 							// Must open externally as Obsidian's WebViewer core plugin could intercept the link, and itself cannot handle obsidian:// scheme
