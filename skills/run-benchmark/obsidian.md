@@ -31,6 +31,16 @@ mkdir -p /path/to/vault
 obsidian eval code="window.electron.ipcRenderer.sendSync('vault-open', '/path/to/vault', false)"
 ```
 
+Cleanup a temporary vault:
+
+```sh
+# Close the temporary vault window
+obsidian vault=vault eval 'code=setTimeout(() => window.close(), 0)'
+# Remove the registry entry from a still-open vault
+obsidian vault=<oracle-vault> eval 'code=window.electron.ipcRenderer.sendSync("vault-remove", "/path/to/vault")'
+rm -rf /path/to/vault
+```
+
 A vault created this way is empty, `.obsidian` included. Then per vault, in this order:
 
 1. `obsidian vault=<name> plugins:restrict off`, which reloads the window; community plugins stay blocked until restricted mode is off.

@@ -189,12 +189,6 @@ Use a plaintext header for a non-sensitive value. Use a secret header for a toke
 
 Do not add credentials as plaintext headers when a secret header is available. Incorrect headers can make connection checks and syncs fail. Backend modules may have their own credential settings; follow the module's documentation for those.
 
-### Notice Sync Status on Mobile
-
-Show a notice on mobile while a sync is running. On desktop, the status bar shows this information instead.
-
-Enabled by default.
-
 ### Avoid Auto Sync When Offline
 
 Silently skip all non-manual sync runs when your device is not connected to any wired or wireless network.
@@ -203,13 +197,13 @@ Enabled by default.
 
 ### Confirm Operations in Manual Sync
 
-Show planned file operations before a manually started sync runs. You can review and confirm them. This does not affect automatic syncs.
+When enabled, a manually started sync pauses after planning so you can review the pending operations in the sync overview and choose which to run. Confirm runs the selected operations; cancel ends the run. This does not affect automatic syncs.
 
 Enabled by default.
 
 ### Confirm Deletions During Auto-Sync
 
-Ask before an automatic sync deletes local files. In the confirmation window, you can accept the deletions or choose to re-upload those files instead.
+When an automatic sync plans local deletions, the pending operations appear in the sync overview for confirmation. Only the selected operations run after you confirm; unselected operations are skipped.
 
 Enabled by default. This applies to realtime, focus, startup, and scheduled syncs.
 

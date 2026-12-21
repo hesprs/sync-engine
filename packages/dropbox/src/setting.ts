@@ -2,7 +2,7 @@ import { exchangeCodeForTokens, startAuthorization } from './dropbox/auth';
 import { settingEntry as s } from '@hesprs/sync-engine-sdk';
 import { describeError, toError } from '@repo/shared/error';
 import { normalizeBaseDir } from '@repo/shared/path';
-import { Modal, Notice, Setting } from 'obsidian';
+import { Modal, Notice, Platform, Setting } from 'obsidian';
 import type { PendingAuthorization, TokenManager } from './dropbox/auth';
 import type { DropboxSettings } from '@/validation';
 import type {
@@ -72,7 +72,14 @@ class ConnectModal extends Modal {
 					.setCta()
 					.setButtonText(translate('openDropbox'))
 					.onClick(() => {
-						window.open(url);
+						// Opening a Chromium-based browser via Electron on Linux will make the browser unable to process custom-scheme URIs: https://github.com/electron/electron/issues/56402
+						if (Platform.isLinux && Platform.isDesktopApp) {
+							const saved = process.env.CHROME_DESKTOP;
+							delete process.env.CHROME_DESKTOP;
+							window.open(url, '_external');
+							process.env.CHROME_DESKTOP = saved;
+							// Must open externally as Obsidian's WebViewer core plugin could intercept the link, and itself cannot handle obsidian:// scheme
+						} else window.open(url, '_external');
 						button.setIcon('check');
 					}),
 			);

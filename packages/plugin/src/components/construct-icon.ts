@@ -5,9 +5,12 @@ import type { TaskNames } from '@/sync';
 type IconColor = { icon: string; color: string };
 
 const AUXILIARY_STYLES = {
-	error: { color: 'var(--color-red)', icon: 'x' },
+	awaitingConfirmation: { color: 'var(--color-cyan)', icon: 'ellipsis' },
+	cancelled: { color: 'var(--text-faint)', icon: 'minus' },
+	completed: { color: 'var(--color-green)', icon: 'check' },
+	failed: { color: 'var(--color-red)', icon: 'x' },
 	local: { color: 'var(--color-green)', icon: 'arrow-down' },
-	ok: { color: 'var(--color-green)', icon: 'check' },
+	noop: { color: 'var(--text-faint)', icon: 'check' },
 	remote: { color: 'var(--color-blue)', icon: 'arrow-up' },
 	warning: { color: 'var(--color-yellow)', icon: 'triangle-alert' },
 } as const;

@@ -3,28 +3,21 @@ import { decodeBase64 } from '@repo/shared/binary';
 import { formatUrl, parseUrl } from '@repo/shared/path';
 import type {
 	AugmentedModuleMeta,
-	Dispatch,
-	Events,
-	FailedTaskInfo,
 	FnVar,
 	MaybePromise,
 	ModuleSourceConfig,
-	On,
+	PlanningOutcome,
 	SelectFromContext,
 	StoreSync,
-	SyncTerminateReason,
+	SyncOutcome,
+	SyncStats,
 	Task,
-	TaskInfo,
-	TaskNames,
+	TaskResult,
 } from '@hesprs/sync-engine-sdk';
 import type { App, CliFlags, CliHandler, PluginManifest } from 'obsidian';
 
 export default class CliCommands {
 	private readonly cleanup: Array<() => void> = [];
-	private readonly tasks: Array<Task> = [];
-	private readonly failedTasks: Array<FailedTaskInfo> = [];
-	private readonly completedTasks: Array<TaskInfo> = [];
-	private watch: 'none' | 'pending' | 'active' = 'none';
 
 	constructor(
 		private readonly ctx: SelectFromContext<{
@@ -50,9 +43,9 @@ export default class CliCommands {
 			loadModule: (meta: AugmentedModuleMeta) => Promise<void>;
 			unloadModule: (id: string) => void;
 			moduleSources: FnVar<Array<ModuleSourceConfig>>;
-			on: On<Events>;
-			dispatch: Dispatch<Events>;
-			requestSync: (trigger: string) => Promise<SyncTerminateReason>;
+			planSync: () => Promise<PlanningOutcome>;
+			requestSync: (trigger: string) => MaybePromise<SyncOutcome>;
+			syncs: Record<string, SyncStats>;
 			getLogs: () => string;
 			manifest: PluginManifest;
 		}>,
@@ -73,30 +66,15 @@ export default class CliCommands {
 			loadModule,
 			unloadModule,
 			moduleSources,
-			on,
-			dispatch,
 			requestSync,
 			getLogs,
 			manifest,
+			planSync,
+			syncs,
 		} = this.ctx;
 		const { secretStorage } = app;
 		const { id: se } = manifest;
 		this.cleanup.push(
-			on('syncStarted', () => {
-				if (this.watch === 'pending') this.watch = 'active';
-			}),
-			on('executionStarted', (tasks) => {
-				if (this.watch === 'active') tasks.forEach((task) => this.tasks.push(task));
-			}),
-			on('syncTerminated', () => {
-				if (this.watch === 'active') this.watch = 'none';
-			}),
-			on('taskCompleted', (info) => {
-				if (this.watch === 'active') this.completedTasks.push(info);
-			}),
-			on('taskFailed', (info) => {
-				if (this.watch === 'active') this.failedTasks.push(info);
-			}),
 			// ===== Keychain CRUD =====
 			registerCliHandler(
 				'keychain:list',
@@ -361,54 +339,44 @@ export default class CliCommands {
 				'Start a sync run',
 				{ 'dry-run': { description: 'Return sync plan instead of executing' } },
 				async ({ 'dry-run': dryRun }) => {
-					this.watch = 'pending';
+					const result: Array<string> = [];
+					const processOutcome = (outcome: SyncOutcome) => {
+						if (outcome === 'noop')
+							result.push('Vault already synchronized, no operation executed.');
+						else if (outcome === 'cancelled') result.push('Sync cancelled.');
+						else if (outcome === 'completed') result.push('Sync completed.');
+						else result.push(`Sync failed with error "${outcome.message}".`);
+					};
 					if (dryRun) {
-						const cancel = on('executionStarted', () => {
-							if (this.watch !== 'active') return;
-							dispatch('syncCanceled');
-							cancel();
-						});
+						const outcome = await planSync();
+						if (Array.isArray(outcome)) {
+							result.push(
+								'Dry run finished with the following plan, run without "dry-run" to execute:',
+								'',
+							);
+							outcome.forEach(({ options, name, key }) =>
+								result.push(
+									name === 'moveLocal' || name === 'moveRemote'
+										? `${name} "${key}" from "${options.oldKey}"`
+										: `${name} "${key}"`,
+								),
+							);
+						} else processOutcome(outcome);
+						return result.join('\n');
 					}
 					const syncResult = await requestSync('nonInteractiveManual');
-					const result: Array<string> = [];
-					const isDisplayable = (name: TaskNames) =>
-						name !== 'removeRecord' && name !== 'addRecord';
-					const pushCompletedTasks = () =>
-						this.completedTasks.forEach(({ name, key }) => {
-							if (isDisplayable(name)) result.push(`${name} "${key}" completed`);
-						});
-					if (syncResult.result === 'noop')
-						result.push('Vault already synchronized, no operation executed.');
-					else if (syncResult.result === 'failed') {
-						result.push(`Sync failed with error "${syncResult.error.message}".`);
-						if (this.failedTasks.length) {
-							result.push('');
-							pushCompletedTasks();
-							this.failedTasks.forEach(({ name, key, error }) => {
-								if (isDisplayable(name))
-									result.push(`${name} "${key}" failed: ${error.message}`);
-							});
-						}
-					} else if (syncResult.result === 'completed') {
-						result.push(`Sync completed.`, '');
-						pushCompletedTasks();
-					} else if (dryRun && this.tasks.length) {
-						result.push(
-							'Dry run finished with the following plan, run without "dry-run" to execute them:',
-							'',
-						);
-						this.tasks.forEach(({ options, name, key }) => {
-							if (!isDisplayable(name)) return;
-							result.push(
-								name === 'moveLocal' || name === 'moveRemote'
-									? `${name} "${key}" from "${options.oldKey}"`
-									: `${name} "${key}"`,
-							);
-						});
-					} else result.push('Sync cancelled.');
-					this.failedTasks.length = 0;
-					this.completedTasks.length = 0;
-					this.tasks.length = 0;
+					const { tasks } = Object.values(syncs)[0];
+					processOutcome(syncResult);
+					if (tasks) {
+						result.push('');
+						const pushTask = ({ name, key }: Task | TaskResult, append: string) =>
+							result.push(`${name} "${key}" ${append}`);
+						for (const task of Object.values(tasks))
+							if (!('type' in task)) pushTask(task, 'executing');
+							else if (task.type === 'failed')
+								pushTask(task, `failed: ${task.error.message}`);
+							else pushTask(task, task.type);
+					}
 					return result.join('\n');
 				},
 			),

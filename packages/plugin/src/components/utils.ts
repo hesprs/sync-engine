@@ -1,7 +1,7 @@
 import { createSignal, getOwner, onCleanup } from 'solid-js';
 import { createStore, produce, reconcile } from 'solid-js/store';
 import type { Store } from 'solid-js/store';
-import type { Ref } from 'synthkernel';
+import type { Computed, Ref } from 'synthkernel';
 import type { StoreSync } from 'uni-kv';
 
 // Returns a wrapper over the source store and a Solid store mirror of its contents.
@@ -43,7 +43,9 @@ export function solidifyStore<T>({
 }
 
 // Returns a getter and a setter over a SynthKernel ref, both usable inside Solid computations.
-export function solidifyRef<T>(source: Ref<T>): readonly [() => T, (value: T) => void] {
+export function solidifyRef<T>(
+	source: Ref<T> | Computed<T>,
+): readonly [() => T, (value: T) => void] {
 	const [value, setValue] = createSignal(source());
 	const unsubscribe = source.subscribe((next) => setValue(() => next));
 	if (getOwner()) onCleanup(unsubscribe);

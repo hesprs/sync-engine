@@ -12,12 +12,12 @@ const PROBES: Array<[RegExp, string]> = [
 const SPACED_PATTERN =
 	/[\p{L}\p{N}\p{M}]+(?:['’\u02BC\-–][\p{L}\p{N}\p{M}]+)*|[^\p{L}\p{N}\p{M}\s]+|\s+/gu;
 
-const segmenterCache = new Map<string, Intl.Segmenter>();
+const segmenterCache: Dict<Intl.Segmenter> = {};
 function getSegmenter(locale: string): Intl.Segmenter {
-	let segmenter = segmenterCache.get(locale);
+	let segmenter = segmenterCache[locale];
 	if (!segmenter) {
 		segmenter = new Intl.Segmenter(locale, { granularity: 'word' });
-		segmenterCache.set(locale, segmenter);
+		segmenterCache[locale] = segmenter;
 	}
 	return segmenter;
 }

@@ -36,28 +36,7 @@ const zh: Translations = {
 	avoidAutoSyncWhenOffline: '离线时避免自动同步',
 	avoidAutoSyncWhenOfflineDescription: '当无网络连接时，静默跳过非手动触发的同步任务。',
 	awaitingConfirmation: '等待确认',
-	backend: '存储后端',
-	backendDescription: '选择要使用的云服务。后端由模块提供。',
-	backendNotInstalled: (name) => `未安装后端“${name}”！`,
-	bidirectional: '双向同步',
-	cancel: '取消',
-	cancelled: '已取消',
-	checkConnection: '测试连接',
-	checkConnectionFailed: '测试连接失败',
-	checkConnectionSuccess: '测试连接成功',
-	clear: '清除',
-	clearRecords: '清除记录',
-	clearRecordsDescription:
-		'Sync Engine 会记录同步状态，以便在本地和远程文件之间解析同步操作。此选项允许您选择性地清除记录。警告：此操作很可能会导致数据丢失。',
-	completed: '已完成',
-	completedNoop: '已是最新状态',
-	confirm: '确认',
-	confirmDeleteDescription: (count) =>
-		`请确认即将被删除的 ${count} 个本地文件，未选中的文件将被重新上传。`,
-	confirmDeleteInAutoSync: '自动同步时确认删除',
-	confirmDeleteInAutoSyncDescription:
-		'在自动触发的同步过程中，显示将被删除的本地文件的确认提示。您可以选择删除或重新上传它们。',
-	confirmTasksDescription: ({ total, conflict, deleteLocal, deleteRemote }) => {
+	awaitingConfirmationSubtitle: ({ total, conflict, deleteLocal, deleteRemote }) => {
 		const deleteOr = deleteLocal + deleteRemote !== 0;
 		let result = `同步将总共执行 ${total} 个操作`;
 		if (deleteOr || conflict !== 0) result += '。其中包含';
@@ -70,8 +49,28 @@ const zh: Translations = {
 		result += '：';
 		return result;
 	},
+	backend: '存储后端',
+	backendDescription: '选择要使用的云服务。后端由模块提供。',
+	backendNotInstalled: (name) => `未安装后端“${name}”！`,
+	bidirectional: '双向同步',
+	cancel: '取消',
+	cancelled: '已取消',
+	cancelledSubtitle: '同步已取消',
+	checkConnection: '测试连接',
+	checkConnectionFailed: '测试连接失败',
+	checkConnectionSuccess: '测试连接成功',
+	clear: '清除',
+	clearRecords: '清除记录',
+	clearRecordsDescription:
+		'Sync Engine 会记录同步状态，以便在本地和远程文件之间解析同步操作。此选项允许您选择性地清除记录。警告：此操作很可能会导致数据丢失。',
+	completed: '已完成',
+	completedSubtitle: (duration) => `同步已在 ${duration} 内完成`,
+	confirm: '确认',
+	confirmDeleteInAutoSync: '自动同步时确认删除',
+	confirmDeleteInAutoSyncDescription:
+		'当自动触发的同步将删除本地文件时，显示待处理的操作，确认后执行。',
 	confirmTasksInSync: '手动同步时确认操作',
-	confirmTasksInSyncDescription: '显示待处理的操作并在确认后执行（不影响自动同步）。',
+	confirmTasksInSyncDescription: '在手动触发的同步中显示待处理的操作，并在确认后执行。',
 	conflictResolveStrategy: '冲突解决策略',
 	conflictResolveStrategyDescription:
 		'选择当本地和远程自上次同步以来都被修改过时，如何解决冲突。更多策略可以在模块中找到。',
@@ -90,7 +89,6 @@ const zh: Translations = {
 	diffMatchPatch: '合并',
 	disableModule: '禁用模块',
 	discoveredModules: ({ module, source }) => `已从 ${source} 个源发现 ${module} 个模块。`,
-	done: '完成',
 	dontSync: '不同步',
 	download: '下载',
 	downloadModule: '下载模块',
@@ -100,17 +98,19 @@ const zh: Translations = {
 	enableDescription: '设置是否加载此模块。',
 	enableModule: '启用模块',
 	executing: '正在执行',
+	executingSubtitle: '正在执行',
 	export: '导出',
 	exportLogsDescription: '将插件日志导出到仓库中的文件。请在输入框中设置日志导出目录。',
 	exportLogsDirectoryPlaceholder: '设置日志导出的目录',
 	exportLogsFailed: '导出日志失败',
 	exportLogsToFile: '导出日志到文件',
 	failed: '失败',
-	failedTasksDescription: (count) => `同步期间有 ${count} 个操作失败：`,
+	failedSubtitle: (msg) => `同步失败：${msg}`,
 	failedToDownloadModule: (name) => `下载模块 “${name}” 失败`,
 	failedToFetchSource: (url) => `从 “${url}” 获取源失败`,
 	failedToLoadModule: (name) => `加载模块 “${name}” 失败`,
 	features: '功能',
+	fileChange: '文件变更',
 	focusSync: '焦点同步',
 	focusSyncDescription:
 		'切换回 Obsidian 前台时自动触发同步。在输入框中修改距上一次同步的最小间隔。',
@@ -118,7 +118,6 @@ const zh: Translations = {
 	globPlaceholder: '例如 temp.md, .trash/**/*',
 	headerKeyPlaceholder: '请求头键',
 	headerValuePlaceholder: '请求头值',
-	hide: '隐藏',
 	icon: '图标',
 	iconDescription: () =>
 		createFragment((frag) => {
@@ -143,10 +142,12 @@ const zh: Translations = {
 			frag.createEl('strong', { text: '保护您免受恶意模块替换攻击' });
 			frag.appendText('。');
 		}),
+	justNow: '刚刚',
 	keepLocal: '保留本地',
 	keepRemote: '保留远程',
 	latestSurvive: '保留最新修改',
 	loadingModules: '正在加载模块…',
+	manualSync: '手动同步',
 	match: '匹配',
 	matchLabelDescription: '此设置必须在所有设备上保持一致。',
 	maxFileSize: '最大文件大小',
@@ -211,12 +212,15 @@ const zh: Translations = {
 	noModulesAvailable: '没有可用模块。',
 	noSourceConfigured: '未配置源。',
 	noStrategyConfigured: '未配置策略。',
-	none: '无',
-	noticeStatusOnMobile: '移动端同步状态提示',
-	noticeStatusOnMobileDescription:
-		'同步进行时在移动设备上显示通知提示。在桌面端则会替换状态栏显示。',
+	noSyncRuns: '尚无同步记录',
+	nonInteractiveManualSync: '非交互式手动同步',
+	noop: '已是最新状态',
+	noopSubtitle: '已是最新状态',
 	official: '官方',
 	openReadme: '打开模块的 README 页面',
+	openSyncView: '打开同步概览',
+	planning: '正在规划',
+	planningSubtitle: '正在规划',
 	pleaseSetBackend: '请先设置后端！',
 	readmePage: 'README 页面',
 	readmePageDescription: '设置模块的可选 README 页面，留空表示无 README。',
@@ -258,7 +262,6 @@ const zh: Translations = {
 			}
 		}),
 	showInstalledOnly: '仅显示已安装',
-	showProgress: '显示进度',
 	skip: '跳过',
 	someModulesHidden:
 		'由于 Sync Engine 插件版本过旧，部分模块已隐藏。请更新插件以查看完整模块目录。',
@@ -269,8 +272,8 @@ const zh: Translations = {
 	startupSyncDescription: '在插件启动后的指定延迟时间后自动触发同步。在输入框中修改延迟时间。',
 	startupSyncPlaceholder: '输入延迟（例如 5s, 1min）',
 	stopSync: '停止同步',
+	succeeded: '成功',
 	sync: '同步',
-	syncProgress: '同步进度',
 	syncStrategy: '同步策略',
 	syncStrategyDescription:
 		'使用 Glob 规则为不同的文件配置不同的同步策略，或将某些文件和文件夹排除在同步之外。',
@@ -327,6 +330,7 @@ const zh: Translations = {
 				li.appendText(`：${text}`);
 			});
 		}),
+	syncView: '同步概览',
 	update: '更新',
 	updateAvailable: '有可用更新',
 	updateDescription:
@@ -337,7 +341,6 @@ const zh: Translations = {
 	version: '版本',
 	versionDescription: '设置用于更新比较和模块卡片显示的模块版本。',
 	versionPlaceholder: '输入版本（例如 0.0.1）',
-	walkingRemote: '正在探测远程文件',
 	warning: '警告',
 	writeCode: '编写代码',
 	writeCodeDescription: '在此处使用 JavaScript 编写您的模块代码',
@@ -345,6 +348,7 @@ const zh: Translations = {
 	xEnabled: (count) => `已启用 ${count} 个模块`,
 	xOperationsFailed: (count) => `${count} 个操作失败`,
 	xSelected: (count) => `（已选择 ${count} 项）`,
+	xTimeAgo: (time) => `${time} 前`,
 };
 
 export default zh;

@@ -13,9 +13,9 @@ import { guessMimeType, resumableUpload, singleUpload } from './upload';
 import { chunkSize, concurrency } from '@hesprs/sync-engine-sdk';
 import { toBinary } from '@repo/shared/binary';
 import { getStatus } from '@repo/shared/error';
+import { parseTimestamp } from '@repo/shared/miscellaneous';
 import { basename, dirname, isFolder } from '@repo/shared/path';
 import createRangeReadStream from '@repo/shared/read-stream';
-import parseTimestamp from '@repo/shared/timestamp';
 import type { DriveFile, DriveFileList } from './api';
 import type {
 	Binary,
@@ -339,19 +339,19 @@ export default class GdriveFs implements RootFs {
 		if (key === '/') this.ids.clear();
 		else this.dropCache(key);
 		this.ids.set(key, startId);
-		const childrenByParent = new Map<string, Array<DriveFile>>();
+		const childrenByParent: Dict<Array<DriveFile>> = {};
 		for (const file of all) {
 			const parent = file.parents[0];
 			if (!parent) continue;
-			const siblings = childrenByParent.get(parent);
+			const siblings = childrenByParent[parent];
 			if (siblings) siblings.push(file);
-			else childrenByParent.set(parent, [file]);
+			else childrenByParent[parent] = [file];
 		}
 		const results: Array<Stat> = [];
 		const total = all.length;
 		let completed = 0;
 		const walk = async (folderId: string, prefix: string): Promise<void> => {
-			for (const entry of dedupeChildren(childrenByParent.get(folderId) ?? [])) {
+			for (const entry of dedupeChildren(childrenByParent[folderId] ?? [])) {
 				const folder = entry.mimeType === FOLDER_MIME;
 				const childKey = `${prefix}${entry.name.normalize('NFC')}${folder ? '/' : ''}`;
 				completed++;
@@ -386,19 +386,19 @@ export default class GdriveFs implements RootFs {
  */
 function dedupeChildren(entries: Array<DriveFile>): Array<DriveFile> {
 	if (entries.length < 2) return entries;
-	const byName = new Map<string, DriveFile>();
+	const byName: Dict<DriveFile> = {};
 	for (const entry of entries) {
 		const nameKey = `${entry.mimeType === FOLDER_MIME ? 'd' : 'f'}~${entry.name}`;
-		const existing = byName.get(nameKey);
+		const existing = byName[nameKey];
 		if (!existing) {
-			byName.set(nameKey, entry);
+			byName[nameKey] = entry;
 			continue;
 		}
 		if (
 			entry.mimeType !== FOLDER_MIME &&
 			Date.parse(entry.modifiedTime) > Date.parse(existing.modifiedTime)
 		)
-			byName.set(nameKey, entry);
+			byName[nameKey] = entry;
 	}
-	return [...byName.values()];
+	return Object.values(byName) as Array<DriveFile>;
 }

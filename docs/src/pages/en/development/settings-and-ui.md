@@ -140,7 +140,7 @@ Core setting sections use these priorities:
 | Top configuration | `0` | Backend, module management, auto-update, sync strategy, conflict resolver. |
 | Features | `1000` | Realtime, startup, scheduled, focus sync; realtime fast mode; asymmetric storage. |
 | Controls | `2000` | File-size, request-concurrency, request-interval limits. |
-| Miscellaneous | `3000` | Custom headers, mobile notices, offline behavior, task and deletion confirmations. |
+| Miscellaneous | `3000` | Custom headers, offline behavior, task and deletion confirmations. |
 | Development | `4000` | Record cleanup, log export, and module source pages. |
 
 Settings contributed by modules are included when the module loads and removed when it unloads. The settings tab refreshes after either event.

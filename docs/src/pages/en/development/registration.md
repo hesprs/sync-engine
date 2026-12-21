@@ -89,10 +89,16 @@ ctx.registerLocalRequestMiddleware(entry: LocalRequestMiddlewareEntry): () => bo
 
 ## Sync Trigger
 
-Register an entry that supplies sync options for a trigger name. See [sync: sync trigger](./sync#sync-trigger).
+Register an entry that runs a sync for a trigger name. See [sync: sync trigger](./sync#sync-trigger).
 
 ```ts
-type TriggerEntry = { priority: number; options?: () => SyncOptions };
+type ExecuteSync = (id: string, isCancelled: Ref<boolean>) => MaybePromise<SyncOutcome>;
+type TriggerEntry = {
+  priority: number;
+  execute: ExecuteSync;
+  automatic: boolean;
+  prettyName: () => string;
+};
 ```
 
 ```ts
@@ -134,6 +140,20 @@ ctx.registerCss(css: string): () => void;
 ```
 
 Injects CSS into the document. Returns a callback that removes the injected style element.
+
+## Global Lock
+
+Register a boolean `Ref` that marks the engine as busy while it is true. `isBusy` is true while any registered lock is true. Scheduler registers its `isSyncing` reference and Extensibility registers its `isUpdating` reference.
+
+```ts
+ctx.registerGlobalLock(locker: Ref<boolean>): () => void;
+```
+
+`requestUnlock(locker, fn)` waits until `isBusy` is false, sets `locker` to true, calls `fn`, and sets it back to false when `fn` finishes or throws.
+
+```ts
+ctx.requestUnlock(locker: Ref<boolean>, fn: () => MaybePromise<unknown>): Promise<void>;
+```
 
 ## Events
 

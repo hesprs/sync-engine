@@ -1,4 +1,4 @@
-import { C as Request, H as Fs, Q as WrappedFs, T as RequestResponse, Z as RootFs, at as RecordStat, c as TaskNames, ct as StatsMap, dt as Binary, et as FileStat, lt as StringKV, ot as RecordStatsMap, rt as MaybePromise, st as Stat, t as Decider, tt as FolderStat, w as RequestParam } from "./index-c1025126.spec.js";
+import { A as RequestResponse, O as Request, at as FileStat, ct as MaybePromise, dt as RecordStatsMap, ft as Stat, gt as Binary, k as RequestParam, mt as StringKV, nt as RootFs, ot as FolderStat, p as TaskNames, pt as StatsMap, q as Fs, rt as WrappedFs, t as Decider, ut as RecordStat } from "./index-49bf0af9.spec.js";
 declare function debugWrapper(original: Fs, log: (content: string) => void): WrappedFs;
 type FsCalls = {
   delete: Array<string>;

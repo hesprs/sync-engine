@@ -46,20 +46,19 @@ export default function App(props: {
 
 	const mergedModules = createMemo<Record<string, MergedMeta>>(() => {
 		const installedMeta = props.ctx.solidifiedModules;
-		const sourceMap = new Map<string, Array<AugmentedModuleMeta>>();
+		const sourceMap: Dict<Array<AugmentedModuleMeta>> = {};
 		for (const module of sourceModules()) {
-			let existing = sourceMap.get(module.id);
+			let existing = sourceMap[module.id];
 			if (!existing) {
 				existing = [];
-				sourceMap.set(module.id, existing);
+				sourceMap[module.id] = existing;
 			}
 			existing.push(module);
 		}
 		const result: Record<string, MergedMeta> = {};
-		const ids = new Set([...sourceMap.keys(), ...Object.keys(installedMeta)]);
-		for (const id of ids) {
+		for (const id of new Set([...Object.keys(sourceMap), ...Object.keys(installedMeta)])) {
 			const installed = installedMeta[id];
-			const sourceMapModules = sourceMap.get(id);
+			const sourceMapModules = sourceMap[id];
 			const upstream = sourceMapModules
 				? installed
 					? sourceMapModules.find(({ source }) => source === installed.source)

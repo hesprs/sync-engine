@@ -1,17 +1,15 @@
 import { NONE_STRATEGY, prepareGlobMatch } from '@/utils/glob-match';
-import untilFalse from '@/utils/until-false';
 import { ref } from 'synthkernel';
 import type { Dispatch, On } from './EventBus';
 import type { SyncStage } from './Observability';
-import type { SyncOptions, SyncTerminateReason } from './Sync';
+import type { TriggerEntry } from './Registrar';
+import type { SyncOutcome } from './Sync';
 import type { Events } from '@';
-import type { GlobStrategy, TogglableValue } from '@/types';
+import type { GlobStrategy, MaybePromise, TogglableValue } from '@/types';
 import type { App, EventRef, TAbstractFile } from 'obsidian';
 import type { Computed, Ref } from 'synthkernel';
 
-type SyncRequest = { trigger: string; resolve: (result: SyncTerminateReason) => void };
-
-const OFFLINE_ERROR = new Error('Device is offline.');
+type SyncRequest = { trigger: string; resolve: (result: SyncOutcome) => void };
 
 export default class Scheduler {
 	private readonly pendingRequests: Array<SyncRequest> = [];
@@ -26,20 +24,34 @@ export default class Scheduler {
 	constructor(
 		private readonly ctx: {
 			syncStage: Ref<SyncStage>;
-			executeSync: (trigger: string, options?: SyncOptions) => Promise<SyncTerminateReason>;
 			registerEvent: (ref: EventRef) => void;
-			reduceTriggers: (triggers: Array<string>) => { trigger: string; options?: SyncOptions };
+			reduceTriggers: (triggers: Array<string>) => TriggerEntry & { trigger: string };
 			app: App;
 			isBusy: Computed<boolean>;
 			dispatch: Dispatch<Events>;
 			on: On<Events>;
+			triggerRegistry: Map<string, TriggerEntry>;
+			registerGlobalLock: (locker: Ref<boolean>) => () => void;
+			requestUnlock: (locker: Ref<boolean>, fn: () => MaybePromise<unknown>) => Promise<void>;
 		},
-	) {
+	) {}
+
+	declare settings: {
+		startupSync: TogglableValue;
+		scheduledSync: TogglableValue;
+		realtimeSync: TogglableValue;
+		focusSync: TogglableValue;
+		syncStrategy: Array<GlobStrategy>;
+		avoidAutoSyncWhenOffline: boolean;
+	};
+
+	readonly start = () => {
+		const { app, registerEvent, on, registerGlobalLock } = this.ctx;
+		const { workspace, vault } = app;
+		const { scheduledSync, startupSync } = this.settings;
 		this.cleanupCallbacks.push(
-			ctx.on('pluginInitialized', () => {
-				const { app, registerEvent } = ctx;
-				const { workspace, vault } = app;
-				const { scheduledSync, startupSync } = this.settings;
+			registerGlobalLock(this.isSyncing),
+			on('pluginInitialized', () => {
 				workspace.onLayoutReady(() => {
 					registerEvent(vault.on('create', this.onChange));
 					registerEvent(vault.on('delete', this.onChange));
@@ -53,7 +65,7 @@ export default class Scheduler {
 				};
 				if (startupSync.enabled)
 					this.startupSyncTimer = window.setTimeout(() => {
-						void this.requestSync('startup').finally(schedule);
+						void Promise.resolve(this.requestSync('startup')).finally(schedule);
 					}, startupSync.value);
 				else schedule();
 				this.cleanupCallbacks.push(() => {
@@ -71,33 +83,19 @@ export default class Scheduler {
 				});
 			}),
 		);
-	}
-
-	declare settings: {
-		startupSync: TogglableValue;
-		scheduledSync: TogglableValue;
-		realtimeSync: TogglableValue;
-		focusSync: TogglableValue;
-		syncStrategy: Array<GlobStrategy>;
-		avoidAutoSyncWhenOffline: boolean;
 	};
 
-	private readonly requestSync = (trigger: string): Promise<SyncTerminateReason> => {
-		if (
-			!navigator.onLine &&
-			this.settings.avoidAutoSyncWhenOffline &&
-			trigger !== 'manual' &&
-			trigger !== 'nonInteractiveManual'
-		) {
-			this.ctx.dispatch(
-				'logGeneral',
-				`Skipped offline auto sync with trigger \`${trigger}\`.`,
-			);
-			return Promise.resolve({ error: OFFLINE_ERROR, result: 'failed' });
+	private readonly requestSync = (trigger: string): MaybePromise<SyncOutcome> => {
+		const { dispatch, triggerRegistry } = this.ctx;
+		const entry = triggerRegistry.get(trigger);
+		if (!entry) return new Error('Trigger not found!');
+		if (!navigator.onLine && this.settings.avoidAutoSyncWhenOffline && entry.automatic) {
+			dispatch('logGeneral', `Skipped offline auto sync with trigger \`${trigger}\`.`);
+			return new Error('Device is offline!');
 		}
 		return new Promise((resolve) => {
 			this.pendingRequests.push({ resolve, trigger });
-			void this.scheduleFlush();
+			this.scheduleFlush();
 		});
 	};
 
@@ -144,22 +142,26 @@ export default class Scheduler {
 		);
 	};
 
-	private readonly scheduleFlush = async () => {
+	private readonly scheduleFlush = () => {
 		if (this.pendingRequests.length === 0 || this.isScheduling) return;
 		this.isScheduling = true;
-		await untilFalse(this.ctx.isBusy, true);
-		void this.flush();
-		this.isScheduling = false;
+		void this.ctx.requestUnlock(this.isSyncing, () => {
+			this.isScheduling = false;
+			return this.flush();
+		});
 	};
 
 	private readonly flush = async () => {
-		const { executeSync, reduceTriggers } = this.ctx;
+		const { reduceTriggers, dispatch, on } = this.ctx;
 		const batch = this.pendingRequests.splice(0);
 		const triggers = batch.map(({ trigger }) => trigger);
-		const { trigger, options } = reduceTriggers(triggers);
-		this.isSyncing(true);
-		const result = await executeSync(trigger, options);
-		this.isSyncing(false);
+		const { trigger, execute } = reduceTriggers(triggers);
+		const id = crypto.randomUUID();
+		const isCancelled = ref(false);
+		const cleanup = on('syncCanceled', () => isCancelled(true));
+		dispatch('syncStarted', { id, isCancelled, trigger });
+		const result = await execute(id, isCancelled);
+		cleanup();
 		// The minimum gap of focus sync is measured from the end of any sync
 		this.lastSyncAt = Date.now();
 		for (const request of batch) request.resolve(result);
@@ -175,9 +177,6 @@ export default class Scheduler {
 	readonly dispose = () => {
 		this.cleanupCallbacks.splice(0).forEach((fn) => fn());
 		if (this.isSyncing()) this.ctx.dispatch('syncCanceled');
-		while (this.pendingRequests.length > 0) {
-			const request = this.pendingRequests.shift();
-			request?.resolve({ result: 'cancelled' });
-		}
+		while (this.pendingRequests.length > 0) this.pendingRequests.shift()?.resolve('cancelled');
 	};
 }

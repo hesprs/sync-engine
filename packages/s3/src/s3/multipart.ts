@@ -2,7 +2,7 @@ import { buildUrlWithQuery } from './url';
 import { getFileUid, rootValue, toMetaHeaders } from './utils';
 import { toBinary } from '@repo/shared/binary';
 import chunkedUpload from '@repo/shared/chunked-upload';
-import normalizeEtag from '@repo/shared/normalize-etag';
+import { normalizeEtag } from '@repo/shared/miscellaneous';
 import type { UrlStyle } from './sigv4';
 import type { Binary, Request, Stat, StringKV } from '@hesprs/sync-engine-sdk';
 
