@@ -25,8 +25,8 @@ export type SyncViewTranslations = {
 	justNow: string;
 	noSyncRuns: string;
 	selectAll: string;
+	startSync: string;
 	stopSync: string;
-	sync: string;
 	syncView: string;
 	xSelected: Snippet<number>;
 	xTimeAgo: Snippet<string>;

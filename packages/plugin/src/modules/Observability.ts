@@ -36,7 +36,7 @@ export default class Observability {
 
 	declare readonly settings: { exportLogsDirectory: string };
 	declare readonly i18n: {
-		sync: string;
+		startSync: string;
 		startNonInteractiveSync: string;
 		stopSync: string;
 		openSyncView: string;
@@ -137,8 +137,8 @@ export default class Observability {
 					void requestSync('manual');
 				},
 				icon: 'refresh-cw',
-				id: 'sync',
-				name: translate('sync'),
+				id: 'start-sync',
+				name: translate('startSync'),
 			},
 			{
 				checkCallback: (checking: boolean) => {
@@ -186,7 +186,7 @@ export default class Observability {
 
 	private readonly setupRibbon = () => {
 		const { translate, addRibbonIcon } = this.ctx;
-		const icon = addRibbonIcon('refresh-cw', translate('sync'), () => {
+		const icon = addRibbonIcon('refresh-cw', translate('startSync'), () => {
 			const { isSyncing, requestSync, openSyncView } = this.ctx;
 			if (isSyncing()) void openSyncView();
 			else void requestSync('manual');

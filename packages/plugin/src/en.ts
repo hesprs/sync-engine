@@ -304,13 +304,13 @@ const en: Translations = {
 	speed: 'Speed',
 	speedLabelDescription: 'Properly configuring this setting could improve sync speed.',
 	startNonInteractiveSync: 'Start non-interactive sync',
+	startSync: 'Start sync',
 	startupSync: 'Startup sync',
 	startupSyncDescription:
 		'Automatically trigger a sync at plugin startup after specified delay. Alter the delay in the field.',
 	startupSyncPlaceholder: 'Enter delay (e.g. 5s, 1min)',
 	stopSync: 'Stop sync',
 	succeeded: 'Succeeded',
-	sync: 'Sync',
 	syncStrategy: 'Sync strategy',
 	syncStrategyDescription:
 		'Use Glob rules to configure different synchronization strategies for different files, or exclude certain files and folders from syncing.',

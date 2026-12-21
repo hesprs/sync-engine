@@ -270,13 +270,13 @@ const zhTW: Translations = {
 	speed: '速度',
 	speedLabelDescription: '正確設定此選項可能會提升同步速度。',
 	startNonInteractiveSync: '啟動非互動式同步',
+	startSync: '開始同步',
 	startupSync: '啟動時同步',
 	startupSyncDescription:
 		'外掛程式啟動後，在經過指定的延遲時間自動觸發同步。請在欄位中修改延遲時間。',
 	startupSyncPlaceholder: '輸入延遲時間（例如 5s, 1min）',
 	stopSync: '停止同步',
 	succeeded: '成功',
-	sync: '同步',
 	syncStrategy: '同步策略',
 	syncStrategyDescription:
 		'使用 Glob 規則為不同的檔案設定不同的同步策略，或將某些檔案和資料夾排除在同步之外。',

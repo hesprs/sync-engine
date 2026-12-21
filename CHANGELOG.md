@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## Sync Engine v3.6.0 - 2026-12-21
+
+### Core
+
+- Replaced the sync progress & task confirmation modal with the new Sync overview in the right sidebar. It shows each run's trigger, duration, outcome, progress, and per-task results, and opens automatically for manual syncs.
+- Added state badges to the status bar and ribbon sync icons. The ribbon icon starts a sync when idle and opens the Sync overview while syncing; clicking the status bar icon or the mobile header action opens the Sync overview.
+- Replaced the mobile sync status notice with the mobile header action and removed the "Notice sync status on mobile" setting.
+- Optimized large file streaming upload performance on iOS and iPadOS.
+- Optimized the module management page rendering performance.
+- Raised the minimum required Obsidian version to 1.15.0.
+
+### Google Drive Module
+
+- Fixed listing a subfolder clearing the entire folder ID cache.
+- The account connection setting now keeps the title "Connect account" before and after authorization.
+
+### Dropbox Module
+
+- Optimized uploads and moves to skip explicit parent folder creation, since Dropbox creates missing parent folders automatically.
+- Fixed browser authorization failing to return to Obsidian on Linux when opening a Chromium-based browser that was not already running.
+- The account connection setting now keeps the title "Connect account" before and after authorization.
+
+### CLI Commands Module
+
+- Updated `sync-engine` command to report per-task results and the sync outcome; `dry-run` now returns the planned tasks without running the execution phase.
+
+### Contributors
+
+@alan16742, @hesprs
+
 ## Sync Engine v3.5.1 - 2026-12-05
 
 ### Core

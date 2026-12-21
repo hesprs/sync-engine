@@ -268,12 +268,12 @@ const zh: Translations = {
 	speed: '速度',
 	speedLabelDescription: '正确配置此设置可能会提高同步速度。',
 	startNonInteractiveSync: '开始静默同步',
+	startSync: '开始同步',
 	startupSync: '启动同步',
 	startupSyncDescription: '在插件启动后的指定延迟时间后自动触发同步。在输入框中修改延迟时间。',
 	startupSyncPlaceholder: '输入延迟（例如 5s, 1min）',
 	stopSync: '停止同步',
 	succeeded: '成功',
-	sync: '同步',
 	syncStrategy: '同步策略',
 	syncStrategyDescription:
 		'使用 Glob 规则为不同的文件配置不同的同步策略，或将某些文件和文件夹排除在同步之外。',

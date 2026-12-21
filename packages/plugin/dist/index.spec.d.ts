@@ -252,7 +252,7 @@ declare class Observability {
     exportLogsDirectory: string;
   };
   readonly i18n: {
-    sync: string;
+    startSync: string;
     startNonInteractiveSync: string;
     stopSync: string;
     openSyncView: string;
@@ -301,8 +301,8 @@ type SyncViewTranslations = {
   justNow: string;
   noSyncRuns: string;
   selectAll: string;
+  startSync: string;
   stopSync: string;
-  sync: string;
   syncView: string;
   xSelected: Snippet<number>;
   xTimeAgo: Snippet<string>;

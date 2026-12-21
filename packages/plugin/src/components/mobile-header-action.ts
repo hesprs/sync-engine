@@ -9,7 +9,7 @@ export default class MobileHeaderActions {
 	constructor(
 		private readonly app: App,
 		private readonly onClick: (e: MouseEvent) => void,
-		private readonly translate: (key: 'sync') => string,
+		private readonly translate: (key: 'openSyncView') => string,
 	) {}
 
 	readonly update = (icon: string): void => {
@@ -33,7 +33,7 @@ export default class MobileHeaderActions {
 		let entry = this.buttons.get(view);
 		if (entry?.icon === icon) return;
 		entry?.btn.remove();
-		const btn = view.addAction(icon, this.translate('sync'), this.onClick);
+		const btn = view.addAction(icon, this.translate('openSyncView'), this.onClick);
 		entry = { btn, icon };
 		this.buttons.set(view, entry);
 	}

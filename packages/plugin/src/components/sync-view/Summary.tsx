@@ -53,7 +53,7 @@ export default function Summary(props: {
 			<Show when={!busy() && !confirming()}>
 				<IconButton
 					icon="refresh-cw"
-					label={props.translate('sync')}
+					label={props.translate('startSync')}
 					onClick={props.onStartSync}
 				/>
 			</Show>

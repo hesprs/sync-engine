@@ -1,6 +1,5 @@
 import { createSignal, getOwner, onCleanup } from 'solid-js';
-import { createStore, produce, reconcile } from 'solid-js/store';
-import type { Store } from 'solid-js/store';
+import { createStore, produce } from 'solid-js/store';
 import type { Computed, Ref } from 'synthkernel';
 import type { StoreSync } from 'uni-kv';
 
@@ -15,13 +14,15 @@ export function solidifyStore<T>({
 	has,
 	size,
 	delete: del,
-}: StoreSync<T>): readonly [StoreSync<T>, Store<Record<string, T>>] {
+}: StoreSync<T>): readonly [StoreSync<T>, Record<string, T>] {
 	const [mirror, setMirror] = createStore<Record<string, T>>(Object.fromEntries(entries()));
 	return [
 		{
 			clear: () => {
 				clear();
-				setMirror(reconcile({}));
+				setMirror(
+					produce((draft) => Object.keys(draft).forEach((key) => delete draft[key])),
+				);
 			},
 			delete: (key) => {
 				del(key);
