@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Sync Engine v3.6.1 - 2026-12-22
+
+### Core
+
+- Restored the workaround for Obsidian unable to handle ranged file request on iOS and iPadOS, which fixes the large file upload failure on Apple devices.
+- Lowered the minimum required Obsidian version to 1.14.0.
+
 ## Sync Engine v3.6.0 - 2026-12-21
 
 ### Core
