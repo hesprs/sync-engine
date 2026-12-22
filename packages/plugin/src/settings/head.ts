@@ -198,9 +198,7 @@ export default function headSettings(
 											item.value.expr = value;
 											const normalized = normalizeGlob(value);
 											if (normalized) return normalized;
-											if (!item.valid) return;
 											item.valid = false;
-											save();
 										},
 										text,
 									});
@@ -218,7 +216,7 @@ export default function headSettings(
 						},
 						reorder: true,
 						rerenderSettingTab,
-						saveSettings,
+						saveItems: saveSettings,
 						translations: {
 							add: translate('addStrategy'),
 							empty: translate('noStrategyConfigured'),

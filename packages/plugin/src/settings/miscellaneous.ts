@@ -98,9 +98,7 @@ export default function miscellaneousSettings({
 												item.value.key = value;
 												const trimmed = value.trim();
 												if (trimmed) return trimmed;
-												if (!item.valid) return;
 												item.valid = false;
-												save();
 											},
 											text,
 										});
@@ -128,7 +126,7 @@ export default function miscellaneousSettings({
 										);
 								},
 								rerenderSettingTab,
-								saveSettings,
+								saveItems: saveSettings,
 								translations: {
 									add: translate('addHeader'),
 									empty: translate('noHeaderConfigured'),

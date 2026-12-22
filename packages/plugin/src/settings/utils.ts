@@ -133,7 +133,7 @@ export function editableList<T>({
 	memoryDB,
 	items,
 	identifier,
-	saveSettings,
+	saveItems,
 	defaultValue,
 	render,
 	translations: { add, empty, heading },
@@ -141,10 +141,10 @@ export function editableList<T>({
 	extraButtons,
 	reorder,
 }: {
-	memoryDB: MemoryDBDatabase<General>;
+	memoryDB: MemoryDBDatabase<General, General>;
 	items: Array<T>;
 	identifier: string;
-	saveSettings: (items: Array<T>) => MaybePromise<void>;
+	saveItems: (items: Array<T>) => MaybePromise<void>;
 	rerenderSettingTab: () => void;
 	defaultValue: T;
 	render: (
@@ -162,17 +162,19 @@ export function editableList<T>({
 	>;
 	reorder?: boolean;
 }): SettingDefinitionList {
-	const ephemeralStore: MemoryDBStore<Array<EphemeralEditableItem<General>>> = memoryDB.getStore(
-		'ephemeralEditableLists',
-	) as never;
-	const list: Array<EphemeralEditableItem<T>> =
-		ephemeralStore.get(identifier) ??
-		items.map((value) => ({ new: false, valid: true, value }));
+	const ephemeralStore = memoryDB.getStore('ephemeralEditableLists') as MemoryDBStore<
+		Array<EphemeralEditableItem<General>>
+	>;
+	let list: Array<EphemeralEditableItem<T>> | undefined = ephemeralStore.get(identifier);
+	if (!list) {
+		list = items.map((value) => ({ new: false, valid: true, value }));
+		ephemeralStore.set(identifier, list);
+	}
 	ephemeralStore.set(identifier, list);
 	const saveEdit = () => {
 		items.length = 0;
 		items.push(...list.filter(({ valid }) => valid).map(({ value }) => value));
-		void saveSettings(items);
+		void saveItems(items);
 	};
 	const listItems: Array<SettingGroupItem> = [];
 	const repopulateItems = () => {

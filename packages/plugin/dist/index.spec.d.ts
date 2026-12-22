@@ -462,11 +462,11 @@ export declare function validateOnType<T>({ text, parse, onSave, format, immedia
   onSave: (value: T) => void;
   immediate?: boolean;
 }): void;
-export declare function editableList<T>({ memoryDB, items, identifier, saveSettings, defaultValue, render, translations: { add, empty, heading }, rerenderSettingTab, extraButtons, reorder }: {
-  memoryDB: MemoryDBDatabase<General>;
+export declare function editableList<T>({ memoryDB, items, identifier, saveItems, defaultValue, render, translations: { add, empty, heading }, rerenderSettingTab, extraButtons, reorder }: {
+  memoryDB: MemoryDBDatabase<General, General>;
   items: Array<T>;
   identifier: string;
-  saveSettings: (items: Array<T>) => MaybePromise<void>;
+  saveItems: (items: Array<T>) => MaybePromise<void>;
   rerenderSettingTab: () => void;
   defaultValue: T;
   render: (setting: Setting$1, item: EphemeralEditableItem<T>, save: () => void) => void | (() => void);

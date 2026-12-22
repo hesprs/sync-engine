@@ -114,18 +114,15 @@ export default function developmentSettings(ctx: {
 								items: ctx.moduleSources(),
 								memoryDB,
 								render: (setting, item, save) => {
-									let urlValid = item.valid;
-									let pubValid = item.valid;
+									const valid = { pub: item.valid, url: item.valid };
 									const andValid = (
-										target: 'url' | 'pub',
+										target: keyof typeof valid,
 										value: boolean,
 									): undefined => {
-										if (target === 'pub') pubValid = value;
-										else urlValid = value;
-										const newValid = urlValid && pubValid;
-										if (item.valid === newValid && !newValid) return;
+										valid[target] = value;
+										const newValid = valid.url && valid.pub;
 										item.valid = newValid;
-										save();
+										if (newValid) save();
 									};
 									setting
 										.addText((text) => {
@@ -176,7 +173,7 @@ export default function developmentSettings(ctx: {
 								},
 								reorder: true,
 								rerenderSettingTab,
-								saveSettings: (items) => ctx.moduleSources(items),
+								saveItems: (items) => ctx.moduleSources(items),
 								translations: {
 									add: translate('addSource'),
 									empty: translate('noSourceConfigured'),
