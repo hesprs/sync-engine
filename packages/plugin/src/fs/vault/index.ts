@@ -47,8 +47,7 @@ export default class VaultFs implements RootFs {
 	}
 
 	async write(key: string, value: MaybePromise<Binary>, stat: FileStat): Promise<string> {
-		// https://github.com/hesprs/sync-engine/issues/178
-		// https://forum.obsidian.md/t/on-android-vault-create-intermittently-fails-to-write-file-content/102935
+		// https://forum.obsidian.md/t/android-newly-written-note-reads-back-as-0-bytes-for-minutes-to-hours-then-content-reappears-fuse-writeback-cache-staleness-on-sdcard/118378
 		value = await value;
 		let uid: string | undefined;
 		let trial = 0;
