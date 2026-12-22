@@ -172,16 +172,15 @@ export default class SyncEngine extends Plugin {
 		const { indexedDB, app } = this.context;
 		let save = false;
 		if (Array.isArray(moduleSources)) {
-			await indexedDB.setMeta(
-				`module-sources-${fnv1a(app.vault.getName())}`,
-				moduleSources
-					.map((source): ModuleSourceConfig | undefined =>
-						typeof source === 'string' && OFFICIAL_SOURCES.includes(source)
-							? { publicKey: OFFICIAL_SOURCE_PUBLIC_KEY, url: source }
-							: undefined,
-					)
-					.filter(Boolean),
-			);
+			const sources = moduleSources
+				.map((source): ModuleSourceConfig | undefined =>
+					typeof source === 'string' && OFFICIAL_SOURCES.includes(source)
+						? { publicKey: OFFICIAL_SOURCE_PUBLIC_KEY, url: source }
+						: undefined,
+				)
+				.filter(Boolean);
+			if (sources.length)
+				await indexedDB.setMeta(`module-sources-${fnv1a(app.vault.getName())}`, sources);
 			save = true;
 		}
 
