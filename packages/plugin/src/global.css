@@ -138,7 +138,7 @@ div.se-setting .setting-group .setting-items {
 }
 
 /* https://github.com/hesprs/sync-engine/issues/390 TODO: recheck when Obsidian 1.16 is formally dropped */
-.is-phone .view-content > div.se-flex-col > .nav-buttons-container {
+.is-phone .view-content > .se-flex-col > .nav-buttons-container {
 	position: unset;
 	margin-left: auto;
 	margin-right: auto;
