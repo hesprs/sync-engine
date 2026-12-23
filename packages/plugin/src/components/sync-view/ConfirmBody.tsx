@@ -79,7 +79,7 @@ function ConfirmRow(props: ConfirmRowProps): JSX.Element {
 					<>
 						<Icon
 							class="se-[--icon-size:12px] se-text-[--text-faint]"
-							name="arrow-left"
+							name="move-left"
 						/>
 						<span class="se-shrink-0 se-whitespace-nowrap se-text-[length:var(--font-ui-smaller)] se-text-[--text-faint]">
 							{oldKey().split('/').filter(Boolean).join(' / ')}
