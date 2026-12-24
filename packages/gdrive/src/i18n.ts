@@ -115,3 +115,31 @@ export const zh: GdriveTranslations = {
 		'将删除的文件移动至 Google Drive 回收站，而非永久删除。Drive 会在 30 天后自动清空回收站。',
 	waitingApproval: '等待批准中…',
 };
+
+export const ko: GdriveTranslations = {
+	authorizationFailed: (reason) => `인증 실패: ${reason}`,
+	baseDirectory: '기본 폴더',
+	baseDirectoryDescription:
+		'Google Drive에 이 보관함을 저장할 폴더를 설정하세요. 첫 동기화 때 자동으로 생성되므로 Drive에서 직접 만들지 마세요. 플러그인 외부에서 추가한 파일은 동기화되지 않습니다.',
+	baseDirectoryPlaceholder: 'my-vault/',
+	configureFirst: '먼저 OAuth 클라이언트 ID와 클라이언트 보안 비밀번호를 입력하세요.',
+	connect: '연결',
+	connectAccount: '계정 연결',
+	connectAccountDescription: '버튼을 눌러 Google Drive 계정에 연결하세요.',
+	connectSuccess: 'Google Drive 계정에 연결했습니다.',
+	copyAndOpenGoogle: '코드 복사 후 Google 열기',
+	deviceCodeInstruction: (url) =>
+		createFragment((frag) => {
+			frag.createEl('a', { attr: { href: url } }).createEl('code', { text: url });
+			frag.appendText(
+				'에 접속해 아래 코드를 입력하고 접근을 허용하세요. 기기에서 계속하라는 안내가 나오면 Obsidian으로 돌아오세요.',
+			);
+		}),
+	deviceCodeTitle: 'Google Drive 연결',
+	disconnect: '연결 해제',
+	gdrive: 'Google Drive',
+	useTrash: '휴지통으로 이동',
+	useTrashDescription:
+		'삭제한 파일을 Google Drive 휴지통으로 옮깁니다. 휴지통에 있는 파일은 30일 후 영구 삭제됩니다.',
+	waitingApproval: '승인 대기 중…',
+};

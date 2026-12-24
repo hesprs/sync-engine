@@ -115,3 +115,30 @@ export const zh: DropboxTranslations = {
 		'将删除的文件移动至 Dropbox 回收站，而非永久删除。Dropbox 会在 30 天后自动清空回收站。',
 	waitingApproval: '等待批准中…',
 };
+
+export const ko: DropboxTranslations = {
+	authorizationFailed: (reason) => `인증 실패: ${reason}`,
+	baseDirectory: '기본 폴더',
+	baseDirectoryDescription: 'Dropbox 앱 폴더 안에서 이 보관함을 저장할 폴더를 설정하세요.',
+	baseDirectoryPlaceholder: 'my-vault/',
+	connect: '연결',
+	connectAccount: '계정 연결',
+	connectAccountDescription:
+		'버튼을 눌러 Dropbox 계정에 연결하세요. 브라우저에서 접근을 허용하면 Obsidian이 자동으로 승인 결과를 확인합니다.',
+	connectInstruction: (url) =>
+		createFragment((frag) => {
+			frag.createEl('a', { attr: { href: url } }).createEl('code', {
+				text: OAUTH_AUTHORIZE_URL,
+			});
+			frag.appendText('에 접속해 브라우저에서 접근을 허용한 뒤 Obsidian으로 돌아오세요.');
+		}),
+	connectSuccess: 'Dropbox 계정에 연결했습니다.',
+	connectTitle: 'Dropbox 연결',
+	disconnect: '연결 해제',
+	dropbox: 'Dropbox',
+	openDropbox: 'Dropbox 열기',
+	useTrash: '휴지통으로 이동',
+	useTrashDescription:
+		'삭제한 파일을 Dropbox 휴지통으로 옮깁니다. 휴지통에 있는 파일은 30일 후 영구 삭제됩니다.',
+	waitingApproval: '승인 대기 중…',
+};

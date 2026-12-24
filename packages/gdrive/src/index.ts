@@ -2,7 +2,7 @@ import 'tsdown/client';
 import { bearerMiddleware, TokenManager } from '@/gdrive/auth';
 import checkConnection from '@/gdrive/check-connection';
 import GdriveFs from '@/gdrive/fs';
-import { en, ru, zh, zhTW } from '@/i18n';
+import { en, ko, ru, zh, zhTW } from '@/i18n';
 import gdriveSetting from '@/setting';
 import styles from '@/styles.css?inline';
 import { DEFAULT_SETTINGS, validation } from '@/validation';
@@ -46,6 +46,7 @@ export default class Gdrive {
 	) {
 		this.moduleSettings.baseDirectory ||= `${ctx.app.vault.getName().normalize('NFC')}/`;
 		ctx.registerI18n('en', en);
+		ctx.registerI18n('ko', ko);
 		ctx.registerI18n('zh', zh);
 		ctx.registerI18n('zh-TW', zhTW);
 		ctx.registerI18n('ru', ru);

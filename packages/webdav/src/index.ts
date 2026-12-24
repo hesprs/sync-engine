@@ -1,4 +1,4 @@
-import { en, ru, zh, zhTW } from '@/i18n';
+import { en, ko, ru, zh, zhTW } from '@/i18n';
 import webdavSetting from '@/setting';
 import { DEFAULT_SETTINGS, validation } from '@/validation';
 import authorizationMiddleware from '@/webdav/auth';
@@ -48,6 +48,7 @@ export default class Webdav {
 	) {
 		this.moduleSettings.baseDirectory ||= `${ctx.app.vault.getName().normalize('NFC')}/`;
 		ctx.registerI18n('en', en);
+		ctx.registerI18n('ko', ko);
 		ctx.registerI18n('zh', zh);
 		ctx.registerI18n('zh-TW', zhTW);
 		ctx.registerI18n('ru', ru);

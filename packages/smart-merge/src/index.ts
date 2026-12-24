@@ -1,4 +1,4 @@
-import { en, ru, zh, zhTW } from '@/i18n';
+import { en, ko, ru, zh, zhTW } from '@/i18n';
 import smartMergeResolver from '@/resolver';
 import smartMergeSetting from '@/setting';
 import { DEFAULT_SETTINGS, validation } from '@/validation';
@@ -42,6 +42,7 @@ export default class SmartMerge {
 		}>,
 	) {
 		ctx.registerI18n('en', en);
+		ctx.registerI18n('ko', ko);
 		ctx.registerI18n('zh', zh);
 		ctx.registerI18n('zh-TW', zhTW);
 		ctx.registerI18n('ru', ru);
