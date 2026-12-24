@@ -5,9 +5,9 @@
 	"license": "MIT",
 	"type": "module",
 	"exports": {
-		"./obsidian-mock": {
-			"default": "./test/obsidian-mock.spec.ts",
-			"types": "./test/obsidian-mock.spec.ts"
+		"./mocks": {
+			"default": "./test/mocks.spec.ts",
+			"types": "./test/mocks.spec.ts"
 		},
 		"./*": {
 			"default": "./src/*.ts",

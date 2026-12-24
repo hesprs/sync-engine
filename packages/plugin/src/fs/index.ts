@@ -8,6 +8,7 @@ export { default as retryMiddleware } from './middlewares/retry';
 export { default as customHeadersMiddleware } from './middlewares/custom-headers';
 export { default as VaultFs } from './vault';
 export type { VaultRequest } from './vault/request';
+export { default as createRangeReadStream } from './vault/read-stream';
 export { default as createVaultRequest } from './vault/request';
 export { default as hierarchicalOptimizer } from './hierarchical-optimizer';
 export type { MemoryControlSharedState } from './wrappers/memory-control';

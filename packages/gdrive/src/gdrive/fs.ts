@@ -10,12 +10,11 @@ import {
 	toStat,
 } from './api';
 import { guessMimeType, resumableUpload, singleUpload } from './upload';
-import { chunkSize, concurrency } from '@hesprs/sync-engine-sdk';
+import { chunkSize, concurrency, createRangeReadStream } from '@hesprs/sync-engine-sdk/runtime';
 import { toBinary } from '@repo/shared/binary';
 import { getStatus } from '@repo/shared/error';
 import { parseTimestamp } from '@repo/shared/miscellaneous';
 import { basename, dirname, isFolder } from '@repo/shared/path';
-import createRangeReadStream from '@repo/shared/read-stream';
 import type { DriveFile, DriveFileList } from './api';
 import type {
 	Binary,

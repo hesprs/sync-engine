@@ -172,6 +172,6 @@
 			}
 		}
 	],
-	"ignorePatterns": ["**/node_modules/**", "**/dist/**", "*.js"],
+	"ignorePatterns": ["**/node_modules/**", "**/dist/**", "*.js", "*.d.ts"],
 	"options": { "typeAware": true, "typeCheck": true }
 }

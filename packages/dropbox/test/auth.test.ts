@@ -7,7 +7,7 @@ import {
 	TokenManager,
 } from '@/dropbox/auth';
 import { testKit } from '@hesprs/sync-engine-sdk/dev';
-import ObsidianMock from '@repo/shared/obsidian-mock';
+import obsidian from '@repo/shared/mocks';
 import { expect, mock, test } from 'bun:test';
 import type { RequestParam, StringKV } from '@hesprs/sync-engine-sdk';
 import type { ObsidianProtocolData, SecretStorage } from 'obsidian';
@@ -19,7 +19,7 @@ const requests: Array<RequestParam & { url: string }> = [];
 let responses: Array<HttpResponse> = [];
 
 void mock.module('obsidian', () => ({
-	...ObsidianMock,
+	...obsidian,
 	requestUrl: (params: RequestParam & { url: string }) => {
 		requests.push(params);
 		const response = responses.shift();

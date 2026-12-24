@@ -5,7 +5,7 @@ import {
 	TokenManager,
 } from '@/gdrive/auth';
 import { testKit } from '@hesprs/sync-engine-sdk/dev';
-import ObsidianMock from '@repo/shared/obsidian-mock';
+import obsidian from '@repo/shared/mocks';
 import { expect, mock, test } from 'bun:test';
 import type { RequestParam } from '@hesprs/sync-engine-sdk';
 import type { SecretStorage } from 'obsidian';
@@ -17,7 +17,7 @@ const requests: Array<RequestParam> = [];
 let responses: Array<HttpResponse> = [];
 
 void mock.module('obsidian', () => ({
-	...ObsidianMock,
+	...obsidian,
 	requestUrl: (params: RequestParam) => {
 		requests.push(params);
 		const response = responses.shift();

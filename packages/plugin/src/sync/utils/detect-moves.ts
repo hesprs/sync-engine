@@ -10,7 +10,7 @@ import type {
 	RemoveLocal,
 	RemoveRemote,
 	Upload,
-} from '@/sdk';
+} from '@/sync';
 import type { RecordStatsMap, Stat } from '@/types';
 
 type MoveSide = 'local' | 'remote';

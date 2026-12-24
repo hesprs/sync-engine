@@ -75,7 +75,7 @@
     },
     "packages/plugin": {
       "name": "@hesprs/sync-engine-sdk",
-      "version": "3.5.1",
+      "version": "3.6.1",
       "dependencies": {
         "@obsidian-typings/obsidian-public-latest": "catalog:",
         "obsidian": "catalog:",

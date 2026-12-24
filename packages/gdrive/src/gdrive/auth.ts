@@ -6,8 +6,8 @@ import {
 	OAUTH_TOKEN_URL,
 	TOKEN_REVOKE_URL,
 } from './api';
+import { unveil } from '@repo/shared/build';
 import { getStatus } from '@repo/shared/error';
-import { unveil } from '@repo/shared/obfuscation';
 import { Platform, requestUrl, SecretStorage } from 'obsidian';
 import type { Request, StringKV } from '@hesprs/sync-engine-sdk';
 

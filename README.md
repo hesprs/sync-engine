@@ -152,7 +152,7 @@ Below is a list of planned features and improvements, the faster this plugin is 
 - [x] v3.1: Migrate settings to Obsidian v1.13 API
 - [x] v3.2: Granular sync strategy selection / exclusion inclusion rule refactor based on ordered glob match rules.
 - [x] v3.3: Metadata syncing.
-- [ ] v3.6: Sync UI overhaul.
+- [x] v3.6: Sync UI overhaul.
 
 Sync Engine has a [wishlist of features](https://github.com/hesprs/sync-engine/issues/214), you can react with **thumbs up** 👍 on feature comments you would like to have. And the features with more votes will have higher priority.
 

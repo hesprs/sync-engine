@@ -6,19 +6,7 @@ export function digOriginal(wrapped: Fs) {
 	while ('original' in original) original = original.original;
 	return original;
 }
-export { default as setNeedMigration } from '@/components/MigrationModal';
 export { default as prefixWrapper } from './prefix';
-export {
-	pipe,
-	readWithSize,
-	writeWithSize,
-	chunkSize,
-	concurrency,
-	streamThreshold,
-	REGRET_ERROR_MESSAGE,
-} from '@/utils/pipe';
-export { request, OS } from '@/utils/native';
-export { settingEntry, validateOnType, editableList } from '@/settings/utils';
 
 export type {
 	Translate,
@@ -51,6 +39,7 @@ export type {
 	MaybePromise,
 	Binary,
 	StringKV,
+	General,
 } from '@/types';
 export type {
 	ConflictResolver,
@@ -64,18 +53,7 @@ export type {
 	FailedTaskResult,
 	SucceededTaskResult,
 	CancelledTaskResult,
-	RemoveLocal,
-	RemoveRecord,
-	RemoveRemote,
-	AddRecord,
-	Download,
-	Upload,
 	DeciderInput,
-	ResolveConflict,
-	CreateLocalDir,
-	CreateRemoteDir,
-	MoveLocal,
-	MoveRemote,
 } from '@/sync';
 export type {
 	DeciderEntry,

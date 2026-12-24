@@ -1,7 +1,7 @@
 import { checkConnection } from '@/webdav/check-connection';
 import WebdavFs from '@/webdav/fs';
-import { chunkSize } from '@hesprs/sync-engine-sdk';
 import { testKit } from '@hesprs/sync-engine-sdk/dev';
+import { chunkSize } from '@hesprs/sync-engine-sdk/runtime';
 import { beforeEach, expect, mock, test } from 'bun:test';
 import type { WebdavFsOptions } from '@/webdav/fs';
 import type {
