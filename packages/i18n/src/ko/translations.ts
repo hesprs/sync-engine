@@ -74,7 +74,7 @@ const ko: Translations = {
 		'자동 동기화로 로컬 파일이 삭제될 경우 예정된 작업을 확인한 뒤 실행합니다.',
 	confirmTasksInSync: '수동 동기화 시 작업 확인',
 	confirmTasksInSyncDescription:
-		'수동 동기화와 여러 첨부 파일 복원 전에 작업을 선택합니다. 첨부 파일 공개 업로드와 삭제는 항상 대상을 확인합니다.',
+		'수동으로 실행한 동기화에서 대기 중인 작업을 표시하고 확인 후 실행합니다.',
 	conflictResolveStrategy: '충돌 해결 전략',
 	conflictResolveStrategyDescription:
 		'마지막 동기화 이후 로컬 파일과 원격 파일이 모두 변경되었을 때 충돌을 해결할 방법을 선택하세요. 모듈에서 더 많은 전략을 사용할 수 있습니다.',
