@@ -80,7 +80,7 @@ The first `1000` identifies the group. The child `1000` and `6037` keys order se
 Use the SDK `settingEntry()` helper when defining a parent and its children together. It attaches the child tree to the parent callback. The parent receives the complete node after all extensions have been merged:
 
 ```ts
-import { settingEntry } from '@hesprs/sync-engine-sdk';
+import { settingEntry } from '@hesprs/sync-engine-sdk/runtime';
 import type { CallableOrObjectTree, Context } from '@hesprs/sync-engine-sdk';
 import type { SettingGroupItem } from 'obsidian';
 
@@ -197,7 +197,7 @@ Use a custom `LabelDefinition` when a setting needs a module-specific explanatio
 `validateOnType()` attaches live validation to a setting text input. It parses the value on every change, flags invalid input with a warning style, and saves only the parsed value when the input loses focus:
 
 ```ts
-import { validateOnType } from '@hesprs/sync-engine-sdk';
+import { validateOnType } from '@hesprs/sync-engine-sdk/runtime';
 
 setting.addText((text) => {
   text.setValue(settings.name);
@@ -219,7 +219,7 @@ setting.addText((text) => {
 `editableList()` produces an Obsidian `list` setting definition for repeated editable entries, such as module sources or custom headers. Draft edits live in an ephemeral store so they survive setting tab rerenders, and only valid items are written back to settings on save:
 
 ```ts
-import { editableList } from '@hesprs/sync-engine-sdk';
+import { editableList } from '@hesprs/sync-engine-sdk/runtime';
 
 {
   1000: () =>
@@ -293,7 +293,7 @@ Register translations before settings or other UI that uses them. `registerI18n(
 Use `setNeedMigration()` when changing a toggle can make existing records or remote files incompatible with the new setting. The helper opens a confirmation dialog when the change requires a manual migration.
 
 ```ts
-import { setNeedMigration } from '@hesprs/sync-engine-sdk';
+import { setNeedMigration } from '@hesprs/sync-engine-sdk/runtime';
 
 setNeedMigration(ctx, {
   toggle,

@@ -1,5 +1,5 @@
-import { OAUTH_AUTHORIZE_URL } from './dropbox/api';
-import type { DropboxTranslations } from './setting';
+import { OAUTH_AUTHORIZE_URL } from '@/dropbox/api';
+import type { DropboxTranslations } from '@/setting';
 
 export const en: DropboxTranslations = {
 	authorizationFailed: (reason) => `Authorization failed: ${reason}`,

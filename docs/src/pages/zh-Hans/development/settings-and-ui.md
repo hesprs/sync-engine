@@ -80,7 +80,7 @@ Sync Engine 从最小的数字键到最大的键遍历这个对象，把回调�
 同时定义父项和子项时，使用 SDK 的 `settingEntry()` 辅助函数。它把子树挂到父回调上。父项在所有扩展合并完成后接收完整的节点：
 
 ```ts
-import { settingEntry } from '@hesprs/sync-engine-sdk';
+import { settingEntry } from '@hesprs/sync-engine-sdk/runtime';
 import type { CallableOrObjectTree, Context } from '@hesprs/sync-engine-sdk';
 import type { SettingGroupItem } from 'obsidian';
 
@@ -197,7 +197,7 @@ Sync Engine 当前提供这些标签：
 `validateOnType()` 给设置的文本输入附加实时校验。它每次变更都解析值，用警告样式标记无效输入，并只在输入失去焦点时保存解析后的值：
 
 ```ts
-import { validateOnType } from '@hesprs/sync-engine-sdk';
+import { validateOnType } from '@hesprs/sync-engine-sdk/runtime';
 
 setting.addText((text) => {
   text.setValue(settings.name);
@@ -219,7 +219,7 @@ setting.addText((text) => {
 `editableList()` 为可重复编辑的条目生成 Obsidian 的 `list` 设置定义，例如模块源或自定义请求头。草稿编辑保存在一个临时存储里，因此能在设置页重渲染后保留，只有有效条目会在保存时写回设置：
 
 ```ts
-import { editableList } from '@hesprs/sync-engine-sdk';
+import { editableList } from '@hesprs/sync-engine-sdk/runtime';
 
 {
   1000: () =>
@@ -293,7 +293,7 @@ const summary = translate('files', { succeeded: 3, failed: 0 });
 更改一个开关可能导致已有记录或远端文件与新设置不兼容时，使用 `setNeedMigration()`。当变更需要手动迁移时，这个辅助函数会打开确认对话框。
 
 ```ts
-import { setNeedMigration } from '@hesprs/sync-engine-sdk';
+import { setNeedMigration } from '@hesprs/sync-engine-sdk/runtime';
 
 setNeedMigration(ctx, {
   toggle,

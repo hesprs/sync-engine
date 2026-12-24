@@ -8,6 +8,11 @@
 | --- | --- |
 | `digOriginal` | Unwraps nested wrappers to root filesystem. See [file system](./file-system#digoriginal). |
 | `prefixWrapper` | Exposes a prefixed directory as an `Fs` root. See [file system](./file-system#prefixwrapper). |
+
+### `/runtime` runtime exports
+
+| Export | Description |
+| --- | --- |
 | `setNeedMigration` | Adds migration confirmation behavior to a setting toggle; see [Settings and UI](./settings-and-ui#migration-aware-toggles). |
 | `pipe` | Transfer a file between two filesystems with auto-streaming. See [sync](./sync#pipe). |
 | `readWithSize` | Read a file with auto-streaming by size threshold. See [sync](./sync#readwithsize). |
@@ -16,11 +21,20 @@
 | `settingEntry` | Combines a parent setting definition with nested setting definitions. See [Settings and UI](./settings-and-ui#nested-setting-registration). |
 | `validateOnType` | Attaches reactive validation to a setting text input. See [Settings and UI](./settings-and-ui#reactive-input-validation). |
 | `editableList` | Generates an editable list setting definition backed by an ephemeral draft store. See [Settings and UI](./settings-and-ui#editable-lists). |
+| `normalizeGlob` | Normalizes a glob rule expression; returns `undefined` when invalid. |
+| `prepareGlobMatch` | Compiles ordered glob strategy rules into a path matcher. |
 | `request` | Base native HTTP request function with a memory-efficient binary body encoder. See [request](./request#request). |
 | `OS` | Platform flags for the current device: `iOS`, `iPadOS`, `Android`, `Android Tablet`, `Linux`, `macOS`, `Windows`. |
 | `chunkSize` | Device-adaptive streaming chunk size in bytes. See [sync](./sync#transfer-utilities). |
 | `concurrency` | Device-adaptive number of concurrent stream chunks. See [sync](./sync#transfer-utilities). |
 | `streamThreshold` | Device-adaptive size threshold in bytes above which transfers stream. See [sync](./sync#transfer-utilities). |
+| `BaseTask` | Base class for sync task implementations. |
+| `AddRecord`, `RemoveRecord`, `CreateLocalDir`, `CreateRemoteDir`, `Download`, `MoveLocal`, `MoveRemote`, `RemoveLocal`, `RemoveRemote`, `ResolveConflict`, `Upload` | Sync task classes. See [sync](./sync#task-types). |
+| `VaultFs` | Local filesystem backed by the Obsidian vault. |
+| `createVaultRequest` | Creates the local vault request function for an app. See [request](./request#request). |
+| `createRangeReadStream` | Creates a ranged `ReadableStream` with bounded concurrency. |
+| `constructSyncIcon` | Renders or updates the sync status icon in a container. |
+| `constructTaskIcon` | Renders a task icon in a container. |
 
 ### `/dev` runtime exports
 
@@ -34,7 +48,7 @@
 
 | Export | Description |
 | --- | --- |
-| `syncEngineModule` | Tsdown plugin bridging `obsidian` imports and embedding module metadata as magic bytes. See [writing a module](./develop-a-module#tsdown-plugin). |
+| `syncEngineModule` | Tsdown plugin bridging `obsidian` and `@hesprs/sync-engine-sdk/runtime` imports and embedding module metadata as magic bytes. See [writing a module](./develop-a-module#tsdown-plugin). |
 
 ### Root type exports
 
@@ -45,13 +59,13 @@
 | Core data | `Binary`, `MaybePromise`, `StringKV`, `Progress`, `FileStat`, `FolderStat`, `Stat`, `StatsMap`, `RecordStat`, `RecordStatsMap`, `GlobStrategy` |
 | Filesystem | `RootFs`, `WrappedFs`, `Fs`, `WriteAtom`, `DeleteAtom`, `MoveAtom`, `MkdirAtom`, `InputAtom`, `CustomAtom`, `OutputAtom`, `ListOptions`, `ListReporter`, `OptimizerInput`, `OptimizerOutput`, `BatchOptimizer` |
 | Registration | `FsWrapperEntry`, `RemoteFsEntry`, `RemoteRequestMiddlewareEntry`, `LocalRequestMiddlewareEntry`, `TriggerEntry`, `DeciderEntry`, `OptimizerEntry`, `SettingEntry`, `CallableOrObjectTree`, `LabelDefinition`, `ConflictResolverEntry`, `ExecuteSync`, `Request` |
-| Sync | `TaskNames`, `Task`, `AddRecord`, `RemoveRecord`, `Download`, `Upload`, `CreateLocalDir`, `CreateRemoteDir`, `RemoveLocal`, `RemoveRemote`, `MoveLocal`, `MoveRemote`, `ResolveConflict`, `TaskFactory`, `DeciderInput`, `Decider`, `TaskInfo`, `TaskResult`, `FailedTaskResult`, `SucceededTaskResult`, `CancelledTaskResult`, `RemoteLister`, `PlanningOptions`, `PlanningOutcome`, `ExecutionOutcome`, `SyncOutcome`, `PlanningInternalEvents`, `ExecutionInternalEvents`, `ConflictResolver`, `ConflictResolverPayload`, `SyncStats` |
+| Sync | `TaskNames`, `Task`, `TaskFactory`, `DeciderInput`, `Decider`, `TaskInfo`, `TaskResult`, `FailedTaskResult`, `SucceededTaskResult`, `CancelledTaskResult`, `RemoteLister`, `PlanningOptions`, `PlanningOutcome`, `ExecutionOutcome`, `SyncOutcome`, `PlanningInternalEvents`, `ExecutionInternalEvents`, `ConflictResolver`, `ConflictResolverPayload`, `SyncStats` |
 | Storage | `RecordStore`, `IndexedDBStore`, `IndexedDBDatabase`, `MemoryDBStore`, `MemoryDBDatabase`, `StoreSync`, `StoreOperation` |
 | Modules | `ModuleMeta`, `AugmentedModuleMeta`, `ModuleSource`, `ModuleSourceConfig`, `ModuleCtor` |
 | Request | `VaultRequest`, `RequestParam`, `RequestResponse` (the response type returned by `Request`) |
 | Internationalization | `ObsidianLanguageCode`, `Fragment`, `Snippet`, `TranslationResource`, `Translate` |
 | Reactivity | `Computed`, `Ref`, `Hook` |
-| Other | `FnVar` |
+| Other | `FnVar`, `General` |
 
 Internal supporting types can appear in exported signatures but are not standalone root exports. They include `TogglableValue`, `GlobMatchResult`, `Infras`, `BaseTaskOptions`, `GenericOptions`, `WithRemoteFileStat`, `WithLocalFileStat`, `WithRemoteFolderStat`, `WithLocalFolderStat`, `WithLocalStat`, `WithRemoteStat`, `WithBothStats`, `WithBothFileStats`, `WithNewKey`, `TaskOptionsMap`, `ConfirmReturn`, and `CustomHeader`.
 

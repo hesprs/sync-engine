@@ -60,7 +60,7 @@ export default defineConfig({
 });
 ```
 
-这份配置让 Tsdown 输出单个压缩的 JavaScript 文件，Sync Engine 核心可以直接加载它。`syncEngineModule` 插件负责桥接 Obsidian API 导入，还可以把模块元数据嵌入为 magic bytes，见 [Tsdown 插件](#tsdown-插件)。`platform: 'browser'` 面向在 Obsidian 渲染器中加载模块的浏览器运行时。
+这份配置让 Tsdown 输出单个压缩的 JavaScript 文件，Sync Engine 核心可以直接加载它。`syncEngineModule` 插件负责桥接 Obsidian API 与 SDK 运行时导入，还可以把模块元数据嵌入为 magic bytes，见 [Tsdown 插件](#tsdown-插件)。`platform: 'browser'` 面向在 Obsidian 渲染器中加载模块的浏览器运行时。
 
 最后在 `package.json` 中添加以下命令：
 
@@ -81,6 +81,17 @@ import { Notice, Setting } from 'obsidian';
 
 // Compiled to:
 const { Notice, Setting } = window.syncEngineApiBridge;
+```
+
+### SDK 运行时桥接
+
+它还把输出中所有形式的 `@hesprs/sync-engine-sdk/runtime` 导入重写为插件的运行时导出，让模块与插件使用同一份辅助函数实例：
+
+```TypeScript
+import { pipe, settingEntry } from '@hesprs/sync-engine-sdk/runtime';
+
+// Compiled to:
+const { pipe, settingEntry } = window.syncEngineRuntimeExports;
 ```
 
 ### Magic bytes
@@ -158,6 +169,7 @@ export default class MyModule {
 - 模块可以使用 Node.js 和浏览器 API，但如果需要移动端兼容，请避免使用 Node.js API。
 - 所有 UI 文本使用 **Sentence case**，这是 Obsidian 的标准。
 - 通过 `obsidian` 导入直接访问 **Obsidian API**（`syncEngineModule` 会优雅地桥接它）。
+- 从 `@hesprs/sync-engine-sdk/runtime` 导入运行时辅助函数，让模块与插件共享同一份运行时值（`syncEngineModule` 会桥接这些导入）。
 - 先注册 i18n 资源，让后续注册可以使用它们。
 - 卸载时注销所有注册过的能力。
 

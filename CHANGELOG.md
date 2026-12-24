@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## Sync Engine v3.6.2 - 2026-12-24
+
+### Core
+
+- Fixed sync overview action buttons being partially covered by native UI on phones.
+- Developer: Created new `@hesprs/sync-engine-sdk/runtime` SDK entrypoint exporting more internal classes and utilities. Contents are bridged in runtime instead of bundled statically.
+
+### WebDAV Module
+
+- File metadata updates after directory creation and chunked uploads now run in the background, so a failed `PROPPATCH` no longer fails the operation.
+
+### I18n Korean Module
+
+- Initial release of the Korean UI language pack.
+
+### All Modules
+
+- Added Korean translations to official modules.
+
+### Contributors
+
+@bmcyver, @hesprs
+
 ## Sync Engine v3.6.1 - 2026-12-22
 
 ### Core

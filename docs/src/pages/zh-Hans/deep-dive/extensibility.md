@@ -142,7 +142,7 @@ type AugmentedModuleMeta = ModuleMeta & { enabled: boolean; source: string; icon
 
 ## 运行时权限
 
-模块接收合并后的 Sync Engine Context。Context 包含活跃的 Obsidian `app` 对象和模块 API。插件还通过 `syncEngineApiBridge` 暴露完整的导入版 Obsidian 命名空间；SDK 构建把模块从 `obsidian` 的导入重写为这个桥。
+模块接收合并后的 Sync Engine Context。Context 包含活跃的 Obsidian `app` 对象和模块 API。插件还通过 `syncEngineApiBridge` 暴露完整的导入版 Obsidian 命名空间，并通过 `syncEngineRuntimeExports` 暴露 SDK 运行时导出；SDK 构建把模块从 `obsidian` 和 `@hesprs/sync-engine-sdk/runtime` 的导入重写为这两个桥。
 
 已注册的模块 API 包括：
 

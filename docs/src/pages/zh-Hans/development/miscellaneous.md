@@ -4,10 +4,15 @@
 
 ### 根运行时导出
 
+| 导出            | 说明                                                                          |
+| --------------- | ----------------------------------------------------------------------------- |
+| `digOriginal`   | 解开嵌套包装器直到根文件系统。见[文件系统](./file-system#digoriginal)。       |
+| `prefixWrapper` | 把一个带前缀的目录暴露为 `Fs` 根。见[文件系统](./file-system#prefixwrapper)。 |
+
+### `/runtime` 运行时导出
+
 | 导出 | 说明 |
 | --- | --- |
-| `digOriginal` | 解开嵌套包装器直到根文件系统。见[文件系统](./file-system#digoriginal)。 |
-| `prefixWrapper` | 把一个带前缀的目录暴露为 `Fs` 根。见[文件系统](./file-system#prefixwrapper)。 |
 | `setNeedMigration` | 给设置开关添加迁移确认行为；见[设置与界面](./settings-and-ui#感知迁移的开关)。 |
 | `pipe` | 在两个文件系统之间传输文件，自动流式传输。见[同步](./sync#pipe)。 |
 | `readWithSize` | 按大小阈值自动流式读取文件。见[同步](./sync#readwithsize)。 |
@@ -16,11 +21,20 @@
 | `settingEntry` | 把父设置定义与嵌套设置定义组合起来。见[设置与界面](./settings-and-ui#嵌套设置注册)。 |
 | `validateOnType` | 给设置文本输入附加响应式校验。见[设置与界面](./settings-and-ui#响应式输入校验)。 |
 | `editableList` | 生成由临时草稿存储支持的可编辑列表设置定义。见[设置与界面](./settings-and-ui#可编辑列表)。 |
+| `normalizeGlob` | 规范化 glob 规则表达式，无效时返回 `undefined`。 |
+| `prepareGlobMatch` | 把有序的 glob 策略规则编译为路径匹配函数。 |
 | `request` | 基础原生 HTTP 请求函数，带内存高效的二进制 body 编码器。见[请求](./request#request)。 |
 | `OS` | 当前设备的平台标志：`iOS`、`iPadOS`、`Android`、`Android Tablet`、`Linux`、`macOS`、`Windows`。 |
 | `chunkSize` | 设备自适应的流式分块大小（字节）。见[同步](./sync#传输工具)。 |
 | `concurrency` | 设备自适应的并发流式分块数。见[同步](./sync#传输工具)。 |
 | `streamThreshold` | 设备自适应的大小阈值（字节），超过该值的传输走流式。见[同步](./sync#传输工具)。 |
+| `BaseTask` | 同步任务实现的基类。 |
+| `AddRecord`、`RemoveRecord`、`CreateLocalDir`、`CreateRemoteDir`、`Download`、`MoveLocal`、`MoveRemote`、`RemoveLocal`、`RemoveRemote`、`ResolveConflict`、`Upload` | 同步任务类。见[同步](./sync#任务类型)。 |
+| `VaultFs` | 基于 Obsidian 仓库的本地文件系统。 |
+| `createVaultRequest` | 为 app 创建本地仓库请求函数。见[请求](./request#request)。 |
+| `createRangeReadStream` | 创建带并发上限的范围读取 `ReadableStream`。 |
+| `constructSyncIcon` | 在容器中渲染或更新同步状态图标。 |
+| `constructTaskIcon` | 在容器中渲染任务图标。 |
 
 ### `/dev` 运行时导出
 
@@ -34,7 +48,7 @@
 
 | 导出 | 说明 |
 | --- | --- |
-| `syncEngineModule` | Tsdown 插件，桥接 `obsidian` 导入并把模块元数据嵌入为 magic bytes。见[编写一个模块](./develop-a-module#tsdown-插件)。 |
+| `syncEngineModule` | Tsdown 插件，桥接 `obsidian` 和 `@hesprs/sync-engine-sdk/runtime` 导入并把模块元数据嵌入为 magic bytes。见[编写一个模块](./develop-a-module#tsdown-插件)。 |
 
 ### 根类型导出
 
@@ -45,13 +59,13 @@
 | 核心数据 | `Binary`、`MaybePromise`、`StringKV`、`Progress`、`FileStat`、`FolderStat`、`Stat`、`StatsMap`、`RecordStat`、`RecordStatsMap`、`GlobStrategy` |
 | 文件系统 | `RootFs`、`WrappedFs`、`Fs`、`WriteAtom`、`DeleteAtom`、`MoveAtom`、`MkdirAtom`、`InputAtom`、`CustomAtom`、`OutputAtom`、`ListOptions`、`ListReporter`、`OptimizerInput`、`OptimizerOutput`、`BatchOptimizer` |
 | 注册 | `FsWrapperEntry`、`RemoteFsEntry`、`RemoteRequestMiddlewareEntry`、`LocalRequestMiddlewareEntry`、`TriggerEntry`、`DeciderEntry`、`OptimizerEntry`、`SettingEntry`、`CallableOrObjectTree`、`LabelDefinition`、`ConflictResolverEntry`、`ExecuteSync`、`Request` |
-| 同步 | `TaskNames`、`Task`、`AddRecord`、`RemoveRecord`、`Download`、`Upload`、`CreateLocalDir`、`CreateRemoteDir`、`RemoveLocal`、`RemoveRemote`、`MoveLocal`、`MoveRemote`、`ResolveConflict`、`TaskFactory`、`DeciderInput`、`Decider`、`TaskInfo`、`TaskResult`、`FailedTaskResult`、`SucceededTaskResult`、`CancelledTaskResult`、`RemoteLister`、`PlanningOptions`、`PlanningOutcome`、`ExecutionOutcome`、`SyncOutcome`、`PlanningInternalEvents`、`ExecutionInternalEvents`、`ConflictResolver`、`ConflictResolverPayload`、`SyncStats` |
+| 同步 | `TaskNames`、`Task`、`TaskFactory`、`DeciderInput`、`Decider`、`TaskInfo`、`TaskResult`、`FailedTaskResult`、`SucceededTaskResult`、`CancelledTaskResult`、`RemoteLister`、`PlanningOptions`、`PlanningOutcome`、`ExecutionOutcome`、`SyncOutcome`、`PlanningInternalEvents`、`ExecutionInternalEvents`、`ConflictResolver`、`ConflictResolverPayload`、`SyncStats` |
 | 存储 | `RecordStore`、`IndexedDBStore`、`IndexedDBDatabase`、`MemoryDBStore`、`MemoryDBDatabase`、`StoreSync`、`StoreOperation` |
 | 模块 | `ModuleMeta`、`AugmentedModuleMeta`、`ModuleSource`、`ModuleSourceConfig`、`ModuleCtor` |
 | 请求 | `VaultRequest`、`RequestParam`、`RequestResponse`（`Request` 返回的响应类型） |
 | 国际化 | `ObsidianLanguageCode`、`Fragment`、`Snippet`、`TranslationResource`、`Translate` |
 | 响应式 | `Computed`、`Ref`、`Hook` |
-| 其他 | `FnVar` |
+| 其他 | `FnVar`、`General` |
 
 内部辅助类型会出现在导出的签名中，但不是独立的根导出。它们包括 `TogglableValue`、`GlobMatchResult`、`Infras`、`BaseTaskOptions`、`GenericOptions`、`WithRemoteFileStat`、`WithLocalFileStat`、`WithRemoteFolderStat`、`WithLocalFolderStat`、`WithLocalStat`、`WithRemoteStat`、`WithBothStats`、`WithBothFileStats`、`WithNewKey`、`TaskOptionsMap`、`ConfirmReturn` 和 `CustomHeader`。
 
