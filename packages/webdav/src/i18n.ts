@@ -38,6 +38,11 @@ const enCapabilityDesc = createCapabilityDesc({
 	supporting: (supported) => `Support this: ${supported}.`,
 	unsupporting: (unsupported) => `Don't support this: ${unsupported}.`,
 });
+const koCapabilityDesc = createCapabilityDesc({
+	defaulting: (def) => `사용 중인 서버가 목록에 없으면 ${def} 상태로 두세요.`,
+	supporting: (supported) => `지원하는 서버: ${supported}`,
+	unsupporting: (unsupported) => `지원하지 않는 서버: ${unsupported}`,
+});
 const zhCapabilityDesc = createCapabilityDesc({
 	defaulting: (def) => `如果您的服务器不在上述列表中，保持${def}。`,
 	supporting: (supported) => `支持此功能：${supported}。`,
@@ -331,5 +336,77 @@ export const zhTW: WebdavTranslations = {
 	username: '使用者名稱',
 	usernameDescription: '輸入您的 WebDAV 帳號使用者名稱。',
 	usernamePlaceholder: '輸入您的使用者名稱',
+	webdav: 'WebDAV',
+};
+
+export const ko: WebdavTranslations = {
+	baseDirectory: '기본 폴더',
+	baseDirectoryDescription:
+		'보관함을 동기화할 WebDAV 서버의 폴더를 설정하세요. “/”는 루트 폴더를 뜻합니다.',
+	baseDirectoryPlaceholder: '폴더 경로를 입력하세요',
+	capabilities: '서버 지원 기능',
+	capabilitiesDescription:
+		'WebDAV 서버마다 지원하는 기능이 다릅니다. 서버에 맞게 설정하면 동기화 성능을 개선할 수 있습니다.',
+	chunkedUpload: '분할 업로드',
+	chunkedUploadDescription: koCapabilityDesc({
+		defaulted: '비활성화',
+		description:
+			'Nextcloud 방식으로 파일을 여러 조각으로 나누어 업로드하면 메모리 사용량을 줄일 수 있습니다.',
+		supported: 'Nextcloud, ownCloud',
+		unsupported: '대부분의 WebDAV 서버',
+	}),
+	depthInfinity: '“Depth: infinity” 사용',
+	depthInfinityDescription: koCapabilityDesc({
+		defaulted: '비활성화',
+		description: () =>
+			createFragment((frag) => {
+				frag.createEl('code', { text: 'Depth: infinity' });
+				frag.appendText(
+					' 헤더를 사용하면 WebDAV 서버에 모든 파일의 목록을 한 번에 요청합니다. 원격 파일을 더 빠르게 찾을 수 있지만 “비대칭 저장소”가 활성화되어 있으면 성능 차이가 없습니다.',
+				);
+			}),
+		supported: '대부분의 WebDAV 서버',
+		unsupported:
+			'InfiniCLOUD, Nutstore 및 이 기능을 별도로 활성화하지 않은 OpenCloud, Apache, Synology WebDAV',
+	}),
+	endpoint: '서버 URL',
+	endpointDescription: 'WebDAV 서버의 루트 폴더 URL을 입력하세요.',
+	endpointPlaceholder: 'https://example.com/webdav',
+	fileMetadata: '파일 메타데이터',
+	fileMetadataDescription: koCapabilityDesc({
+		defaulted: '활성화',
+		description: () =>
+			createFragment((frag) => {
+				frag.appendText('파일을 업로드할 때 WebDAV의 ');
+				frag.createEl('code', { text: 'PROPPATCH' });
+				frag.appendText(
+					' 요청으로 메타데이터를 저장하고 다운로드할 때 불러옵니다. 파일 생성 시각과 수정 시각 등의 메타데이터를 기기 간에 유지할 수 있습니다.',
+				);
+			}),
+		supported: '대부분의 WebDAV 서버',
+		unsupported: 'Nutstore, Feiniu 및 Rclone WebDAV',
+	}),
+	password: '비밀번호',
+	passwordDescription: '계정 비밀번호를 입력하세요. 비밀번호는 Obsidian 키체인에 저장됩니다.',
+	pleaseConfigureAccount: 'WebDAV 계정을 설정하세요.',
+	timestampHeaders: '타임스탬프 헤더',
+	timestampHeadersDescription: koCapabilityDesc({
+		defaulted: '비활성화',
+		description: () =>
+			createFragment((frag) => {
+				frag.appendText('파일을 업로드할 때 ');
+				frag.createEl('code', { text: 'X-OC-Mtime' });
+				frag.appendText(' 및 ');
+				frag.createEl('code', { text: 'X-OC-Ctime' });
+				frag.appendText(
+					' 헤더를 전송합니다. 서버에서 파일 생성 시각과 수정 시각을 확인할 수 있습니다.',
+				);
+			}),
+		supported: 'Nextcloud, ownCloud, Rclone WebDAV, Fastmail Files 등',
+		unsupported: '대부분의 WebDAV 서버',
+	}),
+	username: '사용자 이름',
+	usernameDescription: 'WebDAV 계정의 사용자 이름을 입력하세요.',
+	usernamePlaceholder: '사용자 이름을 입력하세요',
 	webdav: 'WebDAV',
 };

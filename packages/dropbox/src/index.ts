@@ -2,7 +2,7 @@ import 'tsdown/client';
 import { bearerMiddleware, PendingAuthorization, TokenManager } from '@/dropbox/auth';
 import checkConnection from '@/dropbox/check-connection';
 import DropboxFs from '@/dropbox/fs';
-import { en, ru, zh, zhTW } from '@/i18n';
+import { en, ko, ru, zh, zhTW } from '@/i18n';
 import dropboxOptimizer from '@/optimizer';
 import dropboxSetting from '@/setting';
 import styles from '@/styles.css?inline';
@@ -51,6 +51,7 @@ export default class Dropbox {
 		}>,
 	) {
 		ctx.registerI18n('en', en);
+		ctx.registerI18n('ko', ko);
 		ctx.registerI18n('zh', zh);
 		ctx.registerI18n('zh-TW', zhTW);
 		ctx.registerI18n('ru', ru);

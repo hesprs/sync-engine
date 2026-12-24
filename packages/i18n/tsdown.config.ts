@@ -6,6 +6,7 @@ export default defineConfig({
 	clean: process.env.MODE !== 'dev',
 	dts: false,
 	entry: {
+		'i18n-ko': 'src/ko/index.ts',
 		'i18n-ru': 'src/ru/index.ts',
 		'i18n-zh': 'src/zh/index.ts',
 		'i18n-zh-TW': 'src/zh-TW/index.ts',
