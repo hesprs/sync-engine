@@ -1,3 +1,13 @@
+import catalog from '../../../modules.json';
+
+type ModuleMeta = Partial<
+	Record<'name' | 'icon' | 'description' | 'source' | 'version' | 'readme', string>
+> & { id: string };
+
+export const moduleCatalog = catalog.modules.map((module): ModuleMeta =>
+	Object.assign(module, { source: 'https://sync.consensia.cc/modules.json' }),
+);
+
 const key = 'sync-engine-cosmetics';
 
 export function unveil(encoded: string) {

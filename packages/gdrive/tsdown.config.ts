@@ -1,6 +1,5 @@
 import syncEngineModule from '@hesprs/sync-engine-sdk/tsdown-plugin';
-import moduleCatalog from '@repo/shared/module-catalog';
-import { obfuscate } from '@repo/shared/obfuscation';
+import { moduleCatalog, obfuscate } from '@repo/shared/build';
 import { defineConfig } from 'tsdown';
 
 const clientId = process.env.GDRIVE_CLIENT_ID;

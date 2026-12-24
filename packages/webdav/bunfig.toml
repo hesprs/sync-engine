@@ -1,2 +1,2 @@
 [test]
-preload = ["@repo/shared/obsidian-mock"]
+preload = ["@repo/shared/mocks"]

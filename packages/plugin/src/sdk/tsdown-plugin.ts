@@ -21,6 +21,70 @@ type MetaOption = ModuleMeta | Array<ModuleMeta> | Record<string, ModuleMeta>;
 
 const MAGIC_KEYS = ['id', 'name', 'icon', 'description', 'source', 'version', 'readme'] as const;
 
+const IMPORT_BRIDGES = [
+	['obsidian', 'syncEngineApiBridge'],
+	['@hesprs/sync-engine-sdk/runtime', 'syncEngineRuntimeExports'],
+] as const;
+
+const EXTERNAL_IDS: Array<string> = IMPORT_BRIDGES.map(([id]) => id);
+
+const escapeRegExp = (value: string) => value.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
+
+function rewriteImports(code: string, source: string, bridge: string): string {
+	const escaped = escapeRegExp(source);
+	const quote = `(?<quote>['"])${escaped}\\k<quote>`;
+	const windowBridge = `window.${bridge}`;
+	const bindingList = (clause: string) =>
+		clause
+			.slice(1, -1)
+			.split(',')
+			.map((binding) => binding.trim().replaceAll(/\s+/gu, ' '))
+			.filter(Boolean)
+			.map((binding) =>
+				binding.replace(/^(?<property>.+?)\s+as\s+(?<alias>.+)$/u, '$<property>: $<alias>'),
+			)
+			.join(', ');
+	return code
+		.replaceAll(new RegExp(`^[ \\t]*import\\s+${quote}\\s*;?[ \\t]*$`, 'gmu'), '')
+		.replaceAll(
+			new RegExp(
+				`^[ \\t]*import\\s+(?<name>[A-Za-z_$][\\w$]*)\\s+from\\s+${quote}\\s*;?[ \\t]*$`,
+				'gmu',
+			),
+			(_, name: string) => `const ${name} = ${windowBridge};`,
+		)
+		.replaceAll(
+			new RegExp(
+				`^[ \\t]*import\\s+\\*\\s+as\\s+(?<name>[A-Za-z_$][\\w$]*)\\s+from\\s+${quote}\\s*;?[ \\t]*$`,
+				'gmu',
+			),
+			(_, name: string) => `const ${name} = ${windowBridge};`,
+		)
+		.replaceAll(
+			new RegExp(
+				`^[ \\t]*import\\s+(?<name>\\{[^{}]*\\})\\s+from\\s+${quote}\\s*;?[ \\t]*$`,
+				'gmu',
+			),
+			(_, name: string) => `const { ${bindingList(name)} } = ${windowBridge};`,
+		)
+		.replaceAll(
+			new RegExp(
+				`^[ \\t]*import\\s+(?<name>[A-Za-z_$][\\w$]*)\\s*,\\s*(?<clause>\\{[^{}]*\\})\\s+from\\s+${quote}\\s*;?[ \\t]*$`,
+				'gmu',
+			),
+			(_, name: string, clause: string) =>
+				`const ${name} = ${windowBridge}; const { ${bindingList(clause)} } = ${windowBridge};`,
+		)
+		.replaceAll(
+			new RegExp(
+				`^[ \\t]*import\\s+(?<name>[A-Za-z_$][\\w$]*)\\s*,\\s*\\*\\s+as\\s+(?<ns>[A-Za-z_$][\\w$]*)\\s+from\\s+${quote}\\s*;?[ \\t]*$`,
+				'gmu',
+			),
+			(_, name: string, ns: string) =>
+				`const ${name} = ${windowBridge}; const ${ns} = ${windowBridge};`,
+		);
+}
+
 function magicBytes(meta: ModuleMeta): string {
 	const lines = MAGIC_KEYS.filter((key) => meta[key]).map((key) => `${key}: ${meta[key]}`);
 	return `/*!\n${lines.join('\n')}\n*/\n`;
@@ -37,20 +101,9 @@ export default function syncEngineModule(meta?: MetaOption) {
 	return {
 		name: 'sync-engine-module',
 		renderChunk(code: string, chunk: { name: string; isEntry: boolean }) {
-			const transformed = code
-				.replaceAll(/^[ \t]*import\s+['"]obsidian['"]\s*;?[ \t]*$/gmu, '')
-				.replaceAll(
-					/^\s*import\s+(?<name>[A-Za-z_$][\w$]*)\s+from\s+(?<quote>['"])obsidian\k<quote>\s*;?\s*$/gmu,
-					(_, name: string) => `const ${name} = window.syncEngineApiBridge;`,
-				)
-				.replaceAll(
-					/^\s*import\s+\*\s+as\s+(?<name>[A-Za-z_$][\w$]*)\s+from\s+(?<quote>['"])obsidian\k<quote>\s*;?\s*$/gmu,
-					(_, name: string) => `const ${name} = window.syncEngineApiBridge;`,
-				)
-				.replaceAll(
-					/^\s*import\s+(?!(?:type\b|\*\s+as\s+))(?<name>.+?)\s+from\s+(?<quote>['"])obsidian\k<quote>\s*;?\s*$/gmu,
-					(_, name: string) => `const ${name} = window.syncEngineApiBridge;`,
-				);
+			let transformed = code;
+			for (const [source, bridge] of IMPORT_BRIDGES)
+				transformed = rewriteImports(transformed, source, bridge);
 			const resolved = chunk.isEntry && meta ? resolveMeta(meta, chunk.name) : undefined;
 			const result =
 				resolved && Object.keys(resolved).length > 0
@@ -64,10 +117,10 @@ export default function syncEngineModule(meta?: MetaOption) {
 			if (neverBundle === true) return;
 			if (typeof neverBundle === 'function')
 				config.deps.neverBundle = (id, importer, isResolved) =>
-					id === 'obsidian' || neverBundle(id, importer, isResolved);
-			else if (Array.isArray(neverBundle)) neverBundle.push('obsidian');
-			else if (neverBundle) config.deps.neverBundle = [neverBundle, 'obsidian'];
-			else config.deps.neverBundle = ['obsidian'];
+					EXTERNAL_IDS.includes(id) || neverBundle(id, importer, isResolved);
+			else if (Array.isArray(neverBundle)) neverBundle.push(...EXTERNAL_IDS);
+			else if (neverBundle) config.deps.neverBundle = [neverBundle, ...EXTERNAL_IDS];
+			else config.deps.neverBundle = [...EXTERNAL_IDS];
 		},
 	};
 }

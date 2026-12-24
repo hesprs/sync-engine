@@ -42,6 +42,7 @@ const pluginConfig = defineConfig({
 const sdkEntry = {
 	dev: 'src/sdk/dev.ts',
 	index: 'src/sdk/index.ts',
+	runtime: 'src/sdk/runtime.ts',
 	'tsdown-plugin': 'src/sdk/tsdown-plugin.ts',
 };
 

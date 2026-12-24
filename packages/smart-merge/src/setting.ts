@@ -1,4 +1,4 @@
-import { settingEntry as s } from '@hesprs/sync-engine-sdk';
+import { settingEntry as s } from '@hesprs/sync-engine-sdk/runtime';
 import type { SmartMergeTranslations } from '@/i18n';
 import type { SmartMergeSettings } from '@/validation';
 import type { CallableOrObjectTree, Translate } from '@hesprs/sync-engine-sdk';

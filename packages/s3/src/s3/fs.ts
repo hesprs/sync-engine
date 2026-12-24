@@ -9,12 +9,11 @@ import {
 	rootValue,
 	toMetaHeaders,
 } from './utils';
-import { chunkSize, concurrency } from '@hesprs/sync-engine-sdk';
+import { chunkSize, concurrency, createRangeReadStream } from '@hesprs/sync-engine-sdk/runtime';
 import { collectStreamToBinary, toBinary } from '@repo/shared/binary';
 import { getStatus, toError } from '@repo/shared/error';
 import { createObj, normalizeEtag } from '@repo/shared/miscellaneous';
 import { isFolder, parseUrl, recursiveKeys } from '@repo/shared/path';
-import createRangeReadStream from '@repo/shared/read-stream';
 import type { UrlStyle } from './sigv4';
 import type {
 	Binary,

@@ -6,7 +6,7 @@ import {
 	REGRET_ERROR_MESSAGE,
 	streamThreshold,
 	writeWithSize,
-} from '@hesprs/sync-engine-sdk';
+} from '@hesprs/sync-engine-sdk/runtime';
 import { binaryEquals, binaryToText, toBinary } from '@repo/shared/binary';
 import { parseTimestamp } from '@repo/shared/miscellaneous';
 import type { MergeOptions } from '@/utils/merge';
