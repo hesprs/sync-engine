@@ -1,9 +1,10 @@
-// oxlint-disable max-lines
+// oxlint-disable max-lines import/no-namespace
+import { importCode } from '$/e2e-utils.spec';
 import { solidifyStore } from '@/components/utils';
+import * as runtime from '@/sdk/runtime';
 import { request } from '@/utils/native';
 import { decodeBase64, toBinary } from '@repo/shared/binary';
 import { fnv1a, sha256Text } from '@repo/shared/crypto';
-import { importCode } from '@repo/shared/e2e-utils.spec';
 import { describeError, toError } from '@repo/shared/error';
 import { parseUrl } from '@repo/shared/path';
 import obsidian, { Notice } from 'obsidian';
@@ -17,8 +18,6 @@ import type { General, MaybePromise, StringKV } from '@/types';
 import type { App, ListedFiles, PluginManifest } from 'obsidian';
 import type { Ref } from 'synthkernel';
 import type { FnVar, IndexedDBDatabase, MemoryDBDatabase, StoreSync } from 'uni-kv';
-
-type WindowAugmentation = { syncEngineApiBridge?: typeof obsidian };
 
 export type ModuleInstance = {
 	moduleSettings?: Record<string, unknown>;
@@ -98,7 +97,8 @@ export default class Extensibility {
 		},
 	) {
 		this.moduleDir = `${ctx.manifest.dir}/modules`;
-		(window as WindowAugmentation).syncEngineApiBridge = obsidian;
+		window.syncEngineApiBridge = obsidian;
+		window.syncEngineRuntimeExports = runtime;
 	}
 
 	readonly start = async () => {
@@ -450,7 +450,8 @@ export default class Extensibility {
 
 	readonly dispose = () => {
 		this.cleanupCallbacks.splice(0).forEach((fn) => fn());
-		delete (window as WindowAugmentation).syncEngineApiBridge;
+		if (window.syncEngineApiBridge === obsidian) delete window.syncEngineApiBridge;
+		if (window.syncEngineRuntimeExports === runtime) delete window.syncEngineRuntimeExports;
 		this.loadedModules.clear();
 	};
 

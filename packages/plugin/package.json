@@ -35,6 +35,10 @@
 			"types": "./dist/dev.spec.d.ts",
 			"default": "./dist/dev.js"
 		},
+		"./runtime": {
+			"types": "./dist/runtime.spec.d.ts",
+			"default": "./dist/runtime.js"
+		},
 		"./tsdown-plugin": {
 			"types": "./dist/tsdown-plugin.spec.d.ts",
 			"default": "./dist/tsdown-plugin.js"

@@ -1,4 +1,4 @@
-import type { Binary } from './binary';
+import type { Binary } from '@/types';
 
 type CreateRangeReadStreamOptions = {
 	size: number;

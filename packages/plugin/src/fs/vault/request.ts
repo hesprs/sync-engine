@@ -1,9 +1,9 @@
+import { requestNative } from '$/e2e-utils.spec';
+import createRangeReadStream from './read-stream';
 import { OS } from '@/utils/native';
 import { chunkSize, concurrency } from '@/utils/pipe';
 import { binaryToArrayBuffer, toBinary } from '@repo/shared/binary';
-import { requestNative } from '@repo/shared/e2e-utils.spec';
 import { basename, isFolder, stripEndSlash } from '@repo/shared/path';
-import createRangeReadStream from '@repo/shared/read-stream';
 import { TFile, TFolder } from 'obsidian';
 import type { Binary, MaybePromise } from '@/types';
 import type { App, DataWriteOptions, ListedFiles, Stat, Vault } from 'obsidian';

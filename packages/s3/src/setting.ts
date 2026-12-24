@@ -1,4 +1,4 @@
-import { settingEntry as s, validateOnType } from '@hesprs/sync-engine-sdk';
+import { settingEntry as s, validateOnType } from '@hesprs/sync-engine-sdk/runtime';
 import { formatUrl, normalizeBaseDir, parseUrl } from '@repo/shared/path';
 import { SecretComponent } from 'obsidian';
 import type { UrlStyle } from '@/s3/sigv4';

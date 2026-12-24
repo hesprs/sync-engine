@@ -1,4 +1,4 @@
-import { DataWriteOptions, ListedFiles, PluginManifest, RequestUrlParam, Stat as Stat$1 } from "obsidian";
+import { App, DataWriteOptions, ListedFiles, PluginManifest, RequestUrlParam, Stat as Stat$1 } from "obsidian";
 type General$1 = any;
 type Binary = Uint8Array<ArrayBuffer>;
 type MaybePromise<T> = Promise<T> | T;
@@ -885,6 +885,32 @@ type VaultRequest = <T extends VaultRequestParam = {
   method: 'GET';
 }>(key: string, params?: T) => Promise<VaultRequestResponseMap[T['method']]>;
 type TrashOption = 'local' | 'system' | 'permanent';
+declare function createVaultRequest(app: App): VaultRequest;
+declare class VaultFs implements RootFs {
+  private readonly request;
+  private readonly name;
+  constructor(request: VaultRequest, name: string);
+  getUid(): string;
+  read(key: string): Promise<Binary>;
+  readStream(key: string, { size }: FileStat): Promise<ReadableStream<Binary>>;
+  write(key: string, value: MaybePromise<Binary>, stat: FileStat): Promise<string>;
+  writeStream(key: string, value: MaybePromise<ReadableStream<Binary>>, stat: FileStat): Promise<string>;
+  delete(key: string): Promise<void>;
+  move(oldKey: string, newKey: string): Promise<void>;
+  mkdir(key: string): Promise<void>;
+  exists(key: string): Promise<boolean>;
+  list(key: string, reporter: ListReporter): Promise<Array<Stat>>;
+  stat(key: string): Promise<Stat>;
+  removeIfExist(key: string): Promise<void | undefined>;
+}
+type CreateRangeReadStreamOptions = {
+  size: number;
+  chunkSize: number;
+  concurrency: number;
+  requestRange: (start: number, endInclusive: number) => Promise<Binary>;
+  finalize?: () => Promise<void> | void;
+};
+declare function createRangeReadStream({ size, chunkSize, concurrency, requestRange, finalize }: CreateRangeReadStreamOptions): ReadableStream<Binary>;
 declare class CreateLocalDir extends BaseTask<WithRemoteFolderStat> {
   exec(): Promise<void>;
   readonly name = "createLocalDir";
@@ -1068,4 +1094,4 @@ type DeciderInput = {
   records: RecordStatsMap;
   taskFactory: TaskFactory;
 };
-export { OptimizerInput as $, RequestResponse as A, IndexedDBStore as B, Download as C, OS as D, VaultRequest as E, Context as F, CustomAtom as G, StoreOperation as H, MergeSingleKey as I, InputAtom as J, DeleteAtom as K, MemoryDBDatabase as L, Computed as M, Hook as N, Request as O, Ref as P, MoveAtom as Q, MemoryDBStore as R, Storage as S, CreateLocalDir as T, StoreSync as U, FnVar as V, BatchOptimizer as W, ListReporter as X, ListOptions as Y, MkdirAtom as Z, RemoveRecord as _, General$1 as _t, FailedTaskResult as a, FileStat as at, MoveLocal as b, TaskResult as c, MaybePromise as ct, ConflictResolverPayload as d, RecordStatsMap as dt, OptimizerOutput as et, Task as f, Stat as ft, RemoveRemote as g, Binary as gt, ResolveConflict as h, TogglableValue as ht, CancelledTaskResult as i, WriteAtom as it, request as j, RequestParam as k, AddRecord as l, Progress as lt, Upload as m, StringKV as mt, DeciderInput as n, RootFs as nt, SucceededTaskResult as o, FolderStat as ot, TaskNames as p, StatsMap as pt, Fs as q, TaskFactory as r, WrappedFs as rt, TaskInfo as s, GlobStrategy as st, Decider as t, OutputAtom as tt, ConflictResolver as u, RecordStat as ut, RemoveLocal as v, CreateRemoteDir as w, RecordStore as x, MoveRemote as y, IndexedDBDatabase as z };
+export { ListOptions as $, createVaultRequest as A, MergeSingleKey as B, Storage as C, createRangeReadStream as D, CreateLocalDir as E, request as F, FnVar as G, MemoryDBStore as H, Computed as I, BatchOptimizer as J, StoreOperation as K, Hook as L, Request as M, RequestParam as N, VaultFs as O, RequestResponse as P, InputAtom as Q, Ref as R, RecordStore as S, CreateRemoteDir as T, IndexedDBDatabase as U, MemoryDBDatabase as V, IndexedDBStore as W, DeleteAtom as X, CustomAtom as Y, Fs as Z, RemoveRemote as _, StatsMap as _t, FailedTaskResult as a, OutputAtom as at, MoveRemote as b, Binary as bt, TaskResult as c, WriteAtom as ct, ConflictResolver as d, GlobStrategy as dt, ListReporter as et, ConflictResolverPayload as f, MaybePromise as ft, ResolveConflict as g, Stat as gt, Upload as h, RecordStatsMap as ht, CancelledTaskResult as i, OptimizerOutput as it, OS as j, VaultRequest as k, AddRecord as l, FileStat as lt, TaskNames as m, RecordStat as mt, DeciderInput as n, MoveAtom as nt, SucceededTaskResult as o, RootFs as ot, Task as p, Progress as pt, StoreSync as q, TaskFactory as r, OptimizerInput as rt, TaskInfo as s, WrappedFs as st, Decider as t, MkdirAtom as tt, BaseTask as u, FolderStat as ut, RemoveRecord as v, StringKV as vt, Download as w, MoveLocal as x, General$1 as xt, RemoveLocal as y, TogglableValue as yt, Context as z };

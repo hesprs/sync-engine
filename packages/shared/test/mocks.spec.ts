@@ -2,12 +2,13 @@
 import { mock } from 'bun:test';
 
 Object.assign(globalThis, {
+	createSpan: () => {},
 	sleep: (milliseconds: number) =>
 		new Promise<void>((resolve) => setTimeout(resolve, milliseconds)),
 	window: globalThis,
 });
 
-const Obsidian = {
+const obsidian = {
 	App: class {},
 	ButtonComponent: class {},
 	ConfirmationModal: class {},
@@ -44,6 +45,7 @@ const Obsidian = {
 	setIcon: () => {},
 	setTooltip: () => {},
 };
-export default Obsidian;
 
-void mock.module('obsidian', () => Obsidian);
+export default obsidian;
+
+void mock.module('obsidian', () => obsidian);

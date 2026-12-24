@@ -1,8 +1,8 @@
 import { API_RPC, OAUTH_AUTHORIZE_URL, OAUTH_TOKEN_URL } from './api';
 import { encodeBase64Url, toBinary } from '@repo/shared/binary';
+import { unveil } from '@repo/shared/build';
 import { sha256 } from '@repo/shared/crypto';
 import { getStatus } from '@repo/shared/error';
-import { unveil } from '@repo/shared/obfuscation';
 import { compileQuery } from '@repo/shared/path';
 import { requestUrl } from 'obsidian';
 import type { Request, StringKV } from '@hesprs/sync-engine-sdk';

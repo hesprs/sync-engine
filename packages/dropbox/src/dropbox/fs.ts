@@ -14,12 +14,11 @@ import {
 } from './api';
 import UploadSessions from './sessions';
 import { appendSession, concurrentUploadSession, read2xx, SESSION_CHUNK_SIZE } from './upload';
-import { chunkSize, concurrency } from '@hesprs/sync-engine-sdk';
+import { chunkSize, concurrency, createRangeReadStream } from '@hesprs/sync-engine-sdk/runtime';
 import { collectStreamToBinary } from '@repo/shared/binary';
 import { toError } from '@repo/shared/error';
 import { createObj, parseTimestamp } from '@repo/shared/miscellaneous';
 import { dirname } from '@repo/shared/path';
-import createRangeReadStream from '@repo/shared/read-stream';
 import type { BatchEntry, ListFolderResult, Metadata, UploadArg } from './api';
 import type {
 	Binary,

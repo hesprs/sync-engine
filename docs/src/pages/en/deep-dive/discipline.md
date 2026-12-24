@@ -33,15 +33,16 @@ Special data are separated into the following categories that should be always n
 - Avoid large blocks of code in `usage/` and `deep-dive/`, code should be the major content in `development/`
 - Documentation titles use title case.
 
-## Code Style
+## Code
 
 - Only JSDoc comments are allowed to be hard-wrapped (line break in the middle of a sentence).
 - For other comments, single-line preferred. If multiple lines are needed, each line must be complete sentence(s).
 - Comment line can exceed print width limit.
 - Prefer destructuring if it improves conciseness.
 - Use arrow-function properties for singleton classes, use methods for classes that might be instantiated repeatedly.
+- `@hesprs/sync-engine-sdk/runtime` should contain exports what the plugin itself uses and should behave the same everywhere, or object identities that must match at runtime. Stateless small utilities go `@repo/shared`.
 
-## Text Style
+## Text
 
 - Markdown italic marker use `*italic*` for spans that must have non-space non-punctuation adjacent characters, otherwise use `_italic_`.
 - For CJK prose, there should be a space between a non-punctuation CJK character and a latin letter or ASCII number.

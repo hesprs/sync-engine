@@ -1,28 +1,10 @@
-import createRangeReadStream from '@/read-stream';
+import testKit from '$/test-kit';
+import createRangeReadStream from '@/fs/vault/read-stream';
+import { collectStreamToBinary } from '@repo/shared/binary';
 import { expect, test } from 'bun:test';
-import type { Binary } from '@/binary';
+import type { Binary } from '@/types';
 
-function deferred<T>() {
-	let resolve!: (value: T) => void;
-	const promise = new Promise<T>((res) => (resolve = res));
-	return { promise, resolve };
-}
-
-async function collectStream(source: ReadableStream<Binary>): Promise<Binary> {
-	const chunks: Array<Binary> = [];
-	for await (const chunk of source) chunks.push(chunk);
-	let total = 0;
-	for (const chunk of chunks) total += chunk.byteLength;
-	const result = new Uint8Array(total);
-	let offset = 0;
-	for (const chunk of chunks) {
-		result.set(chunk, offset);
-		offset += chunk.byteLength;
-	}
-	return result;
-}
-
-const flush = () => new Promise<undefined>((resolve) => setTimeout(resolve, 0));
+const { deferred, flush } = testKit;
 
 test('requests chunked ranges with the last chunk clamped to file size', async () => {
 	const ranges: Array<[number, number]> = [];
@@ -36,7 +18,7 @@ test('requests chunked ranges with the last chunk clamped to file size', async (
 		size: 5,
 	});
 
-	expect(await collectStream(stream)).toStrictEqual(new Uint8Array(5).fill(1));
+	expect(await collectStreamToBinary(stream)).toStrictEqual(new Uint8Array(5).fill(1));
 	expect(ranges).toStrictEqual([
 		[0, 1],
 		[2, 3],
@@ -52,7 +34,7 @@ test('completes immediately for an empty file without requesting ranges', async 
 		size: 0,
 	});
 
-	expect(await collectStream(stream)).toStrictEqual(new Uint8Array(0));
+	expect(await collectStreamToBinary(stream)).toStrictEqual(new Uint8Array(0));
 });
 
 test('emits chunks in file order when responses arrive out of order', async () => {
@@ -70,7 +52,7 @@ test('emits chunks in file order when responses arrive out of order', async () =
 		size: 6,
 	});
 
-	const collected = collectStream(stream);
+	const collected = collectStreamToBinary(stream);
 	await flush();
 	expect(ranges).toStrictEqual([
 		[0, 1],
@@ -100,7 +82,7 @@ test('waits for consumer demand before requesting ranges', async () => {
 	await flush();
 	expect(ranges).toStrictEqual([]);
 
-	expect(await collectStream(stream)).toStrictEqual(new Uint8Array(4));
+	expect(await collectStreamToBinary(stream)).toStrictEqual(new Uint8Array(4));
 	expect(ranges).toStrictEqual([
 		[0, 1],
 		[2, 3],
@@ -116,7 +98,7 @@ test('propagates requestRange errors to the stream', () => {
 		size: 1,
 	});
 
-	expect(collectStream(stream)).rejects.toBe(requestError);
+	expect(collectStreamToBinary(stream)).rejects.toBe(requestError);
 });
 
 test('runs finally after the stream completes', async () => {

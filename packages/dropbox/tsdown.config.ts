@@ -1,6 +1,5 @@
 import syncEngineModule from '@hesprs/sync-engine-sdk/tsdown-plugin';
-import moduleCatalog from '@repo/shared/module-catalog';
-import { obfuscate } from '@repo/shared/obfuscation';
+import { moduleCatalog, obfuscate } from '@repo/shared/build';
 import { defineConfig } from 'tsdown';
 
 const appKey = process.env.DROPBOX_APP_KEY;

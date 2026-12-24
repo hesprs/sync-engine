@@ -1,12 +1,11 @@
 import writeNextcloudChunkedUpload from './chunked-upload';
 import { buildUrl, getFileUid, parseWebDAVError } from './utils';
-import { chunkSize, concurrency } from '@hesprs/sync-engine-sdk';
+import { chunkSize, concurrency, createRangeReadStream } from '@hesprs/sync-engine-sdk/runtime';
 import { collectStreamToBinary } from '@repo/shared/binary';
 import { getStatus } from '@repo/shared/error';
 import { normalizeEtag, parseTimestamp } from '@repo/shared/miscellaneous';
 import parseXML from '@repo/shared/parse-xml';
 import { formatUrl, normalizeKey, parseUrl, recursiveKeys, stripEndSlash } from '@repo/shared/path';
-import createRangeReadStream from '@repo/shared/read-stream';
 import type {
 	Binary,
 	FileStat,
@@ -336,7 +335,7 @@ export default class WebdavFs implements RootFs {
 			} catch (error) {
 				if (getStatus(error) !== 405) throw error;
 			}
-		if (meta) await this.proppatch(key, meta);
+		if (meta) void this.proppatch(key, meta).catch(() => {});
 	}
 
 	async stat(key: string): Promise<Stat> {
