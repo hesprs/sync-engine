@@ -384,7 +384,7 @@ export const ko: WebdavTranslations = {
 				);
 			}),
 		supported: '대부분의 WebDAV 서버',
-		unsupported: 'Nutstore, Rclone WebDAV',
+		unsupported: 'Nutstore, Feiniu 및 Rclone WebDAV',
 	}),
 	password: '비밀번호',
 	passwordDescription: '계정 비밀번호를 입력하세요. 비밀번호는 Obsidian 키체인에 저장됩니다.',
