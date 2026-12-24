@@ -66,9 +66,7 @@ export default async function writeNextcloudChunkedUpload(
 		});
 		if (meta) void proppatch(key, meta).catch(() => {});
 		const etag = headers.etag ?? headers['oc-etag'];
-		const [uid] = etag
-			? normalizeEtag(etag)
-			: await stat(key).then((newStat) => getFileUid(newStat, key));
+		const uid = etag ? normalizeEtag(etag) : getFileUid(await stat(key), key);
 		return uid;
 	} catch (error) {
 		void deleteChunkUpload(request, uploadFolderUrl);
