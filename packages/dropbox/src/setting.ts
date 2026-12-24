@@ -1,9 +1,9 @@
-import { exchangeCodeForTokens, startAuthorization } from './dropbox/auth';
+import { exchangeCodeForTokens, startAuthorization } from '@/dropbox/auth';
 import { settingEntry as s } from '@hesprs/sync-engine-sdk/runtime';
 import { describeError, toError } from '@repo/shared/error';
 import { normalizeBaseDir } from '@repo/shared/path';
 import { Modal, Notice, Platform, Setting } from 'obsidian';
-import type { PendingAuthorization, TokenManager } from './dropbox/auth';
+import type { PendingAuthorization, TokenManager } from '@/dropbox/auth';
 import type { DropboxSettings } from '@/validation';
 import type {
 	CallableOrObjectTree,

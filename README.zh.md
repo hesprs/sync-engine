@@ -118,6 +118,7 @@ Sync Engine 还是一个**模块化扩展平台**。得益于[便捷的 SDK 支�
 - [x] v3.1：设置项全面适配 Obsidian 1.13 版本新 API。
 - [x] v3.2：精细化同步策略选择，基于排序 Glob 匹配规则重构文件包含与排除机制。
 - [x] v3.3：元数据同步。
+- [x] v3.6：同步界面全面重构。
 
 Sync Engine 设立了[功能需求清单](https://github.com/hesprs/sync-engine/issues/214)，欢迎为您期待的特性点赞 👍 投票。得票越高的功能将获得更高的开发优先级。
 

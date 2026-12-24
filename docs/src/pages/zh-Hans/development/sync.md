@@ -113,7 +113,7 @@ type ConflictResolver = (payload: ConflictResolverPayload) => MaybePromise<void>
 ```
 
 ```ts
-import { pipe } from '@hesprs/sync-engine-sdk';
+import { pipe } from '@hesprs/sync-engine-sdk/runtime';
 
 // Simple resolver that writes remote content to local
 const resolver: ConflictResolver = async ({ key, localFs, remoteFs, remote }) => {
@@ -127,12 +127,12 @@ const resolver: ConflictResolver = async ({ key, localFs, remoteFs, remote }) =>
 
 ## 传输工具
 
-`@hesprs/sync-engine-sdk` 导出的三个辅助函数，用于在文件系统之间复制文件内容，并按文件大小自动选择流式传输。
+`@hesprs/sync-engine-sdk/runtime` 导出的三个辅助函数，用于在文件系统之间复制文件内容，并按文件大小自动选择流式传输。
 
 ### `pipe`
 
 ```ts
-import { pipe } from '@hesprs/sync-engine-sdk';
+import { pipe } from '@hesprs/sync-engine-sdk/runtime';
 
 function pipe(options: { from: Fs; to: Fs; key: string; stat: FileStat }): MaybePromise<string>;
 ```
@@ -170,7 +170,7 @@ function writeWithSize(
 
 ## 任务类型
 
-所有任务类型都扩展 `BaseTask`，并且只导出类型。`TaskFactory` 接受任务专属的选项；每个任务都需要 `key`。
+所有任务类型都扩展 `BaseTask`。任务类从 `@hesprs/sync-engine-sdk/runtime` 导出。`TaskFactory` 接受任务专属的选项；每个任务都需要 `key`。
 
 ```ts
 type TaskNames =

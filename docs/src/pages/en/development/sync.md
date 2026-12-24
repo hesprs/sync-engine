@@ -113,7 +113,7 @@ type ConflictResolver = (payload: ConflictResolverPayload) => MaybePromise<void>
 ```
 
 ```ts
-import { pipe } from '@hesprs/sync-engine-sdk';
+import { pipe } from '@hesprs/sync-engine-sdk/runtime';
 
 // Simple resolver that writes remote content to local
 const resolver: ConflictResolver = async ({ key, localFs, remoteFs, remote }) => {
@@ -127,12 +127,12 @@ See [registration](./registration#conflict-resolver).
 
 ## Transfer Utilities
 
-Three helpers exported from `@hesprs/sync-engine-sdk` for copying file content between filesystems with automatic size-based streaming.
+Three helpers exported from `@hesprs/sync-engine-sdk/runtime` for copying file content between filesystems with automatic size-based streaming.
 
 ### `pipe`
 
 ```ts
-import { pipe } from '@hesprs/sync-engine-sdk';
+import { pipe } from '@hesprs/sync-engine-sdk/runtime';
 
 function pipe(options: { from: Fs; to: Fs; key: string; stat: FileStat }): MaybePromise<string>;
 ```
@@ -170,7 +170,7 @@ Writes a value to `fs`, choosing `writeStream` when `stat.size` is at or above t
 
 ## Task Types
 
-All task types extend `BaseTask` and are type-only exports. `TaskFactory` accepts task-specific options; every task requires `key`.
+All task types extend `BaseTask`. Task classes are exported from `@hesprs/sync-engine-sdk/runtime`. `TaskFactory` accepts task-specific options; every task requires `key`.
 
 ```ts
 type TaskNames =

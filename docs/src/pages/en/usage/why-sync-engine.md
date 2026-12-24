@@ -70,6 +70,7 @@ Sync Engine core offers necessary features to ensure the extensibility and perfo
 - I18n 简体中文
 - I18n 繁體中文
 - I18n Русский
+- I18n 한국어
 
 ## Usage
 

@@ -60,7 +60,7 @@ export default defineConfig({
 });
 ```
 
-This config makes Tsdown output a single minified JavaScript file, which can be directly loaded by Sync Engine core. The `syncEngineModule` plugin bridges Obsidian API imports and can embed module metadata as magic bytes, see [Tsdown Plugin](#tsdown-plugin). `platform: 'browser'` targets the browser runtime that loads modules inside Obsidian's renderer.
+This config makes Tsdown output a single minified JavaScript file, which can be directly loaded by Sync Engine core. The `syncEngineModule` plugin bridges Obsidian API and SDK runtime imports, and can embed module metadata as magic bytes, see [Tsdown Plugin](#tsdown-plugin). `platform: 'browser'` targets the browser runtime that loads modules inside Obsidian's renderer.
 
 Finally add the following commands to your `package.json`:
 
@@ -81,6 +81,17 @@ import { Notice, Setting } from 'obsidian';
 
 // Compiled to:
 const { Notice, Setting } = window.syncEngineApiBridge;
+```
+
+### SDK Runtime Bridging
+
+It also rewrites every form of `@hesprs/sync-engine-sdk/runtime` import in the output to the plugin's runtime exports, so modules use the same helper instances as the plugin:
+
+```TypeScript
+import { pipe, settingEntry } from '@hesprs/sync-engine-sdk/runtime';
+
+// Compiled to:
+const { pipe, settingEntry } = window.syncEngineRuntimeExports;
 ```
 
 ### Magic Bytes
@@ -158,6 +169,7 @@ Every module:
 - You can use Node.js and Browser APIs in your module, but if you need mobile compatibility, please avoid using Node.js API.
 - Use **Sentence case** for all UI text, this is an Obsidian standard.
 - Access **Obsidian API** directly via `obsidian` import (this is bridged gracefully via `syncEngineModule`).
+- Import runtime helpers from `@hesprs/sync-engine-sdk/runtime` so modules share the same runtime values as the plugin (this is bridged via `syncEngineModule`).
 - Register i18n resources first so that later registration can use them.
 - Unregister all registered capabilities during disposal.
 

@@ -142,7 +142,7 @@ Unloading calls the module's optional `dispose()` method and removes the constru
 
 ## Runtime Privileges
 
-Modules receive the merged Sync Engine Context. The Context includes the live Obsidian `app` object and module APIs. The plugin also exposes the complete imported Obsidian namespace through `syncEngineApiBridge`; SDK builds rewrite module imports from `obsidian` to this bridge.
+Modules receive the merged Sync Engine Context. The Context includes the live Obsidian `app` object and module APIs. The plugin also exposes the complete imported Obsidian namespace through `syncEngineApiBridge` and the SDK runtime exports through `syncEngineRuntimeExports`; SDK builds rewrite module imports from `obsidian` and `@hesprs/sync-engine-sdk/runtime` to these bridges.
 
 The registered module APIs include, among others:
 
