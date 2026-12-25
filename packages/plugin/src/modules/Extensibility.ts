@@ -1,4 +1,4 @@
-// oxlint-disable max-lines import/no-namespace
+// oxlint-disable max-lines
 import { importCode } from '$/e2e-utils.spec';
 import { solidifyStore } from '@/components/utils';
 import * as runtime from '@/sdk/runtime';

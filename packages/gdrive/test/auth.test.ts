@@ -5,7 +5,7 @@ import {
 	TokenManager,
 } from '@/gdrive/auth';
 import { testKit } from '@hesprs/sync-engine-sdk/dev';
-import obsidian from '@repo/shared/mocks';
+import * as runtime from '@hesprs/sync-engine-sdk/runtime';
 import { expect, mock, test } from 'bun:test';
 import type { RequestParam } from '@hesprs/sync-engine-sdk';
 import type { SecretStorage } from 'obsidian';
@@ -16,14 +16,14 @@ type HttpResponse = { json?: unknown; status?: number; throw?: Error };
 const requests: Array<RequestParam> = [];
 let responses: Array<HttpResponse> = [];
 
-void mock.module('obsidian', () => ({
-	...obsidian,
-	requestUrl: (params: RequestParam) => {
+void mock.module('@hesprs/sync-engine-sdk/runtime', () => ({
+	...runtime,
+	request: (_url: string, params: RequestParam) => {
 		requests.push(params);
 		const response = responses.shift();
 		if (!response) throw new Error('Unexpected request');
 		if (response.throw) return Promise.reject(response.throw);
-		return Promise.resolve({ json: response.json, status: response.status ?? 200 });
+		return Promise.resolve({ json: () => response.json, status: response.status ?? 200 });
 	},
 }));
 
@@ -223,7 +223,7 @@ test('caches tokens and retries bearer requests after a 401', async () => {
 	};
 	const manager = new TokenManager(storage as unknown as SecretStorage);
 	const seen: Array<string | undefined> = [];
-	const req = request((url, params) => {
+	const req = request((_url, params) => {
 		seen.push(params.headers?.Authorization);
 		if (seen.length === 1) {
 			const error = new Error('Unauthorized') as Error & { status: number };

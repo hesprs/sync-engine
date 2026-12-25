@@ -1,13 +1,13 @@
 import { App, DataWriteOptions, ListedFiles, PluginManifest, RequestUrlParam, Stat as Stat$1 } from "obsidian";
 type General$1 = any;
-type Binary = Uint8Array<ArrayBuffer>;
-type MaybePromise<T> = Promise<T> | T;
-type TogglableValue<T = number> = {
+export type Binary = Uint8Array<ArrayBuffer>;
+export type MaybePromise<T> = Promise<T> | T;
+export type TogglableValue<T = number> = {
   enabled: boolean;
   value: T;
 };
-type StringKV = Record<string, string>;
-type FileStat = {
+export type StringKV = Record<string, string>;
+export type FileStat = {
   isDir: false;
   key: string;
   mtime: number;
@@ -15,26 +15,26 @@ type FileStat = {
   uid: string;
   meta: () => MaybePromise<StringKV>;
 };
-type FolderStat = {
+export type FolderStat = {
   isDir: true;
   key: string;
   meta: () => MaybePromise<StringKV>;
 };
-type Stat = FileStat | FolderStat;
-type RecordStat = {
+export type Stat = FileStat | FolderStat;
+export type RecordStat = {
   isDir: false;
   local: string;
   remote: string;
 } | {
   isDir: true;
 };
-type StatsMap = Map<string, Stat>;
-type RecordStatsMap = Map<string, RecordStat>;
-type GlobStrategy = {
+export type StatsMap = Map<string, Stat>;
+export type RecordStatsMap = Map<string, RecordStat>;
+export type GlobStrategy = {
   expr: string;
   strategy: string;
 };
-type Progress<T = string> = {
+export type Progress<T = string> = {
   total: number;
   completed: number;
   current?: T;
@@ -46,7 +46,7 @@ type Progress<T = string> = {
  * - File: `note.md`, `folder/note.md`
  * - Folder: `folder/`, `folder/nested/`
  */
-type RootFs = {
+export type RootFs = {
   getUid(): string;
   read(key: string, stat: FileStat): MaybePromise<Binary>;
   readStream(key: string, stat: FileStat): MaybePromise<ReadableStream<Binary>>;
@@ -59,27 +59,27 @@ type RootFs = {
   exists(key: string): MaybePromise<boolean>;
   list(key: string, reporter: ListReporter): MaybePromise<Array<Stat>>;
 };
-type ListOptions = 'include' | 'exclude' | 'advance';
-type ListReporter = (progress: Required<Progress>) => MaybePromise<ListOptions>;
-type WrappedFs = RootFs & {
+export type ListOptions = 'include' | 'exclude' | 'advance';
+export type ListReporter = (progress: Required<Progress>) => MaybePromise<ListOptions>;
+export type WrappedFs = RootFs & {
   original: Fs;
 };
-type Fs = WrappedFs | RootFs;
-type WriteAtom = {
+export type Fs = WrappedFs | RootFs;
+export type WriteAtom = {
   type: 'write';
   key: string;
   execute: () => MaybePromise<string>;
   resolve: (uid: string) => void;
   reject: (err: Error) => void;
 };
-type DeleteAtom = {
+export type DeleteAtom = {
   type: 'delete';
   key: string;
   execute: () => MaybePromise<void>;
   resolve: () => void;
   reject: (err: Error) => void;
 };
-type MoveAtom = {
+export type MoveAtom = {
   type: 'move';
   oldKey: string;
   newKey: string;
@@ -87,26 +87,26 @@ type MoveAtom = {
   resolve: () => void;
   reject: (err: Error) => void;
 };
-type MkdirAtom = {
+export type MkdirAtom = {
   type: 'mkdir';
   key: string;
   execute: () => MaybePromise<void>;
   resolve: () => void;
   reject: (err: Error) => void;
 };
-type InputAtom = WriteAtom | DeleteAtom | MoveAtom | MkdirAtom;
-type CustomAtom = {
+export type InputAtom = WriteAtom | DeleteAtom | MoveAtom | MkdirAtom;
+export type CustomAtom = {
   type: 'custom';
   execute: () => MaybePromise<void>;
 };
-type OutputAtom = InputAtom | CustomAtom;
-type OptimizerInput = {
+export type OutputAtom = InputAtom | CustomAtom;
+export type OptimizerInput = {
   atoms: Array<InputAtom>;
   fs: Fs;
   executeAtom: (atom: OutputAtom) => Promise<void | string>;
 };
-type OptimizerOutput = Array<OutputAtom>;
-type BatchOptimizer = (input: OptimizerInput) => OptimizerOutput;
+export type OptimizerOutput = Array<OutputAtom>;
+export type BatchOptimizer = (input: OptimizerInput) => OptimizerOutput;
 type GetOperation = {
   type: 'get';
   key: string;
@@ -124,8 +124,8 @@ type DeleteOperation = {
   type: 'delete';
   key: string;
 };
-type StoreOperation<T> = GetOperation | SetOperation<T> | DeleteOperation;
-type StoreSync<T> = {
+export type StoreOperation<T> = GetOperation | SetOperation<T> | DeleteOperation;
+export type StoreSync<T> = {
   size: () => number;
   get: (key: string) => T | undefined;
   set: (key: string, value: T) => void;
@@ -136,7 +136,7 @@ type StoreSync<T> = {
   entries: () => Array<[string, T]>;
   has: (key: string) => boolean;
 };
-type FnVar<T> = {
+export type FnVar<T> = {
   (): T;
   (newValue: T): void;
 };
@@ -778,11 +778,11 @@ type RootValue<T extends object> = RootKey extends keyof T ? Extract<T[RootKey],
 type MergeRootEach<T extends ReadonlyArray<object>> = { [I in keyof T]: ShallowMerge<Omit<T[I], RootKey>, RootValue<T[I]>>; };
 type ExtractKeyEach<T extends ReadonlyArray<object>, K extends Keys<T>> = { [I in keyof T]: K extends keyof T[I] ? T[I][K] : never; };
 type MergeObjects<T extends ReadonlyArray<object>, O extends ReadonlyArray<object> = MergeRootEach<T>> = { [P in Keys<O[number]>]: MergeValues<ExtractKeyEach<O, P>>; };
-type MergeSingleKey<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>> = MergeValues<ExtractKeyEach<InstanceEach<M>, K>>;
+export type MergeSingleKey<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>> = MergeValues<ExtractKeyEach<InstanceEach<M>, K>>;
 type MergePair<A, B> = [A] extends [never] ? B : [B] extends [never] ? A : ShallowMerge<A, B>;
 type MergeValues<T extends ReadonlyArray<unknown>> = T extends readonly [infer First, ...infer Rest] ? [First] extends [never] ? MergeValues<Rest> : Rest extends ReadonlyArray<unknown> ? Rest['length'] extends 0 ? First : MergePair<First, MergeValues<Rest>> : never : never;
 type MergeResult<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>, Pr extends object, Po extends object> = MergeObjects<[Pr, ...PickEach<InstanceEach<M>, K>, Po]>;
-type Context<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>, Pr extends object = {}, Po extends object = {}> = MergeResult<M, K, Pr, Po> & {
+export type Context<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number]>, Pr extends object = {}, Po extends object = {}> = MergeResult<M, K, Pr, Po> & {
   __modules__: WeakMap<M[number], InstanceEach<M>[number]>;
   __getModule__: <C extends new (ctx: General) => InstanceEach<M>[number]>(ctor: C) => InstanceType<C>;
   __addModule__: <N extends ModuleConstructor<Context<[...M, N], K, Pr, Po>>>(newModule: N) => Context<[...M, N], K, Pr, Po>;
@@ -791,7 +791,7 @@ type Context<M extends GeneralModuleInput, K extends Keys<InstanceEach<M>[number
 declare const ROOT_KEY = "root";
 type RootKey = typeof ROOT_KEY;
 type RefMatchingFunc<T> = (newValue: T, oldValue: T) => unknown;
-type Ref<T> = {
+export type Ref<T> = {
   (): T;
   (newValue: T): void;
   subscribe: (func: RefMatchingFunc<T>, options?: {
@@ -802,13 +802,13 @@ type Ref<T> = {
 };
 type HookMatchingFunc<Args extends GeneralArray> = (...args: Args) => unknown;
 type GeneralArray = ReadonlyArray<unknown>;
-type Hook<Args extends GeneralArray = []> = {
+export type Hook<Args extends GeneralArray = []> = {
   (...args: Args): void;
   subscribe: (callback: HookMatchingFunc<Args>) => () => void;
   unsubscribe: (callback: HookMatchingFunc<Args>) => void;
   clear: () => void;
 };
-type Computed<T> = {
+export type Computed<T> = {
   (): T;
   subscribe: (func: RefMatchingFunc<T>, options?: {
     immediate?: boolean;
@@ -817,7 +817,7 @@ type Computed<T> = {
   dispose: () => void;
   clear: () => void;
 };
-declare const OS: {
+export declare const OS: {
   'Android Tablet': boolean;
   iPadOS: boolean;
   Android: boolean;
@@ -826,19 +826,19 @@ declare const OS: {
   macOS: boolean;
   Windows: boolean;
 };
-type RequestParam = Omit<RequestUrlParam, 'body' | 'url'> & {
+export type RequestParam = Omit<RequestUrlParam, 'body' | 'url'> & {
   body?: string | Binary;
   ignoreCancellation?: boolean;
 };
-type RequestResponse = {
+export type RequestResponse = {
   text: () => string;
   bytes: () => Binary;
   json: <T extends object = object>() => T;
   headers: StringKV;
   status: number;
 };
-type Request = (url: string, params?: RequestParam) => Promise<RequestResponse>;
-declare function request(url: string, params?: RequestParam): Promise<RequestResponse>;
+export type Request = (url: string, params?: RequestParam) => Promise<RequestResponse>;
+export declare function request(url: string, params?: RequestParam): Promise<RequestResponse>;
 type VaultRequestParam = ({
   method: 'GET';
 } | {
@@ -881,7 +881,7 @@ type VaultRequestResponseMap = {
   STAT: Stat$1;
   LIST: ListedFiles;
 };
-type VaultRequest = <T extends VaultRequestParam = {
+export type VaultRequest = <T extends VaultRequestParam = {
   method: 'GET';
 }>(key: string, params?: T) => Promise<VaultRequestResponseMap[T['method']]>;
 type TrashOption = 'local' | 'system' | 'permanent';
@@ -923,7 +923,7 @@ declare class Download extends BaseTask<WithRemoteFileStat> {
   exec(): Promise<void>;
   readonly name = "download";
 }
-type RecordStore = StoreSync<RecordStat>;
+export type RecordStore = StoreSync<RecordStat>;
 declare class Storage {
   private readonly ctx;
   private readonly memoryDB;
@@ -1030,9 +1030,9 @@ type TaskOptionsMap = {
   moveLocal: WithOldKey;
   moveRemote: WithOldKey;
 };
-type TaskNames = 'addRecord' | 'removeRecord' | 'createLocalDir' | 'createRemoteDir' | 'download' | 'resolveConflict' | 'removeLocal' | 'removeRemote' | 'upload' | 'moveLocal' | 'moveRemote';
-type Task = CreateLocalDir | CreateRemoteDir | Download | Upload | RemoveLocal | RemoveRemote | RemoveRecord | AddRecord | ResolveConflict | MoveLocal | MoveRemote;
-type ConflictResolverPayload = {
+export type TaskNames = 'addRecord' | 'removeRecord' | 'createLocalDir' | 'createRemoteDir' | 'download' | 'resolveConflict' | 'removeLocal' | 'removeRemote' | 'upload' | 'moveLocal' | 'moveRemote';
+export type Task = CreateLocalDir | CreateRemoteDir | Download | Upload | RemoveLocal | RemoveRemote | RemoveRecord | AddRecord | ResolveConflict | MoveLocal | MoveRemote;
+export type ConflictResolverPayload = {
   local: FileStat;
   remote: FileStat;
   key: string;
@@ -1040,8 +1040,8 @@ type ConflictResolverPayload = {
   remoteFs: Fs;
   record: RecordStore;
 };
-type ConflictResolver = (payload: ConflictResolverPayload) => MaybePromise<void>;
-declare abstract class BaseTask<T extends GenericOptions = GenericOptions> {
+export type ConflictResolver = (payload: ConflictResolverPayload) => MaybePromise<void>;
+export declare abstract class BaseTask<T extends GenericOptions = GenericOptions> {
   readonly options: BaseTaskOptions & T;
   constructor(options: BaseTaskOptions & T);
   readonly remoteFs: Fs;
@@ -1057,22 +1057,22 @@ declare class AddRecord extends BaseTask<WithBothStats> {
   exec(): void;
   readonly name = "addRecord";
 }
-type TaskInfo = {
+export type TaskInfo = {
   name: TaskNames;
   key: string;
   isDir: boolean;
 };
-type FailedTaskResult = TaskInfo & {
+export type FailedTaskResult = TaskInfo & {
   error: Error;
   type: 'failed';
 };
-type SucceededTaskResult = TaskInfo & {
+export type SucceededTaskResult = TaskInfo & {
   type: 'succeeded';
 };
-type CancelledTaskResult = TaskInfo & {
+export type CancelledTaskResult = TaskInfo & {
   type: 'cancelled';
 };
-type TaskResult = SucceededTaskResult | FailedTaskResult | CancelledTaskResult;
+export type TaskResult = SucceededTaskResult | FailedTaskResult | CancelledTaskResult;
 declare const taskMap: {
   readonly addRecord: typeof AddRecord;
   readonly createLocalDir: typeof CreateLocalDir;
@@ -1086,12 +1086,12 @@ declare const taskMap: {
   readonly resolveConflict: typeof ResolveConflict;
   readonly upload: typeof Upload;
 };
-type TaskFactory = <N extends TaskNames>(name: N, options: TaskOptionsMap[N]) => InstanceType<(typeof taskMap)[N]>;
-type Decider = (input: DeciderInput) => Array<Task>;
-type DeciderInput = {
+export type TaskFactory = <N extends TaskNames>(name: N, options: TaskOptionsMap[N]) => InstanceType<(typeof taskMap)[N]>;
+export type Decider = (input: DeciderInput) => Array<Task>;
+export type DeciderInput = {
   localStats: StatsMap;
   remoteStats: StatsMap;
   records: RecordStatsMap;
   taskFactory: TaskFactory;
 };
-export { ListOptions as $, createVaultRequest as A, MergeSingleKey as B, Storage as C, createRangeReadStream as D, CreateLocalDir as E, request as F, FnVar as G, MemoryDBStore as H, Computed as I, BatchOptimizer as J, StoreOperation as K, Hook as L, Request as M, RequestParam as N, VaultFs as O, RequestResponse as P, InputAtom as Q, Ref as R, RecordStore as S, CreateRemoteDir as T, IndexedDBDatabase as U, MemoryDBDatabase as V, IndexedDBStore as W, DeleteAtom as X, CustomAtom as Y, Fs as Z, RemoveRemote as _, StatsMap as _t, FailedTaskResult as a, OutputAtom as at, MoveRemote as b, Binary as bt, TaskResult as c, WriteAtom as ct, ConflictResolver as d, GlobStrategy as dt, ListReporter as et, ConflictResolverPayload as f, MaybePromise as ft, ResolveConflict as g, Stat as gt, Upload as h, RecordStatsMap as ht, CancelledTaskResult as i, OptimizerOutput as it, OS as j, VaultRequest as k, AddRecord as l, FileStat as lt, TaskNames as m, RecordStat as mt, DeciderInput as n, MoveAtom as nt, SucceededTaskResult as o, RootFs as ot, Task as p, Progress as pt, StoreSync as q, TaskFactory as r, OptimizerInput as rt, TaskInfo as s, WrappedFs as st, Decider as t, MkdirAtom as tt, BaseTask as u, FolderStat as ut, RemoveRecord as v, StringKV as vt, Download as w, MoveLocal as x, General$1 as xt, RemoveLocal as y, TogglableValue as yt, Context as z };
+export { AddRecord, CreateLocalDir, CreateRemoteDir, Download, General$1 as General, type IndexedDBDatabase, type IndexedDBStore, type MemoryDBDatabase, type MemoryDBStore, MoveLocal, MoveRemote, RemoveLocal, RemoveRecord, RemoveRemote, ResolveConflict, Storage, Upload, VaultFs, createRangeReadStream, createVaultRequest };

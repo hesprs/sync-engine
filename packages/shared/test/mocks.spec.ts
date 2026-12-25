@@ -46,6 +46,4 @@ const obsidian = {
 	setTooltip: () => {},
 };
 
-export default obsidian;
-
 void mock.module('obsidian', () => obsidian);

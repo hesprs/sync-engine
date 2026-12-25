@@ -1,5 +1,5 @@
-import { D as normalizeGlob, O as prepareGlobMatch, a as setNeedMigration, f as editableList, m as validateOnType, p as settingEntry } from "./index-c4c4ef48.spec.js";
-import { A as createVaultRequest, D as createRangeReadStream, E as CreateLocalDir, F as request, O as VaultFs, T as CreateRemoteDir, Z as Fs, _ as RemoveRemote, b as MoveRemote, bt as Binary, ft as MaybePromise, g as ResolveConflict, h as Upload, j as OS, l as AddRecord, lt as FileStat, m as TaskNames, u as BaseTask, v as RemoveRecord, w as Download, x as MoveLocal, y as RemoveLocal } from "./index-efa13311.spec.js";
+import { editableList, normalizeGlob, prepareGlobMatch, setNeedMigration, settingEntry, validateOnType } from "./index-c4c4ef48.spec.js";
+import { AddRecord, BaseTask, Binary, CreateLocalDir, CreateRemoteDir, Download, FileStat, Fs, MaybePromise, MoveLocal, MoveRemote, OS, RemoveLocal, RemoveRecord, RemoveRemote, ResolveConflict, TaskNames, Upload, VaultFs, createRangeReadStream, createVaultRequest, request } from "./index-efa13311.spec.js";
 export declare const REGRET_ERROR_MESSAGE = "=== Sync Engine Operation Regretted ===";
 declare const { chunkSize, concurrency, streamThreshold }: {
   streamThreshold: number;

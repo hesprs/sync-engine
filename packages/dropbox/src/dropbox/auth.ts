@@ -1,10 +1,10 @@
 import { API_RPC, OAUTH_AUTHORIZE_URL, OAUTH_TOKEN_URL } from './api';
+import { request } from '@hesprs/sync-engine-sdk/runtime';
 import { encodeBase64Url, toBinary } from '@repo/shared/binary';
 import { unveil } from '@repo/shared/build';
 import { sha256 } from '@repo/shared/crypto';
 import { getStatus } from '@repo/shared/error';
 import { compileQuery } from '@repo/shared/path';
-import { requestUrl } from 'obsidian';
 import type { Request, StringKV } from '@hesprs/sync-engine-sdk';
 import type { ObsidianProtocolData, SecretStorage } from 'obsidian';
 
@@ -68,7 +68,7 @@ export async function exchangeCodeForTokens(options: {
 	code: string;
 	verifier: string;
 }): Promise<TokenResult> {
-	const response = await requestUrl({
+	const response = await request(OAUTH_TOKEN_URL, {
 		body: formEncode({
 			client_id: APP_KEY,
 			code: options.code,
@@ -79,9 +79,8 @@ export async function exchangeCodeForTokens(options: {
 		contentType: FORM_CONTENT_TYPE,
 		method: 'POST',
 		throw: false,
-		url: OAUTH_TOKEN_URL,
 	});
-	const data = response.json as TokenResponse;
+	const data = response.json<TokenResponse>();
 	if (!data.access_token || !data.refresh_token || !data.account_id)
 		throw new Error(
 			`Dropbox authorization failed: ${describeAuthError(data, response.status)}`,
@@ -124,11 +123,10 @@ export class TokenManager {
 		return this.getToken()
 			.finally(() => this.secretStorage.deleteSecret(KEYCHAIN_SECRET_ID))
 			.then((access) =>
-				requestUrl({
+				request(`${API_RPC}/2/auth/token/revoke`, {
 					headers: { Authorization: `Bearer ${access}` },
 					method: 'POST',
 					throw: false,
-					url: `${API_RPC}/2/auth/token/revoke`,
 				}),
 			)
 			.catch(() => {});
@@ -147,14 +145,13 @@ export class TokenManager {
 	private async refresh(): Promise<string> {
 		const refresh_token = this.getRefreshToken();
 		if (!refresh_token) throw new Error('Please authenticate the Dropbox account!');
-		const response = await requestUrl({
+		const response = await request(OAUTH_TOKEN_URL, {
 			body: formEncode({ client_id: APP_KEY, grant_type: 'refresh_token', refresh_token }),
 			contentType: FORM_CONTENT_TYPE,
 			method: 'POST',
 			throw: false,
-			url: OAUTH_TOKEN_URL,
 		});
-		const data = response.json as TokenResponse;
+		const data = response.json<TokenResponse>();
 		if (data.access_token) {
 			this.setToken(data.access_token, data.expires_in ?? TOKEN_EXPIRY_FALLBACK);
 			return data.access_token;
@@ -171,10 +168,10 @@ export class TokenManager {
 }
 
 /** Injects the bearer token into every remote request and retries once on 401. */
-export function bearerMiddleware(request: Request, manager: TokenManager): Request {
+export function bearerMiddleware(req: Request, manager: TokenManager): Request {
 	return async (url, params) => {
 		const send = (token: string) =>
-			request(url, {
+			req(url, {
 				...params,
 				headers: { ...params?.headers, Authorization: `Bearer ${token}` },
 			});
