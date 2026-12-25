@@ -47,7 +47,7 @@ type AppPlugin = {
 		body?: string;
 		contentType?: string;
 		headers?: Record<string, string>;
-		method?: RequestUrlParam['method'];
+		method?: string;
 		url: string;
 	}) => Promise<{ body: string; headers: Record<string, string>; status: number }>;
 };

@@ -1,13 +1,13 @@
-import { B as MergeSingleKey, C as Storage, G as FnVar, I as Computed, J as BatchOptimizer, M as Request, R as Ref, S as RecordStore, U as IndexedDBDatabase, V as MemoryDBDatabase, Z as Fs, _t as StatsMap, c as TaskResult, d as ConflictResolver, dt as GlobStrategy, et as ListReporter, ft as MaybePromise, gt as Stat$1, ht as RecordStatsMap, k as VaultRequest, m as TaskNames, ot as RootFs, p as Task, pt as Progress, q as StoreSync, r as TaskFactory, t as Decider, xt as General, yt as TogglableValue, z as Context$1 } from "./index-efa13311.spec.js";
+import { BatchOptimizer, Computed, ConflictResolver, Context as Context$1, Decider, FnVar, Fs, General, GlobStrategy, IndexedDBDatabase, ListReporter, MaybePromise, MemoryDBDatabase, MergeSingleKey, Progress, RecordStatsMap, RecordStore, Ref, Request, RootFs, Stat as Stat$1, StatsMap, Storage, StoreSync, Task, TaskFactory, TaskNames, TaskResult, TogglableValue, VaultRequest } from "./index-efa13311.spec.js";
 import { App, Command, EventRef, ExtraButtonComponent, ObsidianProtocolHandler, Plugin, PluginManifest, Setting as Setting$1, SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionList, SettingDefinitionPage, TextComponent, ToggleComponent, ViewCreator } from "obsidian";
-type ObsidianLanguageCode = 'en' | 'af' | 'am' | 'ar' | 'az' | 'be' | 'bg' | 'bn' | 'ca' | 'cs' | 'da' | 'de' | 'dv' | 'el' | 'en-GB' | 'eo' | 'es' | 'eu' | 'fa' | 'fi' | 'fr' | 'ga' | 'gl' | 'he' | 'hi' | 'hr' | 'hu' | 'id' | 'it' | 'ja' | 'ka' | 'kh' | 'kn' | 'ko' | 'ky' | 'la' | 'lt' | 'lv' | 'ml' | 'ms' | 'nan-TW' | 'ne' | 'nl' | 'nn' | 'no' | 'oc' | 'or' | 'pl' | 'pt' | 'pt-BR' | 'ro' | 'ru' | 'sa' | 'si' | 'sk' | 'sl' | 'sq' | 'sr' | 'sv' | 'sw' | 'ta' | 'te' | 'th' | 'tl' | 'tr' | 'tt' | 'uk' | 'ur' | 'uz' | 'vi' | 'zh' | 'zh-TW';
+export type ObsidianLanguageCode = 'en' | 'af' | 'am' | 'ar' | 'az' | 'be' | 'bg' | 'bn' | 'ca' | 'cs' | 'da' | 'de' | 'dv' | 'el' | 'en-GB' | 'eo' | 'es' | 'eu' | 'fa' | 'fi' | 'fr' | 'ga' | 'gl' | 'he' | 'hi' | 'hr' | 'hu' | 'id' | 'it' | 'ja' | 'ka' | 'kh' | 'kn' | 'ko' | 'ky' | 'la' | 'lt' | 'lv' | 'ml' | 'ms' | 'nan-TW' | 'ne' | 'nl' | 'nn' | 'no' | 'oc' | 'or' | 'pl' | 'pt' | 'pt-BR' | 'ro' | 'ru' | 'sa' | 'si' | 'sk' | 'sl' | 'sq' | 'sr' | 'sv' | 'sw' | 'ta' | 'te' | 'th' | 'tl' | 'tr' | 'tt' | 'uk' | 'ur' | 'uz' | 'vi' | 'zh' | 'zh-TW';
 type Factory<A = undefined> = (args: A) => DocumentFragment | string;
-type Fragment<A = undefined> = (...args: A extends undefined ? [] : [A]) => DocumentFragment;
-type Snippet<A = undefined> = (...args: A extends undefined ? [] : [A]) => string;
+export type Fragment<A = undefined> = (...args: A extends undefined ? [] : [A]) => DocumentFragment;
+export type Snippet<A = undefined> = (...args: A extends undefined ? [] : [A]) => string;
 type TranslationTypes = string | Factory<General>;
-type TranslationResource = Record<string, TranslationTypes>;
+export type TranslationResource = Record<string, TranslationTypes>;
 type TranslateParams<R extends TranslationTypes> = R extends Factory<infer A> ? ([undefined] extends [A] ? [] : [A]) : [];
-type Translate<O extends TranslationResource> = <K extends keyof O>(key: K, ...arg: TranslateParams<O[K]>) => O[K] extends string | Snippet<General> ? string : DocumentFragment;
+export type Translate<O extends TranslationResource> = <K extends keyof O>(key: K, ...arg: TranslateParams<O[K]>) => O[K] extends string | Snippet<General> ? string : DocumentFragment;
 declare class I18n {
   private readonly targetLangs;
   readonly i18n: TranslationResource;
@@ -23,19 +23,19 @@ type OrderedWrapperEntry<T> = {
   priority: number;
   apply: RejectableWrapper<T>;
 };
-type RemoteRequestMiddlewareEntry = OrderedWrapperEntry<Request>;
-type LocalRequestMiddlewareEntry = OrderedWrapperEntry<VaultRequest>;
-type FsWrapperEntry = OrderedWrapperEntry<Fs>;
-type RemoteFsEntry = {
+export type RemoteRequestMiddlewareEntry = OrderedWrapperEntry<Request>;
+export type LocalRequestMiddlewareEntry = OrderedWrapperEntry<VaultRequest>;
+export type FsWrapperEntry = OrderedWrapperEntry<Fs>;
+export type RemoteFsEntry = {
   instantiate: (request: Request) => RootFs;
   prettyName: () => string;
   checkConnection: (request: Request) => MaybePromise<void | Error>;
 };
-type DeciderEntry = {
+export type DeciderEntry = {
   decider: Decider;
   prettyName?: () => string;
 };
-type ConflictResolverEntry = {
+export type ConflictResolverEntry = {
   prettyName: () => string;
   resolver: ConflictResolver;
 };
@@ -45,9 +45,9 @@ type OrderedApplyEntry<F extends GeneralFn> = {
   apply: RejectableApply<F>;
   priority: number;
 };
-type OptimizerEntry = OrderedApplyEntry<BatchOptimizer>;
-type ExecuteSync = (id: string, isCancelled: Ref<boolean>) => MaybePromise<SyncOutcome>;
-type TriggerEntry = {
+export type OptimizerEntry = OrderedApplyEntry<BatchOptimizer>;
+export type ExecuteSync = (id: string, isCancelled: Ref<boolean>) => MaybePromise<SyncOutcome>;
+export type TriggerEntry = {
   priority: number;
   execute: ExecuteSync;
   automatic: boolean;
@@ -149,15 +149,15 @@ type GlobMatchResult = {
   strategy: string;
   advance?: boolean;
 };
-declare function normalizeGlob(glob: string): string | undefined;
-declare function prepareGlobMatch(rules: Array<GlobStrategy>): (path: string) => GlobMatchResult;
-type ExecutionOutcome = 'cancelled' | 'completed' | Error;
-type PlanningOutcome = 'cancelled' | 'noop' | Array<Task> | Error;
-type SyncOutcome = 'noop' | 'completed' | 'cancelled' | Error;
-type RemoteLister = (info: Infras & {
+export declare function normalizeGlob(glob: string): string | undefined;
+export declare function prepareGlobMatch(rules: Array<GlobStrategy>): (path: string) => GlobMatchResult;
+export type ExecutionOutcome = 'cancelled' | 'completed' | Error;
+export type PlanningOutcome = 'cancelled' | 'noop' | Array<Task> | Error;
+export type SyncOutcome = 'noop' | 'completed' | 'cancelled' | Error;
+export type RemoteLister = (info: Infras & {
   reporter: ListReporter;
 }) => MaybePromise<Array<Stat$1>>;
-type PlanningOptions = {
+export type PlanningOptions = {
   remoteLister?: RemoteLister;
   conflictResolver?: ConflictResolver;
   detectMoves?: boolean;
@@ -190,14 +190,14 @@ type SyncEvents = {
     id: string;
   };
 };
-type PlanningInternalEvents = {
+export type PlanningInternalEvents = {
   planningInitialized: Infras & {
     match: (path: string) => GlobMatchResult;
   };
   remoteWalkProgress: Progress;
   planningOutcome: PlanningOutcome;
 };
-type ExecutionInternalEvents = {
+export type ExecutionInternalEvents = {
   executionStarted: Array<Task>;
   taskResult: TaskResult;
   executionOutcome: ExecutionOutcome;
@@ -320,7 +320,7 @@ type SyncViewTranslations = {
   noopSubtitle: string;
   cancelledSubtitle: string;
 } & Record<TaskNames | SyncEntryState, string>;
-type SyncStats = {
+export type SyncStats = {
   id: string;
   trigger: string;
   started: number;
@@ -380,8 +380,8 @@ declare class EventBus {
   readonly dispose: () => void;
 }
 type EventMap = Record<string, unknown>;
-type Dispatch<O extends EventMap> = ReturnType<typeof createEventBus<O>>['dispatch'];
-type On<O extends EventMap> = ReturnType<typeof createEventBus<O>>['on'];
+export type Dispatch<O extends EventMap> = ReturnType<typeof createEventBus<O>>['dispatch'];
+export type On<O extends EventMap> = ReturnType<typeof createEventBus<O>>['on'];
 declare function createEventBus<T extends EventMap>(): {
   dispatch: <E extends keyof T>(...[event, payload]: T[E] extends undefined ? [E] : undefined extends T[E] ? [E, T[E]?] : [E, T[E]]) => void | undefined;
   on: <E extends keyof T>(event: E, callback: (payload: T[E]) => void) => () => boolean;
@@ -394,10 +394,10 @@ type NestedCallableTree = {
   (self: SettingTree): SettingDefinitionItem;
   [key: number]: CallableOrObjectTree;
 };
-type CallableOrObjectTree = NestedCallableTree | {
+export type CallableOrObjectTree = NestedCallableTree | {
   [key: number]: CallableOrObjectTree;
 };
-type SettingEntry = {
+export type SettingEntry = {
   priority: number;
   apply: CallableOrObjectTree;
 };
@@ -450,21 +450,21 @@ type AugmentedSettingDefinitionItem<K extends string = string> = SettingDefiniti
 }) | (SettingDefinition<K> & {
   labels?: Array<LabelDefinition>;
 });
-type LabelDefinition = {
+export type LabelDefinition = {
   text: string;
   tooltip: string;
   color?: string;
   textColor?: string;
 };
-declare function settingEntry(parent: (self: SettingTree) => AugmentedSettingDefinitionItem, children?: CallableOrObjectTree): CallableOrObjectTree;
-declare function validateOnType<T>({ text, parse, onSave, format, immediate }: {
+export declare function settingEntry(parent: (self: SettingTree) => AugmentedSettingDefinitionItem, children?: CallableOrObjectTree): CallableOrObjectTree;
+export declare function validateOnType<T>({ text, parse, onSave, format, immediate }: {
   text: TextComponent;
   parse: (value: string) => T | undefined;
   format?: (value: T) => string;
   onSave: (value: T) => void;
   immediate?: boolean;
 }): void;
-declare function editableList<T>({ memoryDB, items, identifier, saveItems, defaultValue, render, translations: { add, empty, heading }, rerenderSettingTab, extraButtons, reorder }: {
+export declare function editableList<T>({ memoryDB, items, identifier, saveItems, defaultValue, render, translations: { add, empty, heading }, rerenderSettingTab, extraButtons, reorder }: {
   memoryDB: MemoryDBDatabase<General, General>;
   items: Array<T>;
   identifier: string;
@@ -501,8 +501,8 @@ type ModuleInstance = {
   dispose?: () => void;
   start?: () => MaybePromise<void>;
 };
-type ModuleCtor = new (ctx: object) => ModuleInstance;
-type ModuleMeta = {
+export type ModuleCtor = new (ctx: object) => ModuleInstance;
+export type ModuleMeta = {
   id: string;
   name: string;
   version: string;
@@ -513,16 +513,16 @@ type ModuleMeta = {
   readme?: string;
   integrity: string;
 };
-type ModuleSourceConfig = {
+export type ModuleSourceConfig = {
   url: string;
   publicKey: string;
 };
-type AugmentedModuleMeta = ModuleMeta & {
+export type AugmentedModuleMeta = ModuleMeta & {
   enabled: boolean;
   source: string;
   icon: string;
 };
-type ModuleSource = {
+export type ModuleSource = {
   signature: string;
   modules: Array<ModuleMeta>;
 };
@@ -902,7 +902,7 @@ declare class Scheduler {
 declare const internalModules: readonly [typeof EventBus, typeof I18n, typeof Storage, typeof Extensibility, typeof Setting, typeof Registrar, typeof Sync, typeof Scheduler, typeof SyncView, typeof Observability, typeof Bootstrap];
 type InternalModules = typeof internalModules;
 type MergeKeys = 'settings' | 'root' | 'events' | 'i18n';
-type Context = Context$1<InternalModules, MergeKeys, {
+export type Context = Context$1<InternalModules, MergeKeys, {
   app: App;
   addCommand: Plugin['addCommand'];
   removeCommand: Plugin['removeCommand'];
@@ -924,7 +924,7 @@ type Context = Context$1<InternalModules, MergeKeys, {
   saveSettings: () => Promise<void>;
   disposed: boolean;
 }>;
-type Events = MergeSingleKey<InternalModules, 'events'>;
-type Settings = MergeSingleKey<InternalModules, 'settings'>;
-type Translations = MergeSingleKey<InternalModules, 'i18n'>;
-export { DeciderEntry as A, Snippet as B, PlanningOptions as C, normalizeGlob as D, SyncOutcome as E, RemoteFsEntry as F, TranslationResource as H, RemoteRequestMiddlewareEntry as I, TriggerEntry as L, FsWrapperEntry as M, LocalRequestMiddlewareEntry as N, prepareGlobMatch as O, OptimizerEntry as P, Fragment as R, PlanningInternalEvents as S, RemoteLister as T, Translate as V, Dispatch as _, setNeedMigration as a, ExecutionInternalEvents as b, ModuleMeta as c, LabelDefinition as d, editableList as f, SettingEntry as g, CallableOrObjectTree as h, Translations as i, ExecuteSync as j, ConflictResolverEntry as k, ModuleSource as l, validateOnType as m, Events as n, AugmentedModuleMeta as o, settingEntry as p, Settings as r, ModuleCtor as s, Context as t, ModuleSourceConfig as u, On as v, PlanningOutcome as w, ExecutionOutcome as x, SyncStats as y, ObsidianLanguageCode as z };
+export type Events = MergeSingleKey<InternalModules, 'events'>;
+export type Settings = MergeSingleKey<InternalModules, 'settings'>;
+export type Translations = MergeSingleKey<InternalModules, 'i18n'>;
+export { setNeedMigration };

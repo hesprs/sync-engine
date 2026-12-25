@@ -7,7 +7,7 @@ import {
 	TokenManager,
 } from '@/dropbox/auth';
 import { testKit } from '@hesprs/sync-engine-sdk/dev';
-import obsidian from '@repo/shared/mocks';
+import * as runtime from '@hesprs/sync-engine-sdk/runtime';
 import { expect, mock, test } from 'bun:test';
 import type { RequestParam, StringKV } from '@hesprs/sync-engine-sdk';
 import type { ObsidianProtocolData, SecretStorage } from 'obsidian';
@@ -18,16 +18,16 @@ type HttpResponse = { json?: unknown; status?: number; text?: string };
 const requests: Array<RequestParam & { url: string }> = [];
 let responses: Array<HttpResponse> = [];
 
-void mock.module('obsidian', () => ({
-	...obsidian,
-	requestUrl: (params: RequestParam & { url: string }) => {
-		requests.push(params);
+void mock.module('@hesprs/sync-engine-sdk/runtime', () => ({
+	...runtime,
+	request: (url: string, params: RequestParam) => {
+		requests.push(Object.assign(params, { url }));
 		const response = responses.shift();
 		if (!response) throw new Error('Unexpected request');
 		return Promise.resolve({
-			json: response.json,
+			json: () => response.json,
 			status: response.status ?? 200,
-			text: response.text ?? '',
+			text: () => response.text ?? '',
 		});
 	},
 }));

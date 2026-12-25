@@ -6,10 +6,11 @@ import {
 	OAUTH_TOKEN_URL,
 	TOKEN_REVOKE_URL,
 } from './api';
+import { request } from '@hesprs/sync-engine-sdk/runtime';
 import { unveil } from '@repo/shared/build';
 import { getStatus } from '@repo/shared/error';
-import { Platform, requestUrl, SecretStorage } from 'obsidian';
-import type { Request, StringKV } from '@hesprs/sync-engine-sdk';
+import { Platform, SecretStorage } from 'obsidian';
+import type { Request, RequestResponse, StringKV } from '@hesprs/sync-engine-sdk';
 
 const CLIENT_ID = unveil(process.env.CLIENT_ID ?? '');
 const CLIENT_SECRET = unveil(process.env.CLIENT_SECRET ?? ''); // Not really a secret
@@ -76,14 +77,13 @@ function describeAuthError(data: TokenError, status: number): string {
 }
 
 export async function startDeviceAuthorization(): Promise<DeviceAuthorization> {
-	const response = await requestUrl({
+	const response = await request(OAUTH_DEVICE_CODE_URL, {
 		body: formEncode({ client_id: CLIENT_ID, scope: OAUTH_SCOPE }),
 		contentType: FORM_CONTENT_TYPE,
 		method: 'POST',
 		throw: false,
-		url: OAUTH_DEVICE_CODE_URL,
 	});
-	const data = response.json as DeviceCodeResponse | DeviceCodeError;
+	const data = response.json<DeviceCodeResponse | DeviceCodeError>();
 	if ('error' in data)
 		throw new Error(
 			`Google device authorization failed: ${describeAuthError(data, response.status)}`,
@@ -108,9 +108,9 @@ export async function pollDeviceToken(options: {
 		if (options.isCancelled?.()) throw new Error('Google Drive connection was cancelled.');
 		if (Date.now() > deadline)
 			throw new Error('The device code expired, please try connecting again.');
-		let response: Awaited<ReturnType<typeof requestUrl>>;
+		let response: RequestResponse;
 		try {
-			response = await requestUrl({
+			response = await request(OAUTH_TOKEN_URL, {
 				body: formEncode({
 					client_id: CLIENT_ID,
 					client_secret: CLIENT_SECRET,
@@ -120,7 +120,6 @@ export async function pollDeviceToken(options: {
 				contentType: FORM_CONTENT_TYPE,
 				method: 'POST',
 				throw: false,
-				url: OAUTH_TOKEN_URL,
 			});
 		} catch (error) {
 			// Android suspends network access while the app is in background with UnknownHostException error:
@@ -129,7 +128,7 @@ export async function pollDeviceToken(options: {
 			if (Platform.isAndroidApp && String(error).includes('UnknownHostException')) continue;
 			throw error;
 		}
-		const data = response.json as TokenResponse | TokenError;
+		const data = response.json<TokenResponse | TokenError>();
 		if ('access_token' in data)
 			if (data.refresh_token && data.id_token) {
 				// Google may grant fewer scopes than requested, e.g. when a Workspace admin restricts the app.
@@ -199,11 +198,10 @@ export class TokenManager {
 		const token = this.getRefreshToken();
 		if (!token) return;
 		this.secretStorage.deleteSecret(KEYCHAIN_SECRET_ID);
-		return requestUrl({
+		return request(buildUrl(TOKEN_REVOKE_URL, '', { token }), {
 			contentType: FORM_CONTENT_TYPE,
 			method: 'POST',
 			throw: false,
-			url: buildUrl(TOKEN_REVOKE_URL, '', { token }),
 		}).catch(() => {});
 	};
 
@@ -220,7 +218,7 @@ export class TokenManager {
 	private async refresh(): Promise<string> {
 		const refresh_token = this.getRefreshToken();
 		if (!refresh_token) throw new Error('Please authenticate the Google Account!');
-		const response = await requestUrl({
+		const response = await request(OAUTH_TOKEN_URL, {
 			body: formEncode({
 				client_id: CLIENT_ID,
 				client_secret: CLIENT_SECRET,
@@ -230,9 +228,8 @@ export class TokenManager {
 			contentType: FORM_CONTENT_TYPE,
 			method: 'POST',
 			throw: false,
-			url: OAUTH_TOKEN_URL,
 		});
-		const data = response.json as TokenResponse | TokenError;
+		const data = response.json<TokenResponse | TokenError>();
 		if ('access_token' in data) {
 			this.accessToken = data.access_token;
 			this.expiresAt = Date.now() + data.expires_in * 1000;
@@ -250,10 +247,10 @@ export class TokenManager {
 }
 
 /** Injects the bearer token into every remote request and retries once on 401. */
-export function bearerMiddleware(request: Request, manager: TokenManager): Request {
+export function bearerMiddleware(req: Request, manager: TokenManager): Request {
 	return async (url, params) => {
 		const send = (token: string) =>
-			request(url, {
+			req(url, {
 				...params,
 				headers: { ...params?.headers, Authorization: `Bearer ${token}` },
 			});
