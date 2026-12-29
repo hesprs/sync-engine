@@ -280,12 +280,8 @@ export default class WebdavFs implements RootFs {
 			method: 'PUT',
 		});
 		const etag = resHeaders.etag ?? resHeaders['oc-etag'];
-		return Promise.all([
-			etag
-				? Promise.resolve(normalizeEtag(etag))
-				: this.stat(key).then((newStat) => getFileUid(newStat, key)),
-			meta ? this.proppatch(key, meta) : Promise.resolve(),
-		]).then(([uid]) => uid);
+		if (meta) void this.proppatch(key, meta).catch(() => {});
+		return etag ? normalizeEtag(etag) : getFileUid(await this.stat(key), key);
 	}
 
 	async writeStream(key: string, value: MaybePromise<ReadableStream<Binary>>, stat: FileStat) {
