@@ -39,7 +39,7 @@ export type Request = (url: string, params?: RequestParam) => Promise<RequestRes
 /**
  * Obsidian's mobile requestUrl() base64-encodes a binary body one array element per byte, which
  * peaks at ~11x body size in the Webview. Calling the same native plugin it calls, with our own
- * chunked encoder instead, keeps the peak around 4x, or 1.33x on newer WebView.
+ * chunked encoder instead, keeps the peak around 4x, or 2.66x on newer WebView.
  */
 type AppPlugin = {
 	requestUrl: (options: {
