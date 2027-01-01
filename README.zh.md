@@ -158,4 +158,4 @@ Sync Engine 设立了[功能需求清单](https://github.com/hesprs/sync-engine/
 
 本仓库中的 Sync Engine 源码及相关模块均采用 [MIT 开源协议](https://mit-license.org/) 授权。<br>文档网站的内容页面采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
 
-版权所有 ©️ 2026 Hēsperus 及全体贡献者
+版权所有 ©️ 2026-2027 Hēsperus 及全体贡献者

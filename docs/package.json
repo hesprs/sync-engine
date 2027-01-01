@@ -7,17 +7,16 @@
 	"scripts": {
 		"dev:docs": "vitepress dev",
 		"build:docs": "vitepress build",
-		"fix": "TSRS_LINT_RUN_EXTERNAL_CODE=1 oxlint --fix --silent && bun fmt",
-		"check": "tsrs --runExternalCode && TSRS_LINT_RUN_EXTERNAL_CODE=1 oxlint && bun fmt --check"
+		"fix": "bun lint --fix --quiet && bun fmt",
+		"check": "bun check -i && bun lint && bun fmt --check"
 	},
 	"dependencies": {
 		"@json-canvas-viewer/vue": "^1.1.1",
 		"vitepress": "^2.0.0-alpha.21",
 		"vitepress-theme-trito": "^1.3.3",
-		"vue": "^3.5.48"
+		"vue": "^3.5.49"
 	},
 	"devDependencies": {
-		"vite-plugin-json-canvas": "^1.0.1",
-		"vize": "^1.0.0-alpha.2"
+		"vite-plugin-json-canvas": "^1.0.1"
 	}
 }

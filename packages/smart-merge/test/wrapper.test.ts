@@ -83,7 +83,7 @@ test('failed mutation should not update base text', async () => {
 	});
 	const wrapper = smartMergeBaseTextWrapper(remote.fs, store());
 
-	expect(
+	await expect(
 		wrapper.write('failed.md', bytes('body'), file('failed.md', { size: 4 })),
 	).rejects.toThrow('write failed');
 	expect(await store().get('failed.md')).toBeUndefined();

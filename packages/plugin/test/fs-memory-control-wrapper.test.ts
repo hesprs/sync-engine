@@ -155,13 +155,13 @@ test('write failure releases reserved budget', async () => {
 		throw new Error('write failed');
 	};
 
-	expect(
+	await expect(
 		wrapper.write('failed.md', bytes('1234'), file('failed.md', { size: 4 })),
 	).rejects.toThrow('write failed');
 	expect(state.memoryConsumption).toBe(0);
 });
 
-test('read failure does not leave counter incremented', () => {
+test('read failure does not leave counter incremented', async () => {
 	const state = createSharedState(10);
 	const remote = fs();
 	const wrapper = memoryControlWrapper(remote.fs, state);
@@ -170,7 +170,7 @@ test('read failure does not leave counter incremented', () => {
 		throw new Error('read failed');
 	};
 
-	expect(wrapper.read('failed.md', file('failed.md', { size: 4 }))).rejects.toThrow(
+	await expect(wrapper.read('failed.md', file('failed.md', { size: 4 }))).rejects.toThrow(
 		'read failed',
 	);
 	expect(state.memoryConsumption).toBe(0);
@@ -188,7 +188,7 @@ test('memory wrapper writeStream error releases consumed budget', async () => {
 		throw new Error('stream failed');
 	};
 
-	expect(
+	await expect(
 		wrapper.writeStream('failed.md', stream(['1234']), file('failed.md', { size: 4 })),
 	).rejects.toThrow('stream failed');
 	expect(state.memoryConsumption).toBe(0);

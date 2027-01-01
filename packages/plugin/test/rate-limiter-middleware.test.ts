@@ -20,8 +20,8 @@ test('rate limiter middleware queues second request until first resolves', async
 
 	firstDeferred.resolve({ status: 201 });
 
-	expect(firstPending).resolves.toMatchObject({ status: 201 });
-	expect(secondPending).resolves.toMatchObject({ status: 202 });
+	await expect(firstPending).resolves.toMatchObject({ status: 201 });
+	await expect(secondPending).resolves.toMatchObject({ status: 202 });
 	expect(harness.calls).toStrictEqual([{ url: 'first.md' }, { url: 'second.md' }]);
 });
 

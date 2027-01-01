@@ -233,11 +233,11 @@ test('expands brace alternates within segments', () => {
 
 test('expands nested braces and keeps unmatched braces literal', () => {
 	const match = prepareGlobMatch([rule('a{b{1,2},c}', NONE_STRATEGY)]);
-	expect(results(['ab1', 'ab2', 'ac', 'a{b1', 'x'], match)).toEqual({
+	expect(results(['a{b1', 'ab1', 'ab2', 'ac', 'x'], match)).toEqual({
+		'a{b1': { strategy: NONE_STRATEGY },
 		ab1: { strategy: NONE_STRATEGY },
 		ab2: { strategy: NONE_STRATEGY },
 		ac: { strategy: NONE_STRATEGY },
-		'a{b1': { strategy: NONE_STRATEGY },
 		x: { strategy: NONE_STRATEGY },
 	});
 });

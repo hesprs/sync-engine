@@ -296,14 +296,15 @@ const zhTW: Translations = {
 			p2.createEl('code', { text: '/' });
 			p2.appendText(' 為路徑分隔符的簡單檔案路徑，並帶有若干萬用字元擴充：');
 			const olGlob = frag.createEl('ul');
-			// oxlint-disable-next-line sort-keys
 			Object.entries({
+				// oxlint-disable sort-keys
 				'*': '比對單一路徑段內的任意字元。',
 				'**': '比對任意數量的路徑段，包括零個。',
 				'?': '比對一個字元。',
 				'[abc]': '比對集合中的一個字元。',
 				'[!abc]': '比對集合之外的一個字元。',
 				'{a,b,c}': '比對列出的任意變體，花括號可以巢狀。',
+				// oxlint-enable sort-keys
 			}).forEach(([key, text]) => {
 				const li = olGlob.createEl('li');
 				li.createEl('code', { text: key });
@@ -321,12 +322,13 @@ const zhTW: Translations = {
 			olGlob.createEl('li', { text: '規則區分大小寫。' });
 			frag.createEl('p', { text: '內建的同步方向包括：' });
 			const olDirection = frag.createEl('ul');
-			// oxlint-disable-next-line sort-keys
 			Object.entries({
+				// oxlint-disable sort-keys
 				雙向同步: '同步兩側的變更。',
 				鏡像本機: '用本機變更覆蓋遠端。',
 				鏡像遠端: '用遠端變更覆蓋本機。',
 				不同步: '將配對的檔案排除在同步之外。',
+				// oxlint-enable sort-keys
 			}).forEach(([key, text]) => {
 				const li = olDirection.createEl('li');
 				li.createEl('strong', { text: key });

@@ -60,6 +60,19 @@ class ConnectModal extends Modal {
 		contentEl.addClass('markdown-rendered');
 		contentEl.createEl('p', { text: translate('connectInstruction', url) });
 		contentEl.createEl('p', { cls: 'dropbox-auth-status', text: translate('waitingApproval') });
+		const openBrowser = () => {
+			if (Platform.isLinux && Platform.isDesktopApp) {
+				const env = { ...process.env };
+				delete env.CHROME_DESKTOP;
+				// Opening a Chromium-based browser via Electron on Linux will make the browser unable to handle custom-scheme URIs: https://github.com/electron/electron/issues/56402
+				const browser = (
+					window.require('node:child_process') as typeof import('node:child_process')
+				).spawn('xdg-open', [url], { detached: true, env, stdio: 'ignore' });
+				browser.on('error', () => window.open(url, '_external'));
+				browser.unref();
+				// Must open externally as Obsidian's WebViewer core plugin could intercept the link, and itself cannot handle obsidian:// scheme
+			} else window.open(url, '_external');
+		};
 		new Setting(contentEl)
 			.addButton((button) =>
 				button
@@ -72,22 +85,11 @@ class ConnectModal extends Modal {
 					.setCta()
 					.setButtonText(translate('openDropbox'))
 					.onClick(() => {
-						if (Platform.isLinux && Platform.isDesktopApp) {
-							const env = { ...process.env };
-							delete env.CHROME_DESKTOP;
-							// Opening a Chromium-based browser via Electron on Linux will make the browser unable to handle custom-scheme URIs: https://github.com/electron/electron/issues/56402
-							(
-								window.require(
-									'node:child_process',
-								) as typeof import('node:child_process')
-							)
-								.spawn('xdg-open', [url], { detached: true, env, stdio: 'ignore' })
-								.unref();
-							// Must open externally as Obsidian's WebViewer core plugin could intercept the link, and itself cannot handle obsidian:// scheme
-						} else window.open(url, '_external');
+						openBrowser();
 						button.setIcon('check');
 					}),
 			);
+		openBrowser();
 	}
 
 	onClose(): void {
@@ -167,7 +169,7 @@ export default function dropboxSetting(
 							button
 								.setButtonText(translate('connect'))
 								.setCta()
-								.onClick(() => connectDropbox()),
+								.onClick(connectDropbox),
 						);
 					},
 					visible: () => !tokenManager.getRefreshToken(),

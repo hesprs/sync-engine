@@ -13,8 +13,8 @@
 	"scripts": {
 		"dev": "MODE=dev bun --bun tsdown",
 		"compile": "bun --bun tsdown",
-		"fix": "oxlint --silent --fix && bun fmt",
-		"check": "oxlint && bun fmt --check"
+		"fix": "bun lint --fix --quiet && bun fmt",
+		"check": "bun check -i && bun lint && bun fmt --check"
 	},
 	"devDependencies": {
 		"@hesprs/sync-engine-sdk": "workspace:*",

@@ -11,8 +11,8 @@ import type { RequestUrlParam } from 'obsidian';
 
 const { isTablet, isIosApp, isAndroidApp, isWin, isMacOS, isLinux, isPhone, isMobileApp } =
 	Platform;
-// oxlint-disable-next-line sort-keys
 export const OS = {
+	// oxlint-disable sort-keys
 	'Android Tablet': isTablet && isAndroidApp,
 	iPadOS: isTablet && isIosApp,
 	Android: isPhone && isAndroidApp,
@@ -20,6 +20,7 @@ export const OS = {
 	Linux: isLinux,
 	macOS: isMacOS,
 	Windows: isWin,
+	// oxlint-enable sort-keys
 };
 
 export type RequestParam = Omit<RequestUrlParam, 'body' | 'url'> & {

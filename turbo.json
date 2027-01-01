@@ -4,7 +4,7 @@
 	"noUpdateNotifier": true,
 	"concurrency": "100%",
 	"agentGuidance": false,
-	"globalDependencies": ["bunfig.toml", ".oxlintrc.json"],
+	"globalDependencies": ["bunfig.toml"],
 	"tasks": {
 		"compile": {
 			"dependsOn": ["^compile"],

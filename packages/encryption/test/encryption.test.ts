@@ -379,9 +379,9 @@ test('wrong password and malformed content fail to decrypt', async () => {
 		uid: 'uid',
 	});
 
-	expect(wrongShim.read('Folder/file.md', stat)).rejects.toThrow(DECRYPTION_ERROR_MESSAGE);
+	await expect(wrongShim.read('Folder/file.md', stat)).rejects.toThrow(DECRYPTION_ERROR_MESSAGE);
 	wrong.base.control.read = () => new Uint8Array(1);
-	expect(wrongShim.read('Folder/file.md', stat)).rejects.toThrow(DECRYPTION_ERROR_MESSAGE);
+	await expect(wrongShim.read('Folder/file.md', stat)).rejects.toThrow(DECRYPTION_ERROR_MESSAGE);
 });
 
 test('zero byte content round trips', async () => {

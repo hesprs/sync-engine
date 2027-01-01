@@ -120,8 +120,7 @@ function canCollapseFolder(pair: Pair, tasks: Array<Task>) {
 	return children.every((task) => {
 		const move = getMoveInfo(task);
 		return (
-			move !== undefined &&
-			move.side === pair.delete.side &&
+			move?.side === pair.delete.side &&
 			dirname(move.key) === pair.create.task.key &&
 			basename(move.oldKey) === basename(move.key)
 		);

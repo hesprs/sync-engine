@@ -6,9 +6,7 @@ import canvas from 'vite-plugin-json-canvas';
 import { defineConfig } from 'vitepress';
 import type { ThemeConfig } from 'vitepress-theme-trito';
 
-function p(path: string) {
-	return resolve(import.meta.dirname, '..', path);
-}
+const p = (path: string) => resolve(import.meta.dirname, '..', path);
 
 const srcDir = p('src/pages');
 const preserveMarkdownSymlinks = {
@@ -39,7 +37,7 @@ const localeConfig = configGenerator<ThemeConfig>((t) => {
 		lang: t('code'),
 		themeConfig: {
 			footer: {
-				copyright: `${t('copyright')} © 2026 Hēsperus`,
+				copyright: `${t('copyright')} © 2026-2027 Hēsperus`,
 				message: t('licenseMessage'),
 			},
 			nav: [

@@ -134,7 +134,8 @@ class OptimizationFs implements WrappedFs {
 }
 
 function createCachedPromise<T>(fn: () => MaybePromise<T>) {
-	// oxlint-disable-next-line unicorn/no-null use null since functions can return `undefined`
+	// Use null since functions can return undefined
+	// oxlint-disable-next-line unicorn/no-null
 	let promise: MaybePromise<T> | null = null;
 	let resolve: (value: T) => void;
 	let reject: (reason: Error) => void;

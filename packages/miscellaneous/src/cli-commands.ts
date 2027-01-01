@@ -111,8 +111,8 @@ export default class CliCommands {
 			registerCliHandler(
 				`${se}:install-module`,
 				'Install or update a Sync Engine module',
-				// oxlint-disable-next-line sort-keys
 				{
+					// oxlint-disable sort-keys
 					id: { description: 'The module ID', required: true, value: '<id>' },
 					enable: { description: 'Whether to enable after installation' },
 					source: {
@@ -120,6 +120,7 @@ export default class CliCommands {
 							'Specify a source to install from, omit to select the first match',
 						value: '<URL>',
 					},
+					// oxlint-enable sort-keys
 				},
 				async ({ id, source, enable }) => {
 					const selected = await fetchSources().then((mods) =>
@@ -214,8 +215,8 @@ export default class CliCommands {
 			registerCliHandler(
 				`${se}:edit-module`,
 				'Edit the metadata of a Sync Engine module',
-				// oxlint-disable-next-line sort-keys
 				{
+					// oxlint-disable sort-keys
 					id: { description: 'The module ID', required: true, value: '<id>' },
 					name: { description: "The module's pretty name", value: '<name>' },
 					version: { description: "The module's version", value: '<semver>' },
@@ -235,6 +236,7 @@ export default class CliCommands {
 							"The module's source, can be set to empty string to disable update",
 						value: '<url or empty string>',
 					},
+					// oxlint-enable sort-keys
 				},
 				async ({
 					id,

@@ -1,4 +1,7 @@
-// oxlint-disable typescript/no-extraneous-class no-useless-constructor no-empty-function
+// oxlint-disable typescript/no-extraneous-class
+// oxlint-disable no-useless-constructor
+// oxlint-disable no-empty-function
+// oxlint-disable import/no-nodejs-modules
 import { mock } from 'bun:test';
 
 Object.assign(globalThis, {

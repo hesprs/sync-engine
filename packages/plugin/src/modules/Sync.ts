@@ -295,7 +295,7 @@ async function list({
 }: {
 	listLocal: ReporterLister;
 	listRemote: ReporterLister;
-	listRecord: () => MaybePromise<Array<[string, RecordStat]>>;
+	listRecord: () => Array<[string, RecordStat]>;
 	match: (path: string) => GlobMatchResult;
 	postProcess: PostProcess;
 }) {
@@ -350,10 +350,12 @@ async function list({
 			ensureStrategy(strategy);
 			mapping[strategy].records.set(key, stat);
 		});
-	// oxlint-disable-next-line sort-keys : getting records must be after remote listing, since remote listing may modify records
+	// Getting records must be after remote listing, since remote listing may modify records
 	const listRemoteAndRecord = async () => ({
+		// oxlint-disable sort-keys
 		remoteList: await listRemote((prog) => reporter(prog, 'remote')),
-		recordList: await listRecord(),
+		recordList: listRecord(),
+		// oxlint-enable sort-keys
 	});
 	const [localList, { recordList, remoteList }] = await Promise.all([
 		listLocal((prog) => reporter(prog, 'local')),

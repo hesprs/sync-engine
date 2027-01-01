@@ -187,13 +187,13 @@ test('pending authorization resolves only its matching callback', async () => {
 	expect(await first).toStrictEqual({ code: 'right' });
 });
 
-test('pending authorization surfaces denial and cancellation', () => {
+test('pending authorization surfaces denial and cancellation', async () => {
 	const pending = new PendingAuthorization();
 	const denied = pending.waitFor('state-1');
 	pending.notify(callback({ error: 'access_denied', state: 'state-1' }));
-	expect(denied).rejects.toThrow('denied');
+	await expect(denied).rejects.toThrow('denied');
 
 	const cancelled = pending.waitFor('state-2');
 	pending.cancel('state-2');
-	expect(cancelled).rejects.toThrow('cancelled');
+	await expect(cancelled).rejects.toThrow('cancelled');
 });
