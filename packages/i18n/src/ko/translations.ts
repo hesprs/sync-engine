@@ -310,12 +310,14 @@ const ko: Translations = {
 			pattern.appendText('를 사용하며 다음 패턴을 쓸 수 있습니다.');
 			const patterns = frag.createEl('ul');
 			for (const [key, text] of Object.entries({
+				// oxlint-disable sort-keys
 				'*': '경로 구간 하나 안에서 문자 0개 이상과 일치합니다.',
 				'**': '경로 구간 0개 이상과 일치합니다.',
 				'?': '문자 하나와 일치합니다.',
-				'[!abc]': '괄호 안에 없는 문자 하나와 일치합니다.',
 				'[abc]': '괄호 안의 문자 중 하나와 일치합니다.',
+				'[!abc]': '괄호 안에 없는 문자 하나와 일치합니다.',
 				'{a,b,c}': '나열한 패턴 중 하나와 일치합니다. 중괄호를 중첩할 수 있습니다.',
+				// oxlint-enable sort-keys
 			})) {
 				const item = patterns.createEl('li');
 				item.createEl('code', { text: key });
@@ -337,10 +339,12 @@ const ko: Translations = {
 			frag.createEl('p', { text: '기본 제공 동기화 방향' });
 			const directions = frag.createEl('ul');
 			for (const [name, text] of Object.entries({
-				'동기화 안 함': '규칙에 일치하는 파일을 동기화에서 제외합니다.',
-				'로컬 기준 미러링': '로컬 변경 사항으로 원격 파일을 덮어씁니다.',
+				// oxlint-disable sort-keys
 				'양방향 동기화': '양쪽의 변경 사항을 서로 반영합니다.',
+				'로컬 기준 미러링': '로컬 변경 사항으로 원격 파일을 덮어씁니다.',
 				'원격 기준 미러링': '원격 변경 사항으로 로컬 파일을 덮어씁니다.',
+				'동기화 안 함': '규칙에 일치하는 파일을 동기화에서 제외합니다.',
+				// oxlint-enable sort-keys
 			})) {
 				const item = directions.createEl('li');
 				item.createEl('strong', { text: name });

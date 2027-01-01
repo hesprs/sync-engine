@@ -160,4 +160,4 @@ Sync Engine has a [wishlist of features](https://github.com/hesprs/sync-engine/i
 
 The source code of Sync Engine and modules in this repository are licensed under the [MIT License](https://mit-license.org/).<br>Pages in the documentation website are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license.
 
-Copyright ©️ 2026 Hēsperus and All Contributors
+Copyright ©️ 2026-2027 Hēsperus and All Contributors

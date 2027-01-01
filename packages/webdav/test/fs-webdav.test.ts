@@ -226,7 +226,7 @@ test('empty chunked stream skips put and still mkcol move', async () => {
 	]);
 });
 
-test('chunked upload error deletes temp folder and rethrows original error', () => {
+test('chunked upload error deletes temp folder and rethrows original error', async () => {
 	const webdav = createWebdavFs({ chunkedUpload: true });
 	let uploadFolderUrl = '';
 	const uploadError = new Error('upload failed');
@@ -241,7 +241,7 @@ test('chunked upload error deletes temp folder and rethrows original error', () 
 	});
 
 	const source = createStream([bytes('chunk')]);
-	expect(
+	await expect(
 		webdav.fs.writeStream('Notes/fail.md', source, file('Notes/fail.md', { size: 5 })),
 	).rejects.toBe(uploadError);
 	expect(webdav.calls.map(({ method, url }) => ({ method, url }))).toStrictEqual([
@@ -251,7 +251,7 @@ test('chunked upload error deletes temp folder and rethrows original error', () 
 	]);
 });
 
-test('chunked finalization error deletes temp folder and rethrows original error', () => {
+test('chunked finalization error deletes temp folder and rethrows original error', async () => {
 	const webdav = createWebdavFs({ chunkedUpload: true });
 	let uploadFolderUrl = '';
 	const moveError = new Error('move failed');
@@ -267,7 +267,7 @@ test('chunked finalization error deletes temp folder and rethrows original error
 	});
 
 	const source = createStream([bytes('chunk')]);
-	expect(
+	await expect(
 		webdav.fs.writeStream('Notes/finalize.md', source, file('Notes/finalize.md', { size: 5 })),
 	).rejects.toBe(moveError);
 	expect(webdav.calls.map(({ method, url }) => ({ method, url }))).toStrictEqual([
@@ -287,7 +287,9 @@ test('delete swallows 404 and rethrows other failures', async () => {
 	});
 
 	await webdav.fs.delete('Notes/file.md');
-	expect(webdav.fs.delete('Notes/file.md')).rejects.toThrow('WebDAV request failed: 500 DELETE');
+	await expect(webdav.fs.delete('Notes/file.md')).rejects.toThrow(
+		'WebDAV request failed: 500 DELETE',
+	);
 });
 
 test('requestOrThrow throws parsed WebDAV error message with status', () => {

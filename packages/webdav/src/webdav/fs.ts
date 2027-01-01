@@ -348,7 +348,7 @@ export default class WebdavFs implements RootFs {
 			const items = await this.propfind({ key });
 			const item = items.find((candidate) => isTargetItem(key, this.endpoint, candidate));
 			return Boolean(item);
-		} catch (error: unknown) {
+		} catch (error) {
 			if (getStatus(error) === 404) return false;
 			throw error;
 		}

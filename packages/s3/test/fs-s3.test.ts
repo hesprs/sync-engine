@@ -67,7 +67,7 @@ test('read gets encoded object bytes and maps S3 XML errors', async () => {
 		}),
 	);
 	parsedResponse = { Error: { Code: 'NoSuchKey', Message: 'missing object' } };
-	expect(errorFs.fs.read('missing')).rejects.toMatchObject({
+	await expect(errorFs.fs.read('missing')).rejects.toMatchObject({
 		message: 'S3 NoSuchKey: missing object',
 		status: 404,
 	});
@@ -181,7 +181,7 @@ test('writeStream aborts multipart upload after part failure', async () => {
 
 	const source = createStream([bytes('failed')]);
 	const destination = file('failed.bin', { size: 5 * 1024 * 1024 });
-	expect(s3.fs.writeStream('failed.bin', source, destination)).rejects.toBe(uploadError);
+	await expect(s3.fs.writeStream('failed.bin', source, destination)).rejects.toBe(uploadError);
 	// The abort request is fire-and-forget, so wait for it to be issued.
 	await aborted.promise;
 	expect(s3.calls.map(({ method }) => method)).toStrictEqual(['POST', 'PUT', 'DELETE']);
@@ -196,9 +196,9 @@ test('delete and exists treat 404 as absent but propagate other statuses', async
 		return response({ status: 500, text: '<Error><Code>InternalError</Code></Error>' });
 	});
 	await s3.fs.delete('gone');
-	expect(s3.fs.delete('broken')).rejects.toMatchObject({ status: 500 });
+	await expect(s3.fs.delete('broken')).rejects.toMatchObject({ status: 500 });
 	expect(await s3.fs.exists('missing')).toBe(false);
-	expect(s3.fs.exists('broken')).rejects.toMatchObject({ status: 500 });
+	await expect(s3.fs.exists('broken')).rejects.toMatchObject({ status: 500 });
 
 	const root = createS3Fs();
 	expect(await root.fs.exists('/')).toBe(true);

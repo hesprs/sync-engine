@@ -5,6 +5,5 @@
 		"jsx": "preserve",
 		"jsxImportSource": "vue"
 	},
-	"contentMappers": [{ "package": "vize", "extensions": [".vue"] }],
 	"include": ["src/**/*.ts", "src/**/*.vue", ".vitepress/**/*.ts"]
 }

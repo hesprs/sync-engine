@@ -49,12 +49,12 @@
 		"provenance": true
 	},
 	"scripts": {
-		"dev:plugin": "MODE=dev BUILD=plugin tsdown",
-		"build:plugin": "BUILD=plugin tsdown",
-		"dev": "MODE=dev tsdown",
-		"compile": "tsdown",
-		"fix": "oxlint --silent --fix && bun fmt",
-		"check": "oxlint && bun fmt --check",
+		"dev:plugin": "MODE=dev BUILD=plugin bun --bun tsdown",
+		"build:plugin": "BUILD=plugin bun --bun tsdown",
+		"dev": "MODE=dev bun --bun tsdown",
+		"compile": "bun --bun tsdown",
+		"fix": "bun lint --fix --quiet && bun fmt",
+		"check": "bun check -i && bun lint && bun fmt --check",
 		"tests": "bun test --parallel"
 	},
 	"dependencies": {
@@ -67,6 +67,7 @@
 		"postcss-merge-rules": "^9.1.5",
 		"solid-js": "1.9.20",
 		"synthkernel": "^0.1.1",
+		"tsrs": "^7.1.2",
 		"uni-kv": "catalog:",
 		"unocss": "^66.15.0",
 		"unplugin-solid": "2.0.0",

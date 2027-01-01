@@ -334,14 +334,15 @@ const en: Translations = {
 			p2.createEl('code', { text: '/' });
 			p2.appendText(' as path separator and several wildcard extensions:');
 			const olGlob = frag.createEl('ul');
-			// oxlint-disable-next-line sort-keys
 			Object.entries({
+				// oxlint-disable sort-keys
 				'*': 'matches any characters within one path segment.',
 				'**': 'matches any number of segments, including none.',
 				'?': 'matches one character.',
 				'[abc]': 'matches one character from the set.',
 				'[!abc]': 'matches one outside the set.',
 				'{a,b,c}': 'matches any listed variants, and braces can nest.',
+				// oxlint-enable sort-keys
 			}).forEach(([key, text]) => {
 				const li = olGlob.createEl('li');
 				li.createEl('code', { text: key });
@@ -361,12 +362,13 @@ const en: Translations = {
 			olGlob.createEl('li', { text: 'Rules are case-sensitive.' });
 			frag.createEl('p', { text: 'The built-in sync directions including:' });
 			const olDirection = frag.createEl('ul');
-			// oxlint-disable-next-line sort-keys
 			Object.entries({
+				// oxlint-disable sort-keys
 				Bidirectional: 'syncs changes from both sides.',
 				'Mirror local': 'overwrite remote with local changes.',
 				'Mirror remote': 'overwrite local with remote changes.',
 				"Don't sync": 'exclude the matching files from sync.',
+				// oxlint-enable sort-keys
 			}).forEach(([key, text]) => {
 				const li = olDirection.createEl('li');
 				li.createEl('strong', { text: key });

@@ -1,5 +1,4 @@
 test-files
-.ignore
 .obsidian
 .trash
 .obsidianignore
@@ -11,7 +10,7 @@ Sync Engine Logs
 **/cache
 **/.env
 modules-signing.key
-harness.tgz
+*.tsbuildinfo
 harness.config.ts
 !packages/plugin/dist
 packages/plugin/dist/**/*.js

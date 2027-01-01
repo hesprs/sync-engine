@@ -347,8 +347,8 @@ const ru: Translations = {
 				' в качестве разделителя пути и несколькими расширениями подстановочных знаков:',
 			);
 			const olGlob = frag.createEl('ul');
-			// oxlint-disable-next-line sort-keys
 			Object.entries({
+				// oxlint-disable sort-keys
 				'*': 'соответствует любым символам внутри одного сегмента пути.',
 				'**': 'соответствует любому количеству сегментов, включая ни одного.',
 				'?': 'соответствует одному символу.',
@@ -356,6 +356,7 @@ const ru: Translations = {
 				'[!abc]': 'соответствует одному символу вне набора.',
 				'{a,b,c}':
 					'соответствует любому из перечисленных вариантов, фигурные скобки могут вкладываться.',
+				// oxlint-enable sort-keys
 			}).forEach(([key, text]) => {
 				const li = olGlob.createEl('li');
 				li.createEl('code', { text: key });
@@ -377,7 +378,6 @@ const ru: Translations = {
 			olGlob.createEl('li', { text: 'Регистр в правилах учитывается.' });
 			frag.createEl('p', { text: 'Встроенные направления синхронизации включают:' });
 			const olDirection = frag.createEl('ul');
-			// oxlint-disable-next-line sort-keys
 			Object.entries({
 				Двунаправленная: 'синхронизирует изменения с обеих сторон.',
 				'Зеркало локального хранилища':

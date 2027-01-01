@@ -256,7 +256,7 @@ export function bearerMiddleware(req: Request, manager: TokenManager): Request {
 			});
 		try {
 			return await manager.getToken().then(send);
-		} catch (error: unknown) {
+		} catch (error) {
 			if (getStatus(error) !== 401) throw error;
 			manager.invalidate();
 			return manager.getToken(true).then(send);

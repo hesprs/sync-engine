@@ -10,11 +10,11 @@ This is the monorepo for an extensible Obsidian syncing plugin to sync vault fil
 
 ## Techstack
 
-- **TypeScript 6** as programming language
+- **TypeScript 7** as programming language
 - **Bun** as its package manager and task runner
 - **Turbo** for monorepo orchestration
 - **Tsdown** for building
-- **Oxlint and Bun fmt** for linting and formatting
+- **Bun lint and fmt** for linting and formatting
 - **Solid.js** and **TailwindCSS** (via UnoCSS) for UI
 - **VitePress** for documentation website
 - custom package **SynthKernel** for dependency injection
@@ -26,7 +26,7 @@ This is the monorepo for an extensible Obsidian syncing plugin to sync vault fil
 - `bun dev:docs`: start docs dev server
 - `bun build:docs`: build docs website
 - `bun fix`: format and fix fixable lint errors (always run before `bun check`).
-- `bun check`: check types, lint and format (no file change, Oxlint does type check).
+- `bun check`: check types, lint and format (no file change).
 - `bun dev`: building without clearing dist.
 - `bun tests`: run all tests (do not use `bun test`).
 - `bun tests -F <package-name> -- <test path>`: run tests in specific file.

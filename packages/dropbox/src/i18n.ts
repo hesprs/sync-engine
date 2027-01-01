@@ -12,13 +12,13 @@ export const en: DropboxTranslations = {
 		'Click the button to connect to your Dropbox account. Approve access in your browser and Obsidian picks up the result automatically.',
 	connectInstruction: (url) =>
 		createFragment((frag) => {
-			frag.appendText('Please visit ');
+			frag.appendText(
+				'Please approve access in your browser, switch back to Obsidian when finished. Click "Open Dropbox" to visit ',
+			);
 			frag.createEl('a', { attr: { href: url } }).createEl('code', {
 				text: OAUTH_AUTHORIZE_URL,
 			});
-			frag.appendText(
-				' and approve access in your browser, switch back to Obsidian when finished.',
-			);
+			frag.appendText(' if the browser is not automatically opened.');
 		}),
 	connectSuccess: 'Connected to Dropbox account.',
 	connectTitle: 'Connect Dropbox',
@@ -43,11 +43,13 @@ export const ru: DropboxTranslations = {
 		'Нажмите кнопку, чтобы подключиться к вашему аккаунту Dropbox. Подтвердите доступ в браузере, и Obsidian автоматически получит результат.',
 	connectInstruction: (url) =>
 		createFragment((frag) => {
-			frag.appendText('Откройте ');
+			frag.appendText(
+				'Подтвердите доступ в браузере, затем вернитесь в Obsidian. Нажмите «Открыть Dropbox», чтобы перейти на ',
+			);
 			frag.createEl('a', { attr: { href: url } }).createEl('code', {
 				text: OAUTH_AUTHORIZE_URL,
 			});
-			frag.appendText(' и подтвердите доступ в браузере, затем вернитесь в Obsidian.');
+			frag.appendText(', если браузер не открылся автоматически.');
 		}),
 	connectSuccess: 'Подключено к аккаунту Dropbox.',
 	connectTitle: 'Подключение Dropbox',
@@ -71,11 +73,13 @@ export const zhTW: DropboxTranslations = {
 		'點擊按鈕以連結您的 Dropbox 帳號。在瀏覽器中核准存取權限後，Obsidian 會自動接收結果。',
 	connectInstruction: (url) =>
 		createFragment((frag) => {
-			frag.appendText('請前往 ');
+			frag.appendText(
+				'請在瀏覽器中核准存取權限，完成後切換回 Obsidian。若瀏覽器未自動開啟，請點擊「開啟 Dropbox」前往 ',
+			);
 			frag.createEl('a', { attr: { href: url } }).createEl('code', {
 				text: OAUTH_AUTHORIZE_URL,
 			});
-			frag.appendText('，並在瀏覽器中核准存取權限，完成後切換回 Obsidian。');
+			frag.appendText('。');
 		}),
 	connectSuccess: '已成功連線至 Dropbox 帳號。',
 	connectTitle: '連結 Dropbox',
@@ -99,11 +103,13 @@ export const zh: DropboxTranslations = {
 		'点击按钮连接到您的 Dropbox 账号。在浏览器中批准访问后，Obsidian 会自动接收结果。',
 	connectInstruction: (url) =>
 		createFragment((frag) => {
-			frag.appendText('请访问 ');
+			frag.appendText(
+				'请在浏览器中批准访问，完成后切换回 Obsidian。若浏览器未自动打开，请点击“打开 Dropbox”前往 ',
+			);
 			frag.createEl('a', { attr: { href: url } }).createEl('code', {
 				text: OAUTH_AUTHORIZE_URL,
 			});
-			frag.appendText('，并在浏览器中批准访问，完成后切换回 Obsidian。');
+			frag.appendText('。');
 		}),
 	connectSuccess: '已连接至 Dropbox 账号。',
 	connectTitle: '连接 Dropbox',
@@ -127,10 +133,13 @@ export const ko: DropboxTranslations = {
 		'버튼을 눌러 Dropbox 계정에 연결하세요. 브라우저에서 접근을 허용하면 Obsidian이 자동으로 승인 결과를 확인합니다.',
 	connectInstruction: (url) =>
 		createFragment((frag) => {
+			frag.appendText(
+				'브라우저에서 접근을 허용한 뒤 완료되면 Obsidian으로 돌아오세요. 브라우저가 자동으로 열리지 않으면 “Dropbox 열기”를 클릭해 ',
+			);
 			frag.createEl('a', { attr: { href: url } }).createEl('code', {
 				text: OAUTH_AUTHORIZE_URL,
 			});
-			frag.appendText('에 접속해 브라우저에서 접근을 허용한 뒤 Obsidian으로 돌아오세요.');
+			frag.appendText('에 접속하세요.');
 		}),
 	connectSuccess: 'Dropbox 계정에 연결했습니다.',
 	connectTitle: 'Dropbox 연결',

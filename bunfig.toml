@@ -1,5 +1,193 @@
 preload = ["./scripts/harness-preload.ts"]
 
+[lint]
+typeAware = true
+ignorePatterns = ["**/node_modules/**", "**/dist/**", "*.js", "*.d.ts"]
+
+[lint.categories]
+correctness = "warn"
+perf = "warn"
+nursery = "warn"
+suspicious = "warn"
+style = "warn"
+restriction = "warn"
+pedantic = "warn"
+
+[lint.rules]
+"n/*" = "off"
+"react/*" = "off"
+"react-hooks/*" = "off"
+"react-perf/*" = "off"
+"jsx-a11y/*" = "off"
+"@next/next/*" = "off"
+
+"@typescript-eslint/prefer-readonly-parameter-types" = "off"
+"unicorn/no-array-sort" = "off"
+"unicorn/no-array-reverse" = "off"
+"@typescript-eslint/no-unnecessary-condition" = "off"
+"@typescript-eslint/consistent-return" = "off"
+func-style = "off"
+max-statements = "off"
+"import/no-named-export" = "off"
+curly = ["warn", "multi"]
+no-ternary = "off"
+no-nested-ternary = "off"
+"unicorn/no-nested-ternary" = "off"
+"@typescript-eslint/array-type" = ["warn", { default = "generic" }]
+id-length = "off"
+init-declarations = "off"
+no-magic-numbers = "off"
+"import/exports-last" = "off"
+"import/group-exports" = "off"
+no-continue = "off"
+"@typescript-eslint/no-unsafe-type-assertion" = "off"
+"@typescript-eslint/consistent-type-definitions" = ["warn", "type"]
+"@typescript-eslint/parameter-properties" = ["warn", { prefer = "parameter-property" }]
+prefer-destructuring = ["warn", { AssignmentExpression = { array = false, object = false } }]
+"unicorn/prefer-global-this" = "off"
+no-new = "off"
+sort-imports = "off"
+no-duplicate-imports = ["warn", { allowSeparateTypeImports = true }]
+new-cap = "off"
+"@typescript-eslint/consistent-type-imports" = "off"
+"unicorn/no-await-expression-member" = "off"
+no-await-in-loop = "off"
+max-params = ["warn", { max = 4 }]
+"unicorn/filename-case" = [
+	"warn",
+	{ cases = { kebabCase = true, camelCase = false, snakeCase = false, pascalCase = true }, ignore = [
+		"zh-TW.ts",
+	] },
+]
+"unicorn/consistent-function-scoping" = "off"
+sort-keys = ["warn", "asc", {
+	natural = true,
+	allowLineSeparatedGroups = false,
+}]
+# Bun glob skips dot directories, so the VitePress theme stylesheet needs its own pattern.
+"import/no-unassigned-import" = [
+	"warn",
+	{ allow = ["**/*.css", "**/*.scss", "**/*.less", "tsdown/client", "**/.vitepress/**/*.css"] },
+]
+no-underscore-dangle = [
+	"warn",
+	{ allow = ["__root__", "__assign__", "__getModule__", "__addModule__"] },
+]
+"unicorn/number-literal-case" = "off"
+no-multi-assign = "off"
+"@typescript-eslint/method-signature-style" = ["warn", "property"]
+"@typescript-eslint/explicit-module-boundary-types" = "off"
+"@typescript-eslint/explicit-member-accessibility" = ["warn", { accessibility = "no-public" }]
+"@typescript-eslint/explicit-function-return-type" = "off"
+"@typescript-eslint/promise-function-async" = "off"
+no-void = "off"
+no-use-before-define = "off"
+"unicorn/no-abusive-eslint-disable" = "off"
+no-undefined = "off"
+"oxc/no-optional-chaining" = "off"
+no-empty-function = ["warn", { allow = ["arrowFunctions"] }]
+"oxc/no-async-await" = "off"
+"oxc/no-rest-spread-properties" = "off"
+"import/no-default-export" = "off"
+"import/no-relative-parent-imports" = "off"
+"unicorn/no-array-for-each" = "off"
+default-case = "off"
+no-plusplus = "off"
+no-bitwise = "off"
+no-param-reassign = "off"
+complexity = "off"
+"@typescript-eslint/non-nullable-type-assertion-style" = "off"
+"import/unambiguous" = "off"
+"@typescript-eslint/no-dynamic-delete" = "off"
+"@typescript-eslint/no-invalid-void-type" = "off"
+max-lines-per-function = "off"
+"unicorn/no-array-callback-reference" = "off"
+"import/max-dependencies" = "off"
+"@typescript-eslint/no-confusing-void-expression" = "off"
+max-classes-per-file = "off"
+"@typescript-eslint/strict-boolean-expressions" = "off"
+require-unicode-regexp = ["warn", { requireFlag = "u" }]
+"@typescript-eslint/strict-void-return" = "off"
+"unicorn/explicit-length-check" = "off"
+max-lines = ["warn", { max = 500 }]
+"@typescript-eslint/prefer-nullish-coalescing" = ["warn", { ignorePrimitives = true }]
+"unicorn/prefer-query-selector" = "off"
+no-inline-comments = "off"
+"unicorn/prefer-number-coercion" = "off"
+prefer-promise-reject-errors = "off"
+no-throw-literal = "off"
+max-depth = "off"
+"@typescript-eslint/switch-exhaustiveness-check" = "off"
+no-loop-func = "off"
+radix = "off"
+"unicorn/import-style" = "off"
+"unicorn/no-process-exit" = "off"
+one-var = ["warn", "never"]
+"unicorn/max-nested-calls" = ["warn", { max = 5 }]
+require-await = "off"
+"@typescript-eslint/ban-types" = "off"
+capitalized-comments = ["warn", "always", { ignoreConsecutiveComments = true }]
+"unicorn/no-array-reduce" = "off"
+"unicorn/prefer-code-point" = "off"
+no-promise-executor-return = "off"
+"unicorn/no-new-array" = "off"
+"import/no-namespace" = "off"
+"promise/prefer-await-to-then" = "off"
+"promise/always-return" = "off"
+"promise/catch-or-return" = "off"
+"promise/avoid-new" = "off"
+"promise/prefer-await-to-callbacks" = "off"
+"promise/param-names" = "off"
+"promise/no-nesting" = "off"
+"promise/prefer-catch" = "off"
+"import/extensions" = ["warn", "never", { "json" = "always" }]
+"bun/consistent-directive-prefix" = ["warn", { prefix = "oxlint" }]
+"bun/no-array-just-to-count" = "warn"
+"bun/no-cast-to-brand" = "warn"
+"bun/no-eager-native-addon" = "warn"
+"bun/no-literal-temp-dir" = "warn"
+"bun/no-useless-spread-fallback" = "warn"
+"bun/prefer-timeout-signal" = "warn"
+"bun/prefer-url-for-sibling-files" = "warn"
+"bun/jsx-no-forbidden-nesting" = "warn"
+"bun/no-unportable-commands" = "warn"
+"bun/no-eager-dynamic-import" = "warn"
+"bun/no-unhandled-emitter-errors" = "warn"
+"bun/no-cwd-dependent-path" = "warn"
+"bun/no-redundant-catch-type" = "warn"
+
+[lint.globals]
+activeDocument = "readonly"
+Bun = "readonly"
+activeWindow = "readonly"
+createFragment = "readonly"
+createEl = "readonly"
+createDiv = "readonly"
+sleep = "readonly"
+createSpan = "readonly"
+
+[[lint.overrides]]
+files = ["*.test.ts"]
+
+[lint.overrides.rules]
+"import/no-nodejs-modules" = "off"
+max-lines = ["warn", { max = 2000 }]
+"@typescript-eslint/only-throw-error" = "off"
+"unicorn/no-array-fill-with-reference-type" = "off"
+"bun:test/no-focused-tests" = "warn"
+"bun:test/no-disabled-tests" = "warn"
+"bun:test/no-identical-title" = "warn"
+"bun:test/no-duplicate-hooks" = "warn"
+"bun:test/valid-describe-callback" = "warn"
+"bun:test/no-test-prefixes" = "warn"
+"bun:test/no-standalone-expect" = "warn"
+"bun:test/valid-title" = "warn"
+"bun:test/valid-expect" = "warn"
+"bun:test/valid-expect-in-promise" = "warn"
+"bun:test/no-test-return-statement" = "warn"
+"bun:test/no-conditional-tests" = "warn"
+"bun/no-eager-dynamic-import" = "off"
+
 [fmt]
 tabWidth = 4
 printWidth = 100

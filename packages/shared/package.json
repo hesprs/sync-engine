@@ -15,8 +15,8 @@
 		}
 	},
 	"scripts": {
-		"fix": "oxlint --silent --fix && bun fmt",
-		"check": "oxlint && bun fmt --check",
+		"fix": "bun lint --fix --quiet && bun fmt",
+		"check": "bun check -i && bun lint && bun fmt --check",
 		"tests": "bun test --parallel"
 	}
 }

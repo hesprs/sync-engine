@@ -133,7 +133,7 @@ test('list replaces previous context snapshot', async () => {
 	});
 });
 
-test('stat and traversal failures do not mutate context', () => {
+test('stat and traversal failures do not mutate context', async () => {
 	const remote = fs();
 	const local = fs();
 	const remoteWrapper = remoteContextWrapper(remote.fs);
@@ -147,10 +147,10 @@ test('stat and traversal failures do not mutate context', () => {
 	local.control.stat = () => Promise.reject(new Error('local stat failed'));
 	local.control.list = () => Promise.reject(new Error('local list failed'));
 
-	expect(remoteWrapper.stat('remote.md')).rejects.toThrow('remote stat failed');
-	expect(remoteWrapper.list('/', () => 'include')).rejects.toThrow('remote list failed');
-	expect(localWrapper.stat('local.md')).rejects.toThrow('local stat failed');
-	expect(localWrapper.list('/', () => 'include')).rejects.toThrow('local list failed');
+	await expect(remoteWrapper.stat('remote.md')).rejects.toThrow('remote stat failed');
+	await expect(remoteWrapper.list('/', () => 'include')).rejects.toThrow('remote list failed');
+	await expect(localWrapper.stat('local.md')).rejects.toThrow('local stat failed');
+	await expect(localWrapper.list('/', () => 'include')).rejects.toThrow('local list failed');
 
 	expect(getStoreSnapshot(getRemoteStore())).toStrictEqual({ 'seed-remote.md': remoteSeed });
 	expect(getStoreSnapshot(getLocalStore())).toStrictEqual({ 'seed-local.md': localSeed });

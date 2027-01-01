@@ -192,7 +192,7 @@ export default function createVaultRequest(app: App): VaultRequest {
 async function withCheckChars<T>(key: string, action: () => MaybePromise<T>): Promise<T> {
 	try {
 		return await action();
-	} catch (error: unknown) {
+	} catch (error) {
 		if (OS.Windows) {
 			const match = /[<>:"/\\|?*]/u.exec(basename(key));
 			if (match)

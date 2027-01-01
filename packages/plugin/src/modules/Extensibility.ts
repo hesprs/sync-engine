@@ -7,7 +7,8 @@ import { decodeBase64, toBinary } from '@repo/shared/binary';
 import { fnv1a, sha256Text } from '@repo/shared/crypto';
 import { describeError, toError } from '@repo/shared/error';
 import { parseUrl } from '@repo/shared/path';
-import obsidian, { Notice } from 'obsidian';
+import * as obsidian from 'obsidian';
+import { Notice } from 'obsidian';
 import { ref } from 'synthkernel';
 import { wrapIndexedDBStore, wrapMetaEntry } from 'uni-kv';
 import { compare } from 'verkit';
@@ -402,7 +403,7 @@ export default class Extensibility {
 		(await this.fetchSources()).forEach((meta) => {
 			const { id, source, version } = meta;
 			const existing = this.modules.get(id);
-			if (!existing || source !== existing.source) return;
+			if (source !== existing?.source) return;
 			if (compare(version, existing.version) === 1) factory.download(meta, allowLoad);
 		});
 		const updatedModules = operations.length;
@@ -435,7 +436,7 @@ export default class Extensibility {
 
 	private readonly disableModule = (id: string) => {
 		const meta = this.modules.get(id);
-		if (!meta || !meta.enabled) return;
+		if (!meta?.enabled) return;
 		this.unloadModule(id);
 		this.modules.set(id, { ...meta, enabled: false });
 	};

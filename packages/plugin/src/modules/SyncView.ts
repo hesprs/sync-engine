@@ -1,4 +1,3 @@
-// oxlint-disable class-methods-use-this typescript/require-await : Obsidian ItemView contract
 import { renderSyncView } from '@/components/sync-view';
 import { BaseTask, dehydrateTask } from '@/sync';
 import { ItemView } from 'obsidian';
@@ -122,6 +121,8 @@ export default class SyncView {
 	};
 }
 
+// oxlint-disable class-methods-use-this
+// oxlint-disable typescript/require-await
 class SyncOverview extends ItemView {
 	private dispose?: () => void;
 

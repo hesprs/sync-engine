@@ -293,14 +293,15 @@ const zh: Translations = {
 			p2.createEl('code', { text: '/' });
 			p2.appendText(' 为路径分隔符的简单文件路径，并带有若干通配符扩展：');
 			const olGlob = frag.createEl('ul');
-			// oxlint-disable-next-line sort-keys
 			Object.entries({
+				// oxlint-disable sort-keys
 				'*': '匹配单个路径段内的任意字符。',
 				'**': '匹配任意数量的路径段，包括零个。',
 				'?': '匹配一个字符。',
 				'[abc]': '匹配集合中的一个字符。',
 				'[!abc]': '匹配集合之外的一个字符。',
 				'{a,b,c}': '匹配列出的任意变体，花括号可以嵌套。',
+				// oxlint-enable sort-keys
 			}).forEach(([key, text]) => {
 				const li = olGlob.createEl('li');
 				li.createEl('code', { text: key });
@@ -318,12 +319,13 @@ const zh: Translations = {
 			olGlob.createEl('li', { text: '规则区分大小写。' });
 			frag.createEl('p', { text: '内置的同步方向包括：' });
 			const olDirection = frag.createEl('ul');
-			// oxlint-disable-next-line sort-keys
 			Object.entries({
+				// oxlint-disable sort-keys
 				双向同步: '同步两侧的变更。',
 				镜像本地: '用本地变更覆盖远程。',
 				镜像远程: '用远程变更覆盖本地。',
 				不同步: '将匹配的文件排除在同步之外。',
+				// oxlint-enable sort-keys
 			}).forEach(([key, text]) => {
 				const li = olDirection.createEl('li');
 				li.createEl('strong', { text: key });

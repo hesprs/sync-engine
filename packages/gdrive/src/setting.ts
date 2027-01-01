@@ -109,39 +109,43 @@ export default function gdriveSetting(
 	settings: GdriveSettings,
 	tokenManager: TokenManager,
 ): CallableOrObjectTree {
-	const connectGoogle = async (resolve: () => void) => {
-		let cancelled = false;
-		try {
-			const authorization = await startDeviceAuthorization();
-			const modal = new DeviceCodeModal(app, {
-				onClose: () => {
-					cancelled = true;
-					resolve();
-				},
-				translate,
-				userCode: authorization.userCode,
-				verificationUrl: authorization.verificationUrl,
-			});
-			modal.open();
-			const { refreshToken, userId, accessToken, expiresIn } = await pollDeviceToken({
-				authorization,
-				isCancelled: () => cancelled,
-			}).finally(() => modal.close());
-			tokenManager.setRefreshToken(refreshToken);
-			settings.userId = userId;
-			tokenManager.setToken(accessToken, expiresIn);
-			void saveSettings();
-			new Notice(translate('connectSuccess'));
-			refreshSettingTab();
-		} catch (error) {
-			if (cancelled) return;
-			const parsedError = toError(error);
-			new Notice(translate('authorizationFailed', parsedError.message), 5);
-			dispatch('errorGeneral', describeError(parsedError, `Google Drive auth failed`));
-		} finally {
-			resolve();
-		}
-	};
+	const connectGoogle = async () =>
+		new Promise<void>((resolve) => {
+			let cancelled = false;
+			startDeviceAuthorization()
+				.then((authorization) => {
+					const modal = new DeviceCodeModal(app, {
+						onClose: () => {
+							cancelled = true;
+							resolve();
+						},
+						translate,
+						...authorization,
+					});
+					modal.open();
+					return pollDeviceToken({ authorization, isCancelled: () => cancelled }).finally(
+						() => modal.close(),
+					);
+				})
+				.then(({ refreshToken, userId, accessToken, expiresIn }) => {
+					tokenManager.setRefreshToken(refreshToken);
+					settings.userId = userId;
+					tokenManager.setToken(accessToken, expiresIn);
+					void saveSettings();
+					new Notice(translate('connectSuccess'));
+					refreshSettingTab();
+				})
+				.catch((error: unknown) => {
+					if (cancelled) return;
+					const parsedError = toError(error);
+					new Notice(translate('authorizationFailed', parsedError.message), 5);
+					dispatch(
+						'errorGeneral',
+						describeError(parsedError, `Google Drive auth failed`),
+					);
+				})
+				.finally(resolve);
+		});
 
 	return {
 		551: s(
@@ -160,7 +164,7 @@ export default function gdriveSetting(
 							button
 								.setButtonText(translate('connect'))
 								.setCta()
-								.onClick(() => new Promise<void>((rs) => void connectGoogle(rs))),
+								.onClick(connectGoogle),
 						);
 					},
 					visible: () => !tokenManager.getRefreshToken(),
